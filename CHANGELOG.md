@@ -13,7 +13,7 @@
 
 ### Changed
 
-- Approval prompts name the login `./bin/connect` last recorded ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
+- Approval prompts name the login each client last connected as ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
 
 ## [0.13.4] - 2026-11-22
 

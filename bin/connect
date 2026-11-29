@@ -65,8 +65,11 @@ creds="$(mcp_basic_auth "$role" 2>/dev/null)" \
 basic="$(printf '%s' "$creds" | base64 | tr -d '\r\n')"
 auth_header="Basic $basic"
 
-# Record the login so bin/ability-gate names it in approval prompts.
-( umask 077 && mkdir -p "$SECRETS_DIR" && printf '%s\n' "$login" > "$SECRETS_DIR/mcp-login" )
+# Record the login so bin/ability-gate names it in approval prompts: Claude Code
+# reads mcp-login, Cursor (configured from --print) reads mcp-login-print.
+login_record="$SECRETS_DIR/mcp-login"
+[[ "$action" != 'print' ]] || login_record="$SECRETS_DIR/mcp-login-print"
+( umask 077 && mkdir -p "$SECRETS_DIR" && printf '%s\n' "$login" > "$login_record" )
 
 if [[ "$action" == 'print' ]]; then
     printf '%sWarning:%s stdout includes a live Basic auth header. Do not paste it into\n' "$C_YELLOW" "$C_RESET" >&2

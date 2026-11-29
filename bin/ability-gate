@@ -36,11 +36,16 @@ hook_field() {
         <<<"$payload" 2>/dev/null | tr -d '\r' || true
 }
 
-# The login shown in the prompt is the one ./bin/connect last recorded in
-# .secrets/mcp-login (the latest connect wins; it is a label, not a credential
-# check). Without it the agent is assumed to connect as WP_ADMIN_USER in .env.
+mode="${1:-}"
+
+# The login shown in the prompt is the one this client's last connect recorded:
+# ./bin/connect (Claude Code) writes .secrets/mcp-login, ./bin/connect --print
+# (Cursor) writes .secrets/mcp-login-print. It is a label, not a credential
+# check. Without it the agent is assumed to connect as WP_ADMIN_USER in .env.
+login_name='mcp-login'
+[[ "$mode" != 'cursor' ]] || login_name='mcp-login-print'
 readonly ENV_FILE="${ABILITY_GATE_ENV_FILE:-$(dirname -- "${BASH_SOURCE[0]}")/../.env}"
-readonly LOGIN_FILE="${ABILITY_GATE_LOGIN_FILE:-$(dirname -- "${BASH_SOURCE[0]}")/../.secrets/mcp-login}"
+readonly LOGIN_FILE="${ABILITY_GATE_LOGIN_FILE:-$(dirname -- "${BASH_SOURCE[0]}")/../.secrets/$login_name}"
 
 # Name the action and the account it runs as. The namespace is the plugin's
 # vendor prefix, not a person, so it stays out of the prompt.
@@ -54,8 +59,6 @@ reason() {
     printf 'WordPress write: %s, as %s. Approve only if this matches what you asked for.' \
         "${ability#*/}" "${user:-admin}"
 }
-
-mode="${1:-}"
 
 # Without jq the gate can neither read the payload nor answer "ask". Exit 2
 # is the one code both clients treat as a block; any other failure lets the

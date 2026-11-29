@@ -82,9 +82,10 @@ it. It runs before every `mcp-adapter-execute-ability` call:
   The list mirrors the pinned plugin's policy table; `tests/integration.sh`
   fails if the two disagree.
 - Everything else asks: all write abilities, any ability from another plugin,
-  and any call the gate cannot parse. The prompt names the login
-  `./bin/connect` last recorded in `.secrets/mcp-login` (`WP_ADMIN_USER` when
-  none). It is a label, not a credential check: the latest connect wins.
+  and any call the gate cannot parse. The prompt names the login each client
+  last connected as: `./bin/connect` records it in `.secrets/mcp-login` for
+  Claude Code, `--print` in `.secrets/mcp-login-print` for Cursor
+  (`WP_ADMIN_USER` when none). It is a label, not a credential check.
 - Project hooks run only in a trusted workspace. Check that the client loaded
   them (Claude Code: `/hooks`).
 
