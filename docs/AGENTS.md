@@ -43,7 +43,7 @@ Paths are repo-relative from project root unless noted.
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
 |bin:{setup,start,stop,status,reset,connect,wp,logs,test,lib.sh}
 |tests:{repo.sh,smoke.sh,integration.sh,claude-code.sh,lib.sh}
-|docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password}
+|docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password,bin/wp-agent-role}
 |.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
 |.cursor:{AGENTS.md,skills/ (mirror of .claude/skills)}
 |.codex:{config.toml}

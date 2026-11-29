@@ -38,9 +38,9 @@ the admin password.
 
 ## Agent roles
 
-`./bin/setup` also creates a lower-privileged login. Connect as it with
-`./bin/connect --role publisher` (`--print` takes the same flag), which issues
-its Application Password on first use; plain `./bin/connect` stays admin. The
+`./bin/connect --role publisher` (`--print` takes the same flag) connects as a
+lower-privileged login, creating it and its Application Password on first use;
+`./bin/setup` creates neither, and plain `./bin/connect` stays admin. The
 abilities' own permission callbacks then refuse whatever the role lacks, in
 every client. There is no read-only role: MS WP Abilities checks `edit_posts`
 for its read abilities, the same capability `create-post` checks, so a role
@@ -56,7 +56,8 @@ unfiltered HTML (editor's `unfiltered_html`), and keeps term management. It
 cannot delete posts or pages by any route; `tests/integration.sh` checks the
 REST DELETE and status-change routes.
 
-`wp-provision` re-syncs the publisher's capabilities on every `./bin/setup`.
+`wp-agent-role` re-syncs the publisher's capabilities on every
+`./bin/connect --role publisher`.
 `tests/integration.sh` checks what it may run, over WP-CLI and MCP.
 
 ## The approval gate

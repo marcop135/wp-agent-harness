@@ -9,7 +9,7 @@
 
 ### Added
 
-- Add `./bin/connect --role publisher` to connect agents as a lower-privileged WordPress login, with its own Application Password ([#71](https://github.com/marcop135/wp-agent-harness/pull/71), [#70](https://github.com/marcop135/wp-agent-harness/issues/70)).
+- Add `./bin/connect --role publisher` to connect agents as a lower-privileged WordPress login, created on first use ([#71](https://github.com/marcop135/wp-agent-harness/pull/71), [#70](https://github.com/marcop135/wp-agent-harness/issues/70)).
 
 ### Changed
 

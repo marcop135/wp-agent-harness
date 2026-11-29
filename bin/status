@@ -93,7 +93,9 @@ esac
 
 for role in $MCP_ROLES; do
     login="$(role_login "$role")"
-    if creds="$(mcp_basic_auth "$role" 2>/dev/null)"; then
+    if [[ "$role" != 'admin' ]] && ! wp_cli user get "$login" --field=ID >/dev/null 2>&1; then
+        info "$role ($login): not provisioned yet; ./bin/connect --role $role creates it"
+    elif creds="$(mcp_basic_auth "$role" 2>/dev/null)"; then
         headers="$(http_headers "$(mcp_endpoint)" -X POST \
             --user "$creds" \
             -H 'Content-Type: application/json' \

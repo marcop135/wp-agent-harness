@@ -49,13 +49,14 @@ fi
 login="$(role_login "$role")"
 password_file="$(app_password_file "$role")"
 
-# The publisher's Application Password is issued on first use, so a setup that
-# never connects as it never holds one.
-if [[ "$role" != 'admin' && ! -f "$password_file" ]]; then
+# The publisher login and its Application Password are created on first use, so
+# a setup that never connects as it holds neither. Every publisher connect
+# re-syncs its capabilities.
+if [[ "$role" == 'publisher' ]]; then
     require_docker
     container_running wordpress \
         || die 'The wordpress container is not running. Run ./bin/start, then ./bin/connect.'
-    ensure_app_password "$role"
+    ensure_publisher
 fi
 creds="$(mcp_basic_auth "$role" 2>/dev/null)" \
     || die "No Application Password for $role ($login) in ${password_file#"$REPO_ROOT/"}.

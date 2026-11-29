@@ -268,9 +268,19 @@ assert_contains 'a terminated session is no longer accepted' "$after" 'error'
 suite 'Layer 3: agent role (publisher)'
 # ===========================================================================
 
+# ./bin/setup does not create the publisher; provision it the way
+# ./bin/connect --role publisher does.
+publisher_login="$(role_login publisher)"
+assert_fails 'wp-agent-role refuses the WP_ADMIN_USER login' \
+    wpx wp-agent-role "$(env_get WP_ADMIN_USER admin)"
+ensure_publisher >/dev/null
+assert_eq 'wp-agent-role gives the publisher the agent_publisher role' 'agent_publisher' \
+    "$(wp_cli user get "$publisher_login" --field=roles 2>/dev/null | tr -d '\r' || true)"
+assert_eq 'the agent_publisher role has no delete_* capability' '0' \
+    "$(wp_cli eval 'echo count( array_filter( array_keys( get_role( "agent_publisher" )->capabilities ), fn( $c ) => str_starts_with( $c, "delete_" ) ) );' 2>/dev/null | tr -d '\r' || true)"
+
 # WordPress itself must refuse what the publisher is not meant to do. can-run
 # asks the abilities' own permission callbacks.
-publisher_login="$(role_login publisher)"
 
 for ability in get-pages create-post patch-post-content apply-post-update rest-get; do
     assert_ok "the publisher may run $ability" \

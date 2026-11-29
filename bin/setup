@@ -144,5 +144,5 @@ printf '  wp-admin       %s/wp-admin/  (%s)\n' "$(site_url)" "$(env_get WP_ADMIN
 printf '  MCP endpoint   %s\n' "$(mcp_endpoint)"
 printf '\n  Next:  ./bin/connect    register the MCP server with Claude Code\n'
 printf '                          (--role publisher: lower-privileged login %s,\n' "$(role_login publisher)"
-printf '                          its Application Password is issued on first use)\n'
+printf '                          created with its Application Password on first use)\n'
 printf '         ./bin/test       run the full test suite\n\n'

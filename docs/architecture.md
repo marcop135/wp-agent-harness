@@ -295,7 +295,8 @@ wp-agent-harness/
 │   └── bin/                     scripts that run inside the container
 │       ├── wp                   WP-CLI wrapper, drops root to www-data
 │       ├── wp-provision         idempotent WordPress provisioning
-│       └── wp-app-password      Application Password lifecycle
+│       ├── wp-app-password      Application Password lifecycle
+│       └── wp-agent-role        publisher login, created on first connect
 ├── docs/
 │   ├── AGENTS.md                canonical agent index
 │   ├── agents/                  contract · runtime policy

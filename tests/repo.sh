@@ -107,7 +107,7 @@ for script in bin/setup bin/start bin/stop bin/reset bin/status bin/logs \
               tests/lib.sh tests/smoke.sh tests/integration.sh \
               tests/claude-code.sh tests/repo.sh \
               docker/wordpress/bin/wp docker/wordpress/bin/wp-provision \
-              docker/wordpress/bin/wp-app-password; do
+              docker/wordpress/bin/wp-app-password docker/wordpress/bin/wp-agent-role; do
     if [[ -f "$script" ]]; then
         assert_ok "$script parses" bash -n "$script"
     else
@@ -242,7 +242,7 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
          docker/wordpress/apache-wordpress.conf \
          docker/wordpress/ability-command-autoload.php \
          docker/wordpress/bin/wp docker/wordpress/bin/wp-provision \
-         docker/wordpress/bin/wp-app-password; do
+         docker/wordpress/bin/wp-app-password docker/wordpress/bin/wp-agent-role; do
     # On disk and in the index: an over-broad .gitignore rule would otherwise
     # silently drop tracked infrastructure.
     if [[ ! -f "$f" ]]; then

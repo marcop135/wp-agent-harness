@@ -5,7 +5,7 @@
 1. `./bin/setup` (once; creates the admin Application Password).
 2. `./bin/connect` registers the `wordpress` MCP server for this project, as
    the administrator. `--role publisher` connects as a lower-privileged login
-   instead ([agent roles](security.md#agent-roles));
+   instead, created on first use ([agent roles](security.md#agent-roles));
    re-run to switch.
 3. `claude` from the repository root. Trust the workspace when asked; that also
    loads the [approval gate](#the-approval-gate).

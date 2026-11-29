@@ -120,7 +120,8 @@ mcp_endpoint() { printf '%s%s' "$(site_url)" "$MCP_ROUTE"; }
 # --- agent roles -----------------------------------------------------------
 #
 # The WordPress login an MCP client connects as. admin is the harness
-# administrator; publisher is the lower-privileged login wp-provision creates.
+# administrator; publisher is the lower-privileged login ensure_publisher
+# creates on first connect.
 
 readonly MCP_ROLES='admin publisher'
 
@@ -193,6 +194,15 @@ ensure_app_password() {
         || die "The MCP endpoint rejected the new Application Password for $login.
     Try: ./bin/status, then docs/troubleshooting.md."
     ok "$role ($login): created a new Application Password in ${file#"$REPO_ROOT/"}"
+}
+
+# ensure_publisher: create the publisher login or re-sync its capabilities
+# (wp-agent-role), then reuse or issue its Application Password. Needs the
+# stack running.
+ensure_publisher() {
+    wpx wp-agent-role "$(role_login publisher)" \
+        || die 'Could not provision the publisher login. See the error above.'
+    ensure_app_password publisher
 }
 
 # --- secret file modes -----------------------------------------------------

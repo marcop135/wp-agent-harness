@@ -82,9 +82,11 @@ COPY wp-cli.yml /usr/local/etc/wp-cli.yml
 COPY bin/wp /usr/local/bin/wp
 COPY bin/wp-provision /usr/local/bin/wp-provision
 COPY bin/wp-app-password /usr/local/bin/wp-app-password
+COPY bin/wp-agent-role /usr/local/bin/wp-agent-role
 
 RUN set -eux; \
-    chmod 0755 /usr/local/bin/wp /usr/local/bin/wp-provision /usr/local/bin/wp-app-password; \
+    chmod 0755 /usr/local/bin/wp /usr/local/bin/wp-provision /usr/local/bin/wp-app-password \
+        /usr/local/bin/wp-agent-role; \
     mkdir -p "$WP_CLI_CACHE_DIR"; \
     chown -R www-data:www-data "$WP_CLI_CACHE_DIR"; \
     wp --info >/dev/null; \
