@@ -22,10 +22,10 @@ Portable task contract: [agents/agent-contract.md](agents/agent-contract.md).
 ## Stack pin
 
 ```text
-WordPress|7.1.3 (image wordpress:7.1.3-php8.3-apache) | PHP 8.3 | Apache 2.4
+WordPress|7.1.4 (image wordpress:7.1.4-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.9
-MCP Adapter|0.7.1 (GitHub release ZIP)
-MS WordPress Abilities|1.13.0 (GitHub release ZIP)
+MCP Adapter|0.7.2 (GitHub release ZIP)
+MS WordPress Abilities|1.14.0 (GitHub release ZIP)
 WP-CLI|2.12.0 + ability-command 1.0.4
 MCP|meta-tools: discover / get-ability-info / execute-ability
 Ports|127.0.0.1 only (WP + DB)
@@ -47,7 +47,7 @@ Paths are repo-relative from project root unless noted.
 |.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
 |.cursor:{AGENTS.md,skills/ (mirror of .claude/skills)}
 |.codex:{config.toml}
-|.github:{workflows/test.yml,workflows/deploy.yml,dependabot.yml,CODEOWNERS,PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*}
+|.github:{workflows/test.yml,workflows/links.yml,workflows/deploy.yml,dependabot.yml,CODEOWNERS,PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*}
 
 ---
 
