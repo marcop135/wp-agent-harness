@@ -311,7 +311,7 @@ publisher_rest_status() {
         echo rest_do_request( \$r )->get_status();" 2>/dev/null | tr -d '\r' || true
 }
 assert_eq 'the publisher is refused a REST DELETE of its page' '403' "$(publisher_rest_status DELETE)"
-assert_eq 'the publisher is refused a REST status change to trash' '403' "$(publisher_rest_status POST)"
+assert_eq 'a REST status change to trash is rejected as an invalid status' '400' "$(publisher_rest_status POST)"
 assert_eq 'the page is still published' 'publish' \
     "$(wp_cli post get "${PUBLISHER_POST_ID:-0}" --field=post_status 2>/dev/null | tr -d '\r' || true)"
 # shellcheck disable=SC2034  # read by mcp_creds in tests/lib.sh
