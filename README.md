@@ -57,6 +57,9 @@ cd wp-agent-harness
 The site runs at `http://localhost:8080`. You log in to wp-admin as `admin`,
 with the password stored as `WP_ADMIN_PASSWORD` in `.env`.
 
+To connect as a lower-privileged login instead of the administrator, run
+`./bin/connect --role publisher` ([agent roles](docs/security.md#agent-roles)).
+
 For Codex and Cursor, see the [setup guide](docs/codex.md).
 
 ## What to ask your agent

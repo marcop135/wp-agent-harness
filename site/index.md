@@ -71,7 +71,7 @@ Agent Harness for WordPress is a free, open-source WordPress site for AI coding 
 
 ### Which AI coding agents work with it?
 
-Claude Code, Cursor, and Codex connect over HTTP MCP to the same endpoint. `./bin/connect` registers it with Claude Code; `./bin/connect --print` prints the URL and Authorization header for Cursor, and the variable the repo's `.codex/config.toml` reads for Codex.
+Claude Code, Cursor, and Codex connect over HTTP MCP to the same endpoint. `./bin/connect` registers it with Claude Code; `./bin/connect --print` prints the URL and Authorization header for Cursor, and the variable the repo's `.codex/config.toml` reads for Codex. Add `--role publisher` to either command to connect as a lower-privileged WordPress login instead of the administrator.
 
 ### How is it different from wp-env or WordPress Playground?
 
