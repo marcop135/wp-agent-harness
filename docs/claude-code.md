@@ -2,10 +2,10 @@
 
 ## Quick start
 
-1. `./bin/setup` (once; creates the Application Password).
+1. `./bin/setup` (once; creates the admin Application Password).
 2. `./bin/connect` registers the `wordpress` MCP server for this project, as
-   the administrator. `--role publisher` or `--role reader` connects as a
-   lower-privileged login instead ([agent roles](security.md#agent-roles));
+   the administrator. `--role publisher` connects as a lower-privileged login
+   instead ([agent roles](security.md#agent-roles));
    re-run to switch.
 3. `claude` from the repository root. Trust the workspace when asked; that also
    loads the [approval gate](#the-approval-gate).
@@ -107,8 +107,7 @@ End-to-end check with a real headless session: `./bin/test claude-code`.
 - `.claude/settings.json` registers `bin/ability-gate` as a `PreToolUse` hook on
   `mcp-adapter-execute-ability`.
 - Reads run without asking; every write ability opens a permission prompt
-  naming the ability and the connected login. Connected as `reader`, writes
-  are denied without a prompt.
+  naming the ability and the connected login.
 - Claude Code loads project hooks only once the workspace is trusted; `/hooks`
   lists them.
 

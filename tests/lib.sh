@@ -126,7 +126,7 @@ MCP_LAST_HEADERS=''
 MCP_LAST_BODY=''
 
 # The agent role the MCP client authenticates as; tests switch it to check
-# the publisher and reader logins.
+# the publisher login.
 MCP_TEST_ROLE='admin'
 
 mcp_creds() {

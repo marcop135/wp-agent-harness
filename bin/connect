@@ -5,7 +5,7 @@
 #   ./bin/connect            add (or replace) the Claude Code registration
 #   ./bin/connect --remove   remove the Claude Code registration
 #   ./bin/connect --print    print endpoint, header, and env export (no Claude required)
-#   --role admin|publisher|reader
+#   --role admin|publisher
 #                            WordPress login to connect as (default admin)
 #
 # Claude Code: writes into ~/.claude.json (local scope), never into this repo.
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --remove|--disconnect) action='remove' ;;
         --print)            action='print' ;;
-        --role)             [[ $# -ge 2 ]] || die '--role needs a value: admin, publisher or reader.'
+        --role)             [[ $# -ge 2 ]] || die '--role needs a value: admin or publisher.'
                             role="$2"; shift ;;
         --role=*)           role="${1#--role=}" ;;
         -h|--help)          sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -31,7 +31,7 @@ while [[ $# -gt 0 ]]; do
     esac
     shift
 done
-is_mcp_role "$role" || die "Unknown role '$role'. Use admin, publisher or reader."
+is_mcp_role "$role" || die "Unknown role '$role'. Use admin or publisher."
 
 server_name="$(env_get MCP_SERVER_NAME wordpress)"
 endpoint="$(mcp_endpoint)"
@@ -41,13 +41,22 @@ if [[ "$action" == 'remove' ]]; then
     step "Removing MCP server '$server_name'"
     ( cd "$REPO_ROOT" && claude mcp remove --scope local "$server_name" ) \
         || die "Claude Code has no MCP server called '$server_name' for this project."
-    rm -f "$MCP_ROLE_FILE"
+    rm -f "$SECRETS_DIR/mcp-login"
     ok 'Removed'
     exit 0
 fi
 
 login="$(role_login "$role")"
 password_file="$(app_password_file "$role")"
+
+# The publisher's Application Password is issued on first use, so a setup that
+# never connects as it never holds one.
+if [[ "$role" != 'admin' && ! -f "$password_file" ]]; then
+    require_docker
+    container_running wordpress \
+        || die 'The wordpress container is not running. Run ./bin/start, then ./bin/connect.'
+    ensure_app_password "$role"
+fi
 creds="$(mcp_basic_auth "$role" 2>/dev/null)" \
     || die "No Application Password for $role ($login) in ${password_file#"$REPO_ROOT/"}.
     Run ./bin/setup first."
@@ -55,14 +64,10 @@ creds="$(mcp_basic_auth "$role" 2>/dev/null)" \
 basic="$(printf '%s' "$creds" | base64 | tr -d '\r\n')"
 auth_header="Basic $basic"
 
-# Record the role so bin/ability-gate names the login a write runs as.
-# record_role <file>: MCP_ROLE_FILE for Claude Code, MCP_PRINT_ROLE_FILE for --print.
-record_role() {
-    ( umask 077 && mkdir -p "$SECRETS_DIR" && printf '%s\n' "$role" > "$1" )
-}
+# Record the login so bin/ability-gate names it in approval prompts.
+( umask 077 && mkdir -p "$SECRETS_DIR" && printf '%s\n' "$login" > "$SECRETS_DIR/mcp-login" )
 
 if [[ "$action" == 'print' ]]; then
-    record_role "$MCP_PRINT_ROLE_FILE"
     printf '%sWarning:%s stdout includes a live Basic auth header. Do not paste it into\n' "$C_YELLOW" "$C_RESET" >&2
     printf '    tickets or logs; clear it from shell history on shared machines.\n\n' >&2
     printf 'transport   http\n'
@@ -107,7 +112,6 @@ info "auth       Authorization: Basic <application password>"
 
 ( cd "$REPO_ROOT" && claude mcp get "$server_name" >/dev/null 2>&1 ) \
     || die "Claude Code did not persist the '$server_name' server."
-record_role "$MCP_ROLE_FILE"
 
 ok "Registered for $REPO_ROOT (local scope, this project only) as $login"
 

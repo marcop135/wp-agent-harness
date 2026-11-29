@@ -38,27 +38,26 @@ the admin password.
 
 ## Agent roles
 
-`./bin/setup` also creates two lower-privileged logins, each with its own
-Application Password. Connect as one with `./bin/connect --role publisher` or
-`--role reader` (`--print` takes the same flag); plain `./bin/connect` stays
-admin. The abilities' own permission callbacks then refuse whatever the role
-lacks, in every client.
+`./bin/setup` also creates a lower-privileged login. Connect as it with
+`./bin/connect --role publisher` (`--print` takes the same flag), which issues
+its Application Password on first use; plain `./bin/connect` stays admin. The
+abilities' own permission callbacks then refuse whatever the role lacks, in
+every client. There is no read-only role: MS WP Abilities checks `edit_posts`
+for its read abilities, the same capability `create-post` checks, so a role
+that can read through MCP can also create posts.
 
 | Role | Login (`.env`) | WordPress role | Can | Refused by WordPress |
 |------|----------------|----------------|-----|----------------------|
 | `admin` | `WP_ADMIN_USER` | administrator | everything above | `rest-write` hard-block list only |
 | `publisher` | `WP_PUBLISHER_USER` | `agent_publisher`: editor minus every `delete_*` | create, edit and publish any post or page; terms; media metadata | trash, plugins, themes, menus, site settings, users |
-| `reader` | `WP_READER_USER` | `agent_reader`: `read`, `read_private_*`, `edit_posts`, `edit_pages`, `list_users` | read posts, pages, post meta, post types, categories, tags, users; `rest-get` | editing others' content, trash, terms, media, menus, plugins, themes, settings |
 
-The reader is read-only in Claude Code and Cursor, not in WordPress. MS WP
-Abilities gates its read abilities on `edit_posts`, the same capability as
-`create-post`, and `create-post` does not check `publish_posts`. So WordPress
-still lets the reader create, and publish, posts of its own. The
-[approval gate](#the-approval-gate) denies every reader write instead of
-asking; Codex has no gate, so there the reader can still create posts.
+The publisher is broad on content: it can publish any post or page, including
+unfiltered HTML (editor's `unfiltered_html`), and keeps term management. It
+cannot delete posts or pages by any route; `tests/integration.sh` checks the
+REST DELETE and status-change routes.
 
-`wp-provision` re-syncs both roles' capabilities on every `./bin/setup`.
-`tests/integration.sh` checks what each role may run, over WP-CLI and MCP.
+`wp-provision` re-syncs the publisher's capabilities on every `./bin/setup`.
+`tests/integration.sh` checks what it may run, over WP-CLI and MCP.
 
 ## The approval gate
 
@@ -82,11 +81,9 @@ it. It runs before every `mcp-adapter-execute-ability` call:
   The list mirrors the pinned plugin's policy table; `tests/integration.sh`
   fails if the two disagree.
 - Everything else asks: all write abilities, any ability from another plugin,
-  and any call the gate cannot parse. The prompt names the login the
-  agent connects as, from the role `./bin/connect --role` recorded:
-  `.secrets/mcp-role` for Claude Code, `.secrets/mcp-role-print` for Cursor
-  (`--print`); admin when none is recorded.
-- Connected as `reader`, the gate denies those calls instead of asking.
+  and any call the gate cannot parse. The prompt names the login
+  `./bin/connect` last recorded in `.secrets/mcp-login` (`WP_ADMIN_USER` when
+  none). It is a label, not a credential check: the latest connect wins.
 - Project hooks run only in a trusted workspace. Check that the client loaded
   them (Claude Code: `/hooks`).
 
@@ -99,7 +96,7 @@ admin login password. It is:
 - one per [agent role](#agent-roles), each scoped to its own user and labelled
   `claude-code-mcp` (**Users → Profile → Application Passwords**)
 - stored in `.secrets/application-password` (admin) and
-  `.secrets/application-password-{publisher,reader}` (git-ignored), and in
+  `.secrets/application-password-publisher` (git-ignored), and in
   Claude Code's `~/.claude.json`, outside this repository
 - kept by `./bin/setup` at mode `0600` (`.env`, each password file) inside a
   `0700` `.secrets/`, where the filesystem enforces Unix modes
@@ -109,7 +106,6 @@ Revoke them:
 ```bash
 docker compose exec -T wordpress wp-app-password delete            # admin
 docker compose exec -T wordpress wp-app-password delete agent-publisher
-docker compose exec -T wordpress wp-app-password delete agent-reader
 rm -rf .secrets
 ./bin/connect --remove
 unset WORDPRESS_MCP_BASIC_AUTH   # if you exported it from --print
@@ -227,8 +223,8 @@ must-use plugin:
 add_filter( 'mcp_adapter_execute_ability_capability', fn() => 'edit_posts' );
 ```
 
-Or connect as a lower-privileged user: `./bin/connect --role publisher` or
-`--role reader` ([Agent roles](#agent-roles)).
+Or connect as a lower-privileged user: `./bin/connect --role publisher`
+([Agent roles](#agent-roles)).
 
 ## Reporting
 

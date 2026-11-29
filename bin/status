@@ -107,7 +107,11 @@ for role in $MCP_ROLES; do
         fi
     else
         file="$(app_password_file "$role")"
-        bad "$role ($login): no Application Password in ${file#"$REPO_ROOT/"}; run ./bin/setup"
+        if [[ "$role" == 'admin' ]]; then
+            bad "$role ($login): no Application Password in ${file#"$REPO_ROOT/"}; run ./bin/setup"
+        else
+            info "$role ($login): no Application Password yet; ./bin/connect --role $role issues one"
+        fi
     fi
 done
 
@@ -118,9 +122,7 @@ server_name="$(env_get MCP_SERVER_NAME wordpress)"
 if ! have claude; then
     warn 'claude is not on PATH; cannot check the MCP registration'
 elif ( cd "$REPO_ROOT" && claude mcp get "$server_name" >/dev/null 2>&1 ); then
-    connected_role="$(head -n 1 "$MCP_ROLE_FILE" 2>/dev/null | tr -d '\r' || true)"
-    is_mcp_role "$connected_role" || connected_role='admin'
-    ok "MCP server '$server_name' is registered for this project, as $connected_role ($(role_login "$connected_role"))"
+    ok "MCP server '$server_name' is registered for this project"
 else
     warn "MCP server '$server_name' is not registered — run ./bin/connect"
 fi

@@ -48,7 +48,7 @@ Common mistakes:
 | --- | --- |
 | Provision | `./bin/setup` |
 | MCP URL + auth export | `./bin/connect --print` |
-| Connect as a lower-privileged login | `./bin/connect --print --role publisher\|reader` |
+| Connect as a lower-privileged login | `./bin/connect --print --role publisher` |
 | Health | `./bin/status` |
 | WP-CLI / abilities | `./bin/wp …` |
 | PHP debug log | `./bin/logs --debug` |
