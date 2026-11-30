@@ -14,33 +14,29 @@
 [![MCP Adapter 0.7.2](https://img.shields.io/badge/MCP_Adapter-0.7.2-555.svg)](https://github.com/WordPress/mcp-adapter)
 [![MS Abilities 1.14.0](https://img.shields.io/badge/MS_Abilities-1.14.0-555.svg)](NOTICE)
 
-A local WordPress site in Docker for Claude Code, Codex, or Cursor.
-`./bin/setup` builds it, `./bin/reset` starts over.
+A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor coding agents.
 
-Unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)
-or [Playground](https://wordpress.org/playground/), MCP is ready out of the box.
-In Claude Code and Cursor the agent asks before every change, and each one is logged.
+- Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
+- MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
+- Every change requires approval in Claude Code and Cursor. All attempted changes are logged.
+- Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 29 abilities from [MS WordPress Abilities](NOTICE). All versions are pinned.
 
-The agent uses the official [MCP Adapter](https://github.com/WordPress/mcp-adapter)
-and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with the
-[MS WordPress Abilities](NOTICE) plugin providing the abilities, all at pinned versions.
-
-Development only: localhost, no production data.
+Development only: localhost, disposable data, no production data.
 
 The [website](https://wpagent.marcopontili.com) shows the setup output and the approval
 prompt you will answer, before you install anything.
 
 ## What you get
 
-| Feature | What it does |
-|---------|--------------|
-| [Local WordPress](docs/architecture.md#wordpress) | WordPress 7.1 and MariaDB in Docker, localhost only |
-| [Abilities](docs/abilities.md) | 29 actions on posts, pages, media, plugins, and REST |
-| [Write approval](docs/security.md#the-approval-gate) | You approve every change; reads run freely |
-| [Audit log](docs/security.md#the-audit-log) | Every change an agent made or tried |
-| [Reset and seed](docs/development.md#commands) | Clean rebuild, sample content |
-| [Tests](docs/development.md#testing) | Five layers, up to a live Claude Code session |
-| [Agent skills](docs/development.md#agent-skills-vendored) | WordPress conventions for blocks, themes, plugins |
+| Feature                                                   | What it does                                         |
+| --------------------------------------------------------- | ---------------------------------------------------- |
+| [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.1 and MariaDB in Docker, localhost only  |
+| [Abilities](docs/abilities.md)                            | 29 actions on posts, pages, media, plugins, and REST |
+| [Write approval](docs/security.md#the-approval-gate)      | You approve every change; reads run freely           |
+| [Audit log](docs/security.md#the-audit-log)               | Every change an agent made or tried                  |
+| [Reset and seed](docs/development.md#commands)            | Clean rebuild, sample content                        |
+| [Tests](docs/development.md#testing)                      | Five layers, up to a live Claude Code session        |
+| [Agent skills](docs/development.md#agent-skills-vendored) | WordPress conventions for blocks, themes, plugins    |
 
 ## Quick start
 
@@ -64,15 +60,15 @@ For Codex and Cursor, see the [setup guide](docs/codex.md).
 
 ## What to ask your agent
 
-| Task | Prompt |
-|------|--------|
-| [Inspect](examples/inspect-site.md) | "Inspect the site." |
-| [Create](examples/create-content.md) | "Draft a page called About This Site." |
+| Task                                      | Prompt                                            |
+| ----------------------------------------- | ------------------------------------------------- |
+| [Inspect](examples/inspect-site.md)       | "Inspect the site."                               |
+| [Create](examples/create-content.md)      | "Draft a page called About This Site."            |
 | [Restructure](examples/modify-content.md) | "Restructure the Wholesale draft. Show me first." |
-| [Alt text](examples/media.md) | "Propose alt text for images missing it." |
-| [Plugins](examples/plugins.md) | "Report plugins and updates. Change nothing." |
-| [Section](examples/site-development.md) | "Draft a Services page with three child pages." |
-| [Theme](examples/theme.md) | "Explain the active theme's templates." |
+| [Alt text](examples/media.md)             | "Propose alt text for images missing it."         |
+| [Plugins](examples/plugins.md)            | "Report plugins and updates. Change nothing."     |
+| [Section](examples/site-development.md)   | "Draft a Services page with three child pages."   |
+| [Theme](examples/theme.md)                | "Explain the active theme's templates."           |
 
 ## How a request travels
 
@@ -98,19 +94,19 @@ flowchart TB
 
 The [website](https://wpagent.marcopontili.com) has the setup output, the approval prompt, and a FAQ.
 
-| Doc | Covers |
-|-----|--------|
-| [Development](docs/development.md) | Requirements, commands, versions, URLs, configuration |
-| [Abilities](docs/abilities.md) | Every ability, what it does, and whether it asks first |
-| [Architecture](docs/architecture.md) | Stack, MCP meta-tools, project structure |
-| [Claude Code](docs/claude-code.md) | Claude MCP registration, scopes, skills |
-| [Codex and Cursor](docs/codex.md) | MCP setup for Codex and Cursor |
-| [AI skills](docs/ai-skills.md) | Agent instructions, MCP, and skills: what lives where |
-| [Live site](docs/remote-site.md) | Pointing an agent at a remote site, outside the harness |
-| [Security](docs/security.md) | Threat model, bindings, credentials |
-| [Troubleshooting](docs/troubleshooting.md) | Common failure modes |
-| [Agents](docs/AGENTS.md) | Agent index and domain rules |
-| [Examples](examples/README.md) | Worked prompts |
+| Doc                                        | Covers                                                  |
+| ------------------------------------------ | ------------------------------------------------------- |
+| [Development](docs/development.md)         | Requirements, commands, versions, URLs, configuration   |
+| [Abilities](docs/abilities.md)             | Every ability, what it does, and whether it asks first  |
+| [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
+| [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
+| [Codex and Cursor](docs/codex.md)          | MCP setup for Codex and Cursor                          |
+| [AI skills](docs/ai-skills.md)             | Agent instructions, MCP, and skills: what lives where   |
+| [Live site](docs/remote-site.md)           | Pointing an agent at a remote site, outside the harness |
+| [Security](docs/security.md)               | Threat model, bindings, credentials                     |
+| [Troubleshooting](docs/troubleshooting.md) | Common failure modes                                    |
+| [Agents](docs/AGENTS.md)                   | Agent index and domain rules                            |
+| [Examples](examples/README.md)             | Worked prompts                                          |
 
 ## Contributing
 

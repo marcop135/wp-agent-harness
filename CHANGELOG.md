@@ -9,11 +9,12 @@
 
 ### Added
 
-- Add `./bin/connect --role publisher` to connect agents as a lower-privileged WordPress login, created on first use ([#71](https://github.com/marcop135/wp-agent-harness/pull/71), [#70](https://github.com/marcop135/wp-agent-harness/issues/70)).
+- Add `./bin/connect --role publisher` for a lower-privileged login created on first use ([#71](https://github.com/marcop135/wp-agent-harness/pull/71), [#70](https://github.com/marcop135/wp-agent-harness/issues/70)).
 
 ### Changed
 
-- Approval prompts name the login each client last connected as ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
+- Name each client's connected login in approval prompts ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
+- Explain publisher permissions in the security guide ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
 
 ## [0.13.4] - 2026-11-22
 
@@ -80,6 +81,8 @@
 - Stop `./bin/reset --help` and `./bin/connect --help` printing a line of code ([#68](https://github.com/marcop135/wp-agent-harness/pull/68)).
 - Fix the WordPress image version command in the dependency update guide ([#68](https://github.com/marcop135/wp-agent-harness/pull/68)).
 
+### Security
+
 - Block WordPress ability calls in Claude Code when `jq` is missing, instead of letting them run ([#68](https://github.com/marcop135/wp-agent-harness/pull/68), [#67](https://github.com/marcop135/wp-agent-harness/issues/67)).
 - Require `jq` in `./bin/setup` and fail the loopback port check without it ([#68](https://github.com/marcop135/wp-agent-harness/pull/68)).
 
@@ -91,6 +94,8 @@
 - List anonymous interaction events in the site's privacy page ([#65](https://github.com/marcop135/wp-agent-harness/pull/65)).
 
 ## [0.11.2] - 2026-11-03
+
+### Security
 
 - Require approval for malformed hook payloads and unknown abilities, including unrecognized `get-*` names ([#62](https://github.com/marcop135/wp-agent-harness/pull/62)).
 
@@ -184,6 +189,8 @@
 
 ## [0.7.2] - 2026-10-16
 
+### Security
+
 - Update [MCP Adapter to 0.7.1](https://github.com/WordPress/mcp-adapter/releases/tag/v0.7.1) to limit stored session data ([#35](https://github.com/marcop135/wp-agent-harness/pull/35)).
 
 ## [0.7.1] - 2026-10-16
@@ -259,6 +266,8 @@
 ### Fixed
 
 - Correct [`CLAUDE.md`](CLAUDE.md): `--skip-claude` runs layers 0–3, not 1–3 ([#20](https://github.com/marcop135/wp-agent-harness/pull/20)).
+
+### Security
 
 - Verify SHA-256 checksums for the MCP Adapter, MS WP Abilities, and `ability-command` downloads ([#20](https://github.com/marcop135/wp-agent-harness/pull/20), [#55](https://github.com/marcop135/wp-agent-harness/issues/55)).
 - Refuse non-loopback port bindings and `network_mode: host` in `./bin/setup` and `./bin/status` ([#20](https://github.com/marcop135/wp-agent-harness/pull/20), [#55](https://github.com/marcop135/wp-agent-harness/issues/55)).
