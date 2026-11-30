@@ -17,16 +17,20 @@ require_env
 RUN_ID="$(date +%Y%m%d-%H%M%S)-$$"
 TEST_TITLE="MCP Integration Test $RUN_ID"
 TEST_POST_ID=''
+PUBLISHER_POST_ID=''
 
 cleanup() {
     mcp_terminate
-    if [[ -n "$TEST_POST_ID" ]] && wp_cli post get "$TEST_POST_ID" --field=ID >/dev/null 2>&1; then
-        if wp_cli post delete "$TEST_POST_ID" --force >/dev/null 2>&1; then
-            note "Removed test content (post $TEST_POST_ID)"
+    local id
+    for id in "$TEST_POST_ID" "$PUBLISHER_POST_ID"; do
+        [[ -n "$id" ]] || continue
+        wp_cli post get "$id" --field=ID >/dev/null 2>&1 || continue
+        if wp_cli post delete "$id" --force >/dev/null 2>&1; then
+            note "Removed test content (post $id)"
         else
-            warn "Could not remove test post $TEST_POST_ID — delete it from wp-admin."
+            warn "Could not remove test post $id — delete it from wp-admin."
         fi
-    fi
+    done
 }
 trap cleanup EXIT
 
@@ -259,5 +263,68 @@ after="$(curl -sS -X POST "$(mcp_endpoint)" \
     -H "Mcp-Session-Id: $terminated_session" \
     -d '{"jsonrpc":"2.0","id":500,"method":"tools/list","params":{}}' 2>/dev/null || true)"
 assert_contains 'a terminated session is no longer accepted' "$after" 'error'
+
+# ===========================================================================
+suite 'Layer 3: agent role (publisher)'
+# ===========================================================================
+
+# ./bin/setup does not create the publisher; provision it the way
+# ./bin/connect --role publisher does.
+publisher_login="$(role_login publisher)"
+assert_fails 'wp-agent-role refuses the WP_ADMIN_USER login' \
+    wpx wp-agent-role "$(env_get WP_ADMIN_USER admin)"
+ensure_publisher >/dev/null
+assert_eq 'wp-agent-role gives the publisher the agent_publisher role' 'agent_publisher' \
+    "$(wp_cli user get "$publisher_login" --field=roles 2>/dev/null | tr -d '\r' || true)"
+assert_eq 'the agent_publisher role has no delete_* capability' '0' \
+    "$(wp_cli eval 'echo count( array_filter( array_keys( get_role( "agent_publisher" )->capabilities ), fn( $c ) => str_starts_with( $c, "delete_" ) ) );' 2>/dev/null | tr -d '\r' || true)"
+
+# WordPress itself must refuse what the publisher is not meant to do. can-run
+# asks the abilities' own permission callbacks.
+
+for ability in get-pages create-post patch-post-content apply-post-update rest-get; do
+    assert_ok "the publisher may run $ability" \
+        wp_cli ability can-run "$ABILITY_NS/$ability" --user="$publisher_login"
+done
+for ability in trash-post install-plugin activate-plugin update-plugin update-theme get-site-settings get-plugins; do
+    assert_fails "the publisher may not run $ability" \
+        wp_cli ability can-run "$ABILITY_NS/$ability" --user="$publisher_login"
+done
+
+# Over MCP, as the publisher: create a page and publish it.
+MCP_TEST_ROLE='publisher'
+mcp_initialize
+assert_eq 'the publisher authenticates over MCP' '200' "$MCP_LAST_STATUS"
+mcp_notify_initialized
+
+mcp_execute_ability "$ABILITY_NS/create-post" "$(jq -cn --arg t "$TEST_TITLE (publisher)" '{
+    title: $t, post_type: "page", status: "publish",
+    markdown: "Created by tests/integration.sh as the publisher role and removed when the run finishes."
+}')"
+published="$(mcp_payload)"
+PUBLISHER_POST_ID="$(jq -r '.data.ID // empty' <<<"$published")"
+assert_eq 'the publisher can publish a page' 'publish' "$(jq -r '.data.status // empty' <<<"$published")"
+author_id="$(wp_cli post get "${PUBLISHER_POST_ID:-0}" --field=post_author 2>/dev/null | tr -d '\r' || true)"
+assert_eq 'the page is credited to the publisher login' "$publisher_login" \
+    "$(wp_cli user get "${author_id:-0}" --field=user_login 2>/dev/null | tr -d '\r' || true)"
+
+mcp_execute_ability "$ABILITY_NS/trash-post" "$(jq -cn --argjson id "${PUBLISHER_POST_ID:-0}" '{post_id:$id}')"
+assert_eq 'the publisher is refused trash-post over MCP' 'true' "$(mcp_is_error)"
+mcp_terminate
+
+# rest-write reaches any REST route, so check the publisher cannot trash the
+# page there either: a DELETE, or a status change to trash.
+publisher_rest_status() {
+    wp_cli eval "wp_set_current_user( get_user_by( 'login', '$publisher_login' )->ID );
+        \$r = new WP_REST_Request( '$1', '/wp/v2/pages/${PUBLISHER_POST_ID:-0}' );
+        if ( '$1' === 'POST' ) { \$r->set_param( 'status', 'trash' ); }
+        echo rest_do_request( \$r )->get_status();" 2>/dev/null | tr -d '\r' || true
+}
+assert_eq 'the publisher is refused a REST DELETE of its page' '403' "$(publisher_rest_status DELETE)"
+assert_eq 'a REST status change to trash is rejected as an invalid status' '400' "$(publisher_rest_status POST)"
+assert_eq 'the page is still published' 'publish' \
+    "$(wp_cli post get "${PUBLISHER_POST_ID:-0}" --field=post_status 2>/dev/null | tr -d '\r' || true)"
+# shellcheck disable=SC2034  # read by mcp_creds in tests/lib.sh
+MCP_TEST_ROLE='admin'
 
 test_summary

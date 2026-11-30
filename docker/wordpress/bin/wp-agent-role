@@ -1,0 +1,47 @@
+#!/bin/bash
+# Create or re-sync the lower-privileged agent login, run inside the WordPress
+# container.
+#
+# Invoked by ./bin/connect --role publisher on the host, before it issues the
+# login's Application Password:
+#   docker compose exec -T wordpress wp-agent-role [login]
+#
+# login defaults to WP_PUBLISHER_USER. Idempotent: capabilities are re-synced
+# on every run, so a change here reaches existing installs.
+#
+#   agent_publisher  editor capabilities minus every delete_* capability
+set -euo pipefail
+
+WP_ADMIN_USER="${WP_ADMIN_USER:-admin}"
+LOGIN="${1:-${WP_PUBLISHER_USER:-agent-publisher}}"
+
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+[ "$LOGIN" != "$WP_ADMIN_USER" ] || fail "$LOGIN is also WP_ADMIN_USER. Give the publisher its own login in .env."
+
+wp eval '
+$caps = array_filter(
+	get_role( "editor" )->capabilities,
+	fn( $grant, $cap ) => $grant && ! str_starts_with( $cap, "delete_" ),
+	ARRAY_FILTER_USE_BOTH
+);
+$role = get_role( "agent_publisher" ) ?: add_role( "agent_publisher", "Agent Publisher", array() );
+foreach ( array_keys( $role->capabilities ) as $cap ) {
+	if ( empty( $caps[ $cap ] ) ) {
+		$role->remove_cap( $cap );
+	}
+}
+foreach ( array_keys( $caps ) as $cap ) {
+	$role->add_cap( $cap );
+}
+WP_CLI::log( "    agent_publisher: " . count( $caps ) . " capabilities" );'
+
+if wp user get "$LOGIN" --field=ID >/dev/null 2>&1; then
+    wp user set-role "$LOGIN" agent_publisher >/dev/null
+    printf '    %s exists; role agent_publisher\n' "$LOGIN"
+else
+    # No login password is ever used: the agent authenticates with an
+    # Application Password, so WordPress generates a random one here.
+    wp user create "$LOGIN" "${LOGIN}@wp-agent-harness.test" --role=agent_publisher --porcelain >/dev/null
+    printf '    Created %s (agent_publisher)\n' "$LOGIN"
+fi
