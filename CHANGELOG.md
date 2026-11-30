@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-30
+
+### Added
+
+- Add `./bin/connect --role publisher` for a lower-privileged login created on first use ([#71](https://github.com/marcop135/wp-agent-harness/pull/71), [#70](https://github.com/marcop135/wp-agent-harness/issues/70)).
+
+### Changed
+
+- Name each client's connected login in approval prompts ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
+- Explain publisher permissions in the security guide ([#71](https://github.com/marcop135/wp-agent-harness/pull/71)).
+
 ## [0.13.4] - 2026-11-22
 
 ### Changed

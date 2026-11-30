@@ -36,7 +36,8 @@ jobs:
             docker/wordpress/bin/wp
           shellcheck --severity=warning --shell=bash \
             docker/wordpress/bin/wp-provision \
-            docker/wordpress/bin/wp-app-password
+            docker/wordpress/bin/wp-app-password \
+            docker/wordpress/bin/wp-agent-role
 
       - name: php syntax
         run: php -l docker/wordpress/ability-command-autoload.php

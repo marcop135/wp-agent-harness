@@ -107,7 +107,7 @@ for script in bin/setup bin/start bin/stop bin/reset bin/status bin/logs \
               tests/lib.sh tests/smoke.sh tests/integration.sh \
               tests/claude-code.sh tests/repo.sh \
               docker/wordpress/bin/wp docker/wordpress/bin/wp-provision \
-              docker/wordpress/bin/wp-app-password; do
+              docker/wordpress/bin/wp-app-password docker/wordpress/bin/wp-agent-role; do
     if [[ -f "$script" ]]; then
         assert_ok "$script parses" bash -n "$script"
     else
@@ -129,6 +129,8 @@ done
 suite 'Repository: write approval gate'
 # ===========================================================================
 
+# Pin the login file so a local ./bin/connect does not change the results.
+export ABILITY_GATE_LOGIN_FILE=/nonexistent
 gate() { printf '%s' "$2" | bash bin/ability-gate "$1" 2>/dev/null; }
 execute() { printf '{"tool_name":"mcp__wordpress__mcp-adapter-execute-ability","tool_input":{"ability_name":"%s","parameters":{}}}' "$1"; }
 execute_cursor() { printf '{"tool_name":"mcp-adapter-execute-ability","tool_input":"{\\"ability_name\\":\\"%s\\"}"}' "$1"; }
@@ -179,7 +181,39 @@ assert_eq 'gate falls back to admin without a .env' \
     'WordPress write: create-post, as admin. Approve only if this matches what you asked for.' \
     "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE_ENV_FILE=/nonexistent bash bin/ability-gate claude \
         | jq -r '.hookSpecificOutput.permissionDecisionReason')"
-rm -f "$gate_env_file"
+gate_login_file="$(mktemp)"
+printf 'agent-publisher\n' > "$gate_login_file"
+assert_eq 'gate names the login ./bin/connect recorded (Claude Code)' \
+    'WordPress write: create-post, as agent-publisher. Approve only if this matches what you asked for.' \
+    "$(execute "$ABILITY_NS/create-post" \
+        | ABILITY_GATE_ENV_FILE="$gate_env_file" ABILITY_GATE_LOGIN_FILE="$gate_login_file" bash bin/ability-gate claude \
+        | jq -r '.hookSpecificOutput.permissionDecisionReason')"
+assert_eq 'gate names the login ./bin/connect recorded (Cursor)' \
+    'WordPress write: create-post, as agent-publisher. Approve only if this matches what you asked for.' \
+    "$(execute_cursor "$ABILITY_NS/create-post" \
+        | ABILITY_GATE_ENV_FILE="$gate_env_file" ABILITY_GATE_LOGIN_FILE="$gate_login_file" bash bin/ability-gate cursor \
+        | jq -r '.user_message')"
+
+# Each client reads its own record, so one client's connect does not relabel
+# the other's prompts. A temp copy of the gate finds them in its own .secrets/.
+gate_dir="$(mktemp -d)"
+mkdir "$gate_dir/bin" "$gate_dir/.secrets"
+cp bin/ability-gate "$gate_dir/bin/ability-gate"
+printf 'claude-login\n' > "$gate_dir/.secrets/mcp-login"
+printf 'cursor-login\n' > "$gate_dir/.secrets/mcp-login-print"
+assert_eq 'gate reads .secrets/mcp-login for Claude Code' \
+    'WordPress write: create-post, as claude-login. Approve only if this matches what you asked for.' \
+    "$(execute "$ABILITY_NS/create-post" \
+        | env -u ABILITY_GATE_LOGIN_FILE ABILITY_GATE_ENV_FILE="$gate_env_file" bash "$gate_dir/bin/ability-gate" claude \
+        | jq -r '.hookSpecificOutput.permissionDecisionReason')"
+assert_eq 'gate reads .secrets/mcp-login-print for Cursor' \
+    'WordPress write: create-post, as cursor-login. Approve only if this matches what you asked for.' \
+    "$(execute_cursor "$ABILITY_NS/create-post" \
+        | env -u ABILITY_GATE_LOGIN_FILE ABILITY_GATE_ENV_FILE="$gate_env_file" bash "$gate_dir/bin/ability-gate" cursor \
+        | jq -r '.user_message')"
+rm -f "$gate_dir/bin/ability-gate" "$gate_dir/.secrets/mcp-login" "$gate_dir/.secrets/mcp-login-print"
+rmdir "$gate_dir/bin" "$gate_dir/.secrets" "$gate_dir"
+rm -f "$gate_env_file" "$gate_login_file"
 
 # Without jq the gate must block (exit 2), never fail open. The empty PATH
 # hides jq; the shell runs from its absolute path.
@@ -228,7 +262,7 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
          docker/wordpress/apache-wordpress.conf \
          docker/wordpress/ability-command-autoload.php \
          docker/wordpress/bin/wp docker/wordpress/bin/wp-provision \
-         docker/wordpress/bin/wp-app-password; do
+         docker/wordpress/bin/wp-app-password docker/wordpress/bin/wp-agent-role; do
     # On disk and in the index: an over-broad .gitignore rule would otherwise
     # silently drop tracked infrastructure.
     if [[ ! -f "$f" ]]; then

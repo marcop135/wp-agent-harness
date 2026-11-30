@@ -16,7 +16,8 @@ do not invent names or parameters from memory.
 ## How to use this harness
 
 1. `./bin/setup`, then connect a client: `./bin/connect` (Claude Code) or
-   `./bin/connect --print` (Codex / Cursor / any HTTP MCP client).
+   `./bin/connect --print` (Codex / Cursor / any HTTP MCP client). Add
+   `--role publisher` for a lower-privileged login instead of the admin.
 2. Drive the site through the `wordpress` MCP server, or diagnose with
    `./bin/wp ability list` / `./bin/wp ability run` (bypasses MCP).
 3. MCP meta-tools only: `mcp-adapter-discover-abilities`,

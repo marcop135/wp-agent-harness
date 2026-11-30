@@ -117,16 +117,92 @@ http_headers() {
 site_url()     { printf 'http://localhost:%s' "$(env_get WP_PORT 8080)"; }
 mcp_endpoint() { printf '%s%s' "$(site_url)" "$MCP_ROUTE"; }
 
-app_password() {
-    [[ -f "$APP_PASSWORD_FILE" ]] || return 1
-    tr -d '\r\n' < "$APP_PASSWORD_FILE"
+# --- agent roles -----------------------------------------------------------
+#
+# The WordPress login an MCP client connects as. admin is the harness
+# administrator; publisher is the lower-privileged login ensure_publisher
+# creates on first connect.
+
+readonly MCP_ROLES='admin publisher'
+
+is_mcp_role() { [[ " $MCP_ROLES " == *" ${1:-} "* ]]; }
+
+role_login() {
+    case "$1" in
+        admin)     env_get WP_ADMIN_USER admin ;;
+        publisher) env_get WP_PUBLISHER_USER agent-publisher ;;
+        *)         return 1 ;;
+    esac
 }
 
-# Basic credentials for the MCP endpoint: admin login + Application Password.
+# The admin password keeps its original path, so existing installs keep working.
+app_password_file() {
+    case "$1" in
+        admin)     printf '%s' "$APP_PASSWORD_FILE" ;;
+        publisher) printf '%s' "$SECRETS_DIR/application-password-publisher" ;;
+        *)         return 1 ;;
+    esac
+}
+
+# app_password [role]
+app_password() {
+    local file
+    file="$(app_password_file "${1:-admin}")" || return 1
+    [[ -f "$file" ]] || return 1
+    tr -d '\r\n' < "$file"
+}
+
+# mcp_basic_auth [role]: Basic credentials for the MCP endpoint, the role's
+# login + its Application Password. Defaults to the administrator.
 mcp_basic_auth() {
-    local pass
-    pass="$(app_password)" || return 1
-    printf '%s:%s' "$(env_get WP_ADMIN_USER admin)" "$pass"
+    local role="${1:-admin}" pass
+    pass="$(app_password "$role")" || return 1
+    printf '%s:%s' "$(role_login "$role")" "$pass"
+}
+
+mcp_auth_works() {
+    local creds="$1" status
+    status="$(http_status "$(mcp_endpoint)" \
+        -X POST \
+        --user "$creds" \
+        -H 'Content-Type: application/json' \
+        -H 'Accept: application/json, text/event-stream' \
+        -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"bin-setup","version":"1.0.0"}}}')"
+    [[ "$status" == '200' ]]
+}
+
+# ensure_app_password <role>: reuse the role's Application Password when
+# WordPress still accepts it, otherwise issue a new one. Needs the stack running.
+ensure_app_password() {
+    local role="$1" login file creds
+    login="$(role_login "$role")"
+    file="$(app_password_file "$role")"
+
+    if creds="$(mcp_basic_auth "$role" 2>/dev/null)" \
+        && wpx wp-app-password exists "$login" >/dev/null 2>&1 \
+        && mcp_auth_works "$creds"; then
+        secure_chmod 600 "$file"
+        ok "$role ($login): reusing the Application Password in ${file#"$REPO_ROOT/"}"
+        return
+    fi
+
+    ( umask 077 && mkdir -p "$SECRETS_DIR" && wpx wp-app-password create "$login" | tr -d '\r\n' > "$file" )
+    [[ -s "$file" ]] || die "WordPress returned an empty Application Password for $login."
+    secure_chmod 600 "$file"
+    creds="$(mcp_basic_auth "$role")"
+    mcp_auth_works "$creds" \
+        || die "The MCP endpoint rejected the new Application Password for $login.
+    Try: ./bin/status, then docs/troubleshooting.md."
+    ok "$role ($login): created a new Application Password in ${file#"$REPO_ROOT/"}"
+}
+
+# ensure_publisher: create the publisher login or re-sync its capabilities
+# (wp-agent-role), then reuse or issue its Application Password. Needs the
+# stack running.
+ensure_publisher() {
+    wpx wp-agent-role "$(role_login publisher)" \
+        || die 'Could not provision the publisher login. See the error above.'
+    ensure_app_password publisher
 }
 
 # --- secret file modes -----------------------------------------------------
