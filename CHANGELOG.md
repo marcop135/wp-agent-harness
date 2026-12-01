@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Hide the MS WP Abilities namespace in `./bin/audit` output; preserve full identifiers in `--json` and storage.
+- Hide the MS WP Abilities namespace in `./bin/audit`; preserve full identifiers in `--json` and storage ([#97](https://github.com/marcop135/wp-agent-harness/pull/97)).
 
 ## [0.14.0] - 2026-11-30
 
