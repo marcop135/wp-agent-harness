@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Hide the MS WP Abilities namespace in `./bin/audit` output; preserve full identifiers in `--json` and storage.
+
 ## [0.14.0] - 2026-11-30
 
 ### Added

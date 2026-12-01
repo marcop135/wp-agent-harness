@@ -36,6 +36,6 @@ jq -r --argjson n "$limit" '
     .[:$n][]
     | [ (.time | todate),
         "user \(.user)",
-        .ability,
+        (.ability | ltrimstr("miriamschwab/")),
         ((.values // {}) | to_entries | map("\(.key)=\(.value)") | join(" ")) ]
     | @tsv' <<<"$log" | column -t -s $'\t'
