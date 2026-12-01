@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Display MS WP Abilities as `msabilities/` in `./bin/audit`; keep raw JSON and storage unchanged ([#97](https://github.com/marcop135/wp-agent-harness/pull/97)).
+
 ## [0.14.0] - 2026-11-30
 
 ### Added
