@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- Fix site copy-button focus and accessible labels.
+- Fix site copy-button focus and accessible labels ([#111](https://github.com/marcop135/wp-agent-harness/pull/111), [#104](https://github.com/marcop135/wp-agent-harness/issues/104)).
 
 
 ## [0.14.1] - 2026-12-01
