@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- Stop site animations when reduced motion changes without a reload.
+- Stop site animations when reduced motion changes without a reload ([#112](https://github.com/marcop135/wp-agent-harness/pull/112), [#105](https://github.com/marcop135/wp-agent-harness/issues/105)).
 
 
 ## [0.14.1] - 2026-12-01
