@@ -17,7 +17,11 @@ require_env
 
 container_running wordpress || die 'The wordpress container is not running. Run ./bin/start.'
 
-log="$(wp_cli option get mswpa_write_log --format=json 2>/dev/null || printf '[]')"
+# A missing option is an empty log; a failed WordPress bootstrap is not.
+log="$(wp_cli eval 'echo wp_json_encode( get_option( "mswpa_write_log", array() ) );' 2>/dev/null)" \
+    || die 'Could not read the write audit log. Run ./bin/status.'
+jq -e 'type == "array"' <<<"$log" >/dev/null \
+    || die 'WordPress returned an invalid write audit log.'
 
 if [[ "${1:-}" == '--json' ]]; then
     jq . <<<"$log"
