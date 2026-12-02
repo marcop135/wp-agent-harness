@@ -35,7 +35,7 @@ prompt you will answer, before you install anything.
 | [Write approval](docs/security.md#the-approval-gate)      | You approve every change; reads run freely           |
 | [Audit log](docs/security.md#the-audit-log)               | Every change an agent made or tried                  |
 | [Reset and seed](docs/development.md#commands)            | Clean rebuild, sample content                        |
-| [Tests](docs/development.md#testing)                      | Five layers, up to a live Claude Code session        |
+| [Tests](docs/development.md#testing)                      | Four neutral layers plus one selected-agent CLI test        |
 | [Agent skills](docs/development.md#agent-skills-vendored) | WordPress conventions for blocks, themes, plugins    |
 
 ## Quick start

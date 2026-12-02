@@ -54,7 +54,8 @@ Common mistakes:
 | PHP debug log | `./bin/logs --debug` |
 | Demo content | `./bin/seed` |
 | Write audit log | `./bin/audit` |
-| Tests 0–3 | `./bin/test --skip-claude` |
+| Client-neutral tests (0-3) | `./bin/test` |
+| Selected-agent gate (0-4) | `./bin/test --agent cursor` (or `claude-code`, `codex`) |
 | Reset volumes | `./bin/reset` (explicit ask only) |
 
 `./bin/connect` registers Claude Code. For Cursor, use `./bin/connect --print`

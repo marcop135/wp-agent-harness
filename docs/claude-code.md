@@ -100,7 +100,8 @@ mcp__wordpress__mcp-adapter-get-ability-info
 mcp__wordpress__mcp-adapter-execute-ability
 ```
 
-End-to-end check with a real headless session: `./bin/test claude-code`.
+Selected-client end-to-end check: `./bin/test agent --agent claude-code`.
+The same suite supports Cursor and Codex; only one selected CLI is required.
 
 ## The approval gate
 
@@ -115,7 +116,7 @@ Read set, limits, and the audit log: [security.md](security.md#the-approval-gate
 
 ## Headless use
 
-Each `./bin/test claude-code` step is one non-interactive turn:
+Each `./bin/test agent --agent claude-code` step is one non-interactive turn:
 
 ```bash
 claude -p "Using the WordPress MCP server, list the active plugins." \

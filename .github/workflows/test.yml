@@ -28,7 +28,7 @@ jobs:
             bin/status bin/logs bin/test bin/connect bin/wp \
             bin/ability-gate bin/audit bin/seed \
             tests/lib.sh tests/repo.sh tests/smoke.sh \
-            tests/integration.sh tests/claude-code.sh
+            tests/integration.sh tests/agent.sh tests/claude-code.sh
 
       - name: shellcheck (container scripts)
         run: |

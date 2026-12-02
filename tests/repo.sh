@@ -105,7 +105,7 @@ suite 'Repository — shell scripts'
 for script in bin/setup bin/start bin/stop bin/reset bin/status bin/logs \
               bin/test bin/connect bin/wp bin/audit bin/ability-gate bin/seed bin/lib.sh \
               tests/lib.sh tests/smoke.sh tests/integration.sh \
-              tests/claude-code.sh tests/repo.sh \
+              tests/agent.sh tests/claude-code.sh tests/repo.sh \
               docker/wordpress/bin/wp docker/wordpress/bin/wp-provision \
               docker/wordpress/bin/wp-app-password docker/wordpress/bin/wp-agent-role; do
     if [[ -f "$script" ]]; then
@@ -469,5 +469,102 @@ else
         fi
     fi
 fi
+
+suite 'Repository: selected-agent test runner'
+
+check_agent_runner() (
+    local fixture expected actual
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/bin/test" "$fixture/bin/lib.sh" "$fixture/tests/repo.sh" "$fixture/tests/smoke.sh" "$fixture/tests/integration.sh" "$fixture/tests/agent.sh" "$fixture/trace"; rmdir "$fixture/bin" "$fixture/tests" "$fixture"' EXIT
+    mkdir "$fixture/bin" "$fixture/tests"
+    cp bin/test "$fixture/bin/test"
+    cat > "$fixture/bin/lib.sh" <<'SH'
+set -euo pipefail
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+C_BOLD=''; C_RESET=''; C_GREEN=''; C_RED=''
+die() { printf '%s\n' "$*" >&2; exit 1; }
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+have() { [[ "$1" != "${MOCK_MISSING_CLIENT:-}" ]]; }
+SH
+    for suite_name in repo smoke integration; do
+        printf 'printf "%%s\\n" "%s" >> "$MOCK_RUN_TRACE"\n' "$suite_name" > "$fixture/tests/$suite_name.sh"
+    done
+    cat > "$fixture/tests/agent.sh" <<'SH'
+printf 'agent:%s\n' "$1" >> "$MOCK_RUN_TRACE"
+exit "${MOCK_AGENT_STATUS:-0}"
+SH
+    export MOCK_RUN_TRACE="$fixture/trace"
+    bash "$fixture/bin/test" >/dev/null
+    expected=$'repo\nsmoke\nintegration'
+    actual="$(cat "$MOCK_RUN_TRACE")"
+    [[ "$actual" == "$expected" ]] || die 'Default tests invoked an agent CLI.'
+    for agent_client in claude-code cursor codex; do
+        : > "$MOCK_RUN_TRACE"
+        bash "$fixture/bin/test" --agent "$agent_client" >/dev/null
+        actual="$(cat "$MOCK_RUN_TRACE")"
+        [[ "$actual" == "$expected"$'\n'"agent:$agent_client" ]] || die 'Selected CLI was not used.'
+    done
+    : > "$MOCK_RUN_TRACE"
+    bash "$fixture/bin/test" agent --agent codex >/dev/null
+    [[ "$(cat "$MOCK_RUN_TRACE")" == agent:codex ]] || die 'Agent-only selection ran other suites.'
+    if MOCK_MISSING_CLIENT=codex bash "$fixture/bin/test" --agent codex >/dev/null 2>&1; then
+        die 'Missing selected client passed.'
+    fi
+    if MOCK_AGENT_STATUS=7 bash "$fixture/bin/test" agent --agent codex >/dev/null 2>&1; then
+        die 'A failed selected client passed.'
+    fi
+    if bash "$fixture/bin/test" --agent codex --skip-agent >/dev/null 2>&1; then
+        die 'Contradictory agent selection passed.'
+    fi
+    if bash "$fixture/bin/test" agent >/dev/null 2>&1; then
+        die 'Agent selection was implicit.'
+    fi
+    : > "$MOCK_RUN_TRACE"
+    bash "$fixture/bin/test" --skip-claude >/dev/null
+    [[ "$(cat "$MOCK_RUN_TRACE")" == "$expected" ]] || die 'Legacy neutral-test alias changed.'
+)
+assert_ok 'runner selects each client explicitly and propagates missing or failed clients' check_agent_runner
+
+check_agent_events() (
+    source "$REPO_ROOT/tests/agent.sh"
+    local fixture
+    fixture="$(mktemp)"
+    trap 'rm -f "$fixture"' EXIT
+    printf '%s\n' '{"item":{"type":"mcp_tool_call","server":"wordpress","tool":"mcp-adapter-execute-ability","status":"completed"}}' \
+        '{"item":{"type":"agent_message","text":"verified"}}' > "$fixture"
+    [[ "$(agent_events_reply codex "$fixture")" == verified ]] || return 1
+    printf '%s\n' '{"item":{"type":"mcp_tool_call","server":"wordpress","tool":"mcp-adapter-execute-ability","status":"failed"}}' \
+        '{"item":{"type":"agent_message","text":"verified"}}' > "$fixture"
+    ! agent_events_reply codex "$fixture" >/dev/null || return 1
+    printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call1","name":"mcp__wordpress__mcp-adapter-execute-ability"}]}}' \
+        '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call1","is_error":false,"content":"ok"}]}}' \
+        '{"type":"result","subtype":"success","result":"verified"}' > "$fixture"
+    [[ "$(agent_events_reply claude-code "$fixture")" == verified ]] || return 1
+    sed 's/"is_error":false/"is_error":true/' "$fixture" > "$fixture.failed"
+    if agent_events_reply claude-code "$fixture.failed" >/dev/null; then
+        rm -f "$fixture.failed"; return 1
+    fi
+    rm -f "$fixture.failed"
+    printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call1","name":"mcp__wordpress__mcp-adapter-execute-ability"}]}}' \
+        '{"type":"result","subtype":"success","result":"verified"}' > "$fixture"
+    ! agent_events_reply claude-code "$fixture" >/dev/null || return 1
+    printf '%s\n' '{"type":"tool_call","subtype":"completed","tool_call":{"mcpToolCall":{"args":{"serverName":"wordpress","name":"mcp-adapter-execute-ability"},"result":{"success":{"content":[]}}}}}' \
+        '{"type":"result","subtype":"success","result":"verified"}' > "$fixture"
+    [[ "$(agent_events_reply cursor "$fixture")" == verified ]] || return 1
+    sed 's/"completed"/"started"/' "$fixture" > "$fixture.failed"
+    if agent_events_reply cursor "$fixture.failed" >/dev/null; then
+        rm -f "$fixture.failed"; return 1
+    fi
+    rm -f "$fixture.failed"
+    printf '%s\n' '{"type":"tool_call","subtype":"completed","tool_call":{"shellToolCall":{"result":{"success":{}}}}}' >> "$fixture"
+    ! agent_events_reply cursor "$fixture" >/dev/null || return 1
+    head -n 2 "$fixture" > "$fixture.failed"
+    mv "$fixture.failed" "$fixture"
+    printf '%s\n' '{"type":"tool_call","subtype":"completed","tool_call":{"mcpToolCall":{"args":{"serverName":"other","name":"get-data"},"result":{"success":{"content":[]}}}}}' >> "$fixture"
+    ! agent_events_reply cursor "$fixture" >/dev/null || return 1
+)
+assert_ok 'agent evidence requires successful matched MCP completion and rejects other tools' check_agent_events
 
 test_summary

@@ -27,11 +27,11 @@ status: ## Report container, WordPress, ability and MCP health
 logs: ## Show Docker logs
 	@./bin/logs
 
-test: ## Run the full test suite, Claude Code layer included
+test: ## Run client-neutral test layers 0-3
 	@./bin/test
 
-test-fast: ## Run layers 0-3 only (no model turns)
-	@./bin/test --skip-claude
+test-fast: ## Alias for client-neutral test layers 0-3
+	@./bin/test --skip-agent
 
 connect: ## Register the MCP server with Claude Code
 	@./bin/connect

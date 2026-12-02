@@ -8,16 +8,16 @@
 | Git | clone | |
 | Bash | the `./bin` commands | Git Bash on Windows, the system shell elsewhere |
 | curl | health and MCP checks | ships with Git Bash and macOS |
-| Claude Code | MCP registration and test layer 4 | optional for layers 0–3 |
+| Claude Code, Cursor, or Codex | one selected CLI for agent test layer 4 | not needed for layers 0-3 |
 | jq | setup, status, and the test suite | `brew install jq` · `apt install jq` · `winget install jqlang.jq` |
 
 ## Daily loop
 
 ```bash
 ./bin/start                  # bring the stack up
-claude                       # work through Claude Code, from the repo root
+# Work through your connected Claude Code, Cursor, or Codex agent.
 ./bin/status                 # when something looks wrong
-./bin/test --skip-claude     # before committing a change to this repository
+./bin/test                   # client-neutral checks before committing
 ./bin/stop                   # done for the day
 ```
 
@@ -34,7 +34,7 @@ with `.env` and never destroys content.
 | `./bin/reset` | **Destructive.** Remove containers, both volumes and the stored credential, then rebuild. Asks first; `--yes` skips the prompt, `--no-setup` skips the rebuild. Run `./bin/connect` afterwards: the Application Password is new. |
 | `./bin/status` | Health of containers, WordPress, abilities, the MCP endpoint and the Claude Code registration. |
 | `./bin/logs` | Docker logs. `-f wordpress` follows one service; `--debug` shows WordPress's PHP debug log. |
-| `./bin/test` | The test suite. `--skip-claude` skips layer 4 (model turns); `repo`, `smoke`, `integration` or `claude-code` runs one file. |
+| `./bin/test` | Client-neutral layers 0-3. Add `--agent codex`, `--agent claude-code`, or `--agent cursor` for layer 4. `repo`, `smoke`, `integration`, or `agent` selects a suite. |
 | `./bin/connect` | Register MCP with Claude Code. `--remove` unregisters. `--print` shows the URL, header and `WORDPRESS_MCP_BASIC_AUTH` export for Codex and Cursor (no Claude needed). |
 | `./bin/wp` | WP-CLI inside the container, e.g. `./bin/wp ability list`. |
 | `./bin/seed` | Add demo content for the example prompts: pages, posts, a draft to restructure, and images with missing alt text. `--remove` deletes exactly what it added. |
@@ -79,10 +79,10 @@ inline in [`.env.example`](../.env.example). Current pins: [Versions](#versions)
 ## Testing
 
 ```bash
-./bin/test                 # everything
-./bin/test --skip-claude   # all but layer 4, no model turns
-./bin/test repo            # repository integrity only, no Docker needed
-./bin/test smoke           # one file only
+./bin/test                         # client-neutral layers 0-3
+./bin/test --agent codex           # layers 0-4 with the selected CLI
+./bin/test agent --agent codex     # selected-agent layer 4 only
+./bin/test repo                    # repository checks, no Docker
 ```
 
 | Layer | File | Checks |
@@ -91,9 +91,20 @@ inline in [`.env.example`](../.env.example). Current pins: [Versions](#versions)
 | 1 Infrastructure | `tests/smoke.sh` | Compose config, services, health, loopback ports, `.env` |
 | 2 WordPress / Abilities | `tests/smoke.sh` | WordPress ≥ 6.9, plugins at pinned versions, abilities registered, `wp ability run` |
 | 3 MCP protocol | `tests/integration.sh` | Auth, session lifecycle, tool discovery and execution, content cycle, gate against the plugin's policy table, audit log |
-| 4 Claude Code | `tests/claude-code.sh` | Headless `claude -p`, checked against the database with WP-CLI |
+| 4 Selected agent | `tests/agent.sh` | Claude Code, Cursor, or Codex calls MCP; WP-CLI independently checks the database |
 
-Tests create only uniquely named content and delete it again.
+Before merge or release, layers 0-3 and one explicitly selected agent CLI must pass.
+Replace `codex` above with `claude-code` or `cursor` to select another client.
+A missing CLI, exhausted quota, or failed MCP call fails the selected test; there is no automatic fallback.
+`--skip-agent` runs only layers 0-3; `--skip-claude` remains a compatibility alias.
+`./bin/test claude-code` remains an alias for `./bin/test agent --agent claude-code`.
+
+Agent tests use only the local WordPress MCP server and uniquely named draft pages.
+CLI configuration and auth files are temporary and restricted to the test process.
+Codex disables shell execution and pre-approves only the local adapter execution tool.
+Claude Code omits the interactive project hook; Cursor uses a temporary MCP workspace.
+WP-CLI verifies the draft, read-back, edit, and trash, then deletes the test page.
+No client-specific run is required in CI; the selected-client result is recorded in the PR.
 
 ## WP-CLI, without MCP
 
@@ -278,8 +289,8 @@ $EDITOR .env .env.example
 ./bin/setup
 
 # 3. prove it still works
-./bin/test --skip-claude
-./bin/test claude-code
+./bin/test
+./bin/test agent --agent codex
 ```
 
 | Change | Needs |
