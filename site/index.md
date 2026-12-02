@@ -58,10 +58,12 @@ Describe the change to your agent instead of clicking Save in wp-admin. Follow t
 ## Docs
 
 - [README](https://github.com/marcop135/wp-agent-harness#readme)
-- [Agent docs](https://github.com/marcop135/wp-agent-harness/blob/main/docs/AGENTS.md)
+- [Setup and commands](https://github.com/marcop135/wp-agent-harness/blob/main/docs/development.md)
+- [Abilities](https://github.com/marcop135/wp-agent-harness/blob/main/docs/abilities.md)
 - [Architecture](https://github.com/marcop135/wp-agent-harness/blob/main/docs/architecture.md)
 - [Security model](https://github.com/marcop135/wp-agent-harness/blob/main/docs/security.md)
-- [Examples](https://github.com/marcop135/wp-agent-harness/tree/main/examples)
+- [Examples](https://github.com/marcop135/wp-agent-harness/tree/main/examples#examples)
+- [Troubleshooting](https://github.com/marcop135/wp-agent-harness/blob/main/docs/troubleshooting.md)
 
 ## Questions answered
 
