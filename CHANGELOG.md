@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- Report audit-log retrieval failures instead of showing an empty log.
+- Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108), [#102](https://github.com/marcop135/wp-agent-harness/issues/102)).
 
 
 ## [0.14.1] - 2026-12-01
