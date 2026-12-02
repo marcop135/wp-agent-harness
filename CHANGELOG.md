@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Check loopback bindings before starting the harness.
+
+
 ## [0.14.1] - 2026-12-01
 
 ### Changed
