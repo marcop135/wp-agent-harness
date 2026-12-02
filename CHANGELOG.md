@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Fix site copy-button focus and accessible labels ([#111](https://github.com/marcop135/wp-agent-harness/pull/111), [#104](https://github.com/marcop135/wp-agent-harness/issues/104)).
 - Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109), [#103](https://github.com/marcop135/wp-agent-harness/issues/103)).
 - Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108), [#102](https://github.com/marcop135/wp-agent-harness/issues/102)).
 - Check loopback bindings before starting the harness ([#107](https://github.com/marcop135/wp-agent-harness/pull/107)).
