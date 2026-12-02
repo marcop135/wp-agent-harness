@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test.
+- Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101), [#100](https://github.com/marcop135/wp-agent-harness/issues/100)).
 
 ## [0.14.1] - 2026-12-01
 
