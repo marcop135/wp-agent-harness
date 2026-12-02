@@ -288,6 +288,40 @@ else
 fi
 
 # ===========================================================================
+suite 'Repository: audit failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/audit "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+wp_cli() {
+    case "${MOCK_AUDIT:-existing}" in
+        existing) printf '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' ;;
+        missing) [[ "$1" == eval ]] || return 1; printf '[]' ;;
+        failed) return 1 ;;
+        partial) printf '[{"time":'; return 1 ;;
+        invalid) printf '{"error":"not a log"}' ;;
+    esac
+}
+SH
+assert_eq 'absent audit option returns an empty array' '[]' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit" --json | jq -c .)"
+assert_eq 'absent audit option reports an empty log' 'No writes recorded yet.' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit")"
+assert_eq 'audit preserves existing JSON entries' '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' "$(MOCK_AUDIT=existing bash "$command_dir/bin/audit" --json | jq -c .)"
+for failure in failed partial invalid; do
+    assert_fails "audit rejects $failure retrieval" env MOCK_AUDIT="$failure" bash "$command_dir/bin/audit" --json
+done
+rm -f "$command_dir/bin/audit" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository: website host and analytics'
 # ===========================================================================
 
@@ -398,6 +432,35 @@ for var in MCP_ADAPTER_VERSION MS_WP_ABILITIES_VERSION WP_CLI_VERSION \
 done
 
 # ===========================================================================
+suite 'Repository: startup failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/start "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+require_loopback_bindings() {
+    [[ "${MOCK_BINDINGS:-safe}" == safe ]] || die 'Non-loopback publish refused.'
+    printf 'checked\n' > "$MOCK_START_TRACE"
+}
+dc() { printf 'started\n' >> "$MOCK_START_TRACE"; }
+SH
+assert_fails 'start refuses unsafe bindings' env MOCK_BINDINGS=unsafe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_fails 'refused start never invokes Compose up' test -e "$command_dir/trace"
+assert_ok 'start accepts loopback bindings' env MOCK_BINDINGS=safe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_eq 'bindings are checked before startup' $'checked\nstarted' "$(cat "$command_dir/trace")"
+rm -f "$command_dir/trace"
+rm -f "$command_dir/bin/start" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository — Docker Compose'
 # ===========================================================================
 
@@ -424,6 +487,40 @@ assert_fails 'no service sets network_mode: host in the base file' \
     grep -qEi '^\s*network_mode:\s*["'\'']?host["'\'']?\s*$' docker-compose.yml
 
 # ===========================================================================
+suite 'Repository: resolved Compose environment'
+
+check_resolved_environment() (
+    local fixture
+    fixture="$(mktemp -d "$REPO_ROOT/tmp/env-regression.XXXXXX")"
+    trap 'rm -f "$fixture/.env" "$fixture/compose.yaml"; rmdir "$fixture"' EXIT
+    printf '%s\n' 'WP_PORT="8080"' "WP_ADMIN_USER='local-admin'" \
+        'MCP_SERVER_NAME="${WP_ADMIN_USER}-mcp"' > "$fixture/.env"
+    printf '%s\n' 'name: env-regression' 'services:' '  wordpress:' \
+        '    image: example' '    ports:' \
+        '      - "127.0.0.1:${WP_PORT:-8080}:80"' > "$fixture/compose.yaml"
+    unset WP_PORT WP_ADMIN_USER MCP_SERVER_NAME COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROJECT_NAME
+    dc() { ( cd "$fixture" && docker compose "$@" ); }
+    [[ "$(env_get WP_PORT 8080)" == '8080' ]] || die 'Quoted port was not resolved.'
+    [[ "$(role_login admin)" == 'local-admin' ]] || die 'Quoted login was not resolved.'
+    [[ "$(env_get MCP_SERVER_NAME wordpress)" == 'local-admin-mcp' ]] || die 'Interpolation was not resolved.'
+    [[ "$(WP_PORT=9090 site_url)" == 'http://localhost:9090' ]] || die 'Shell override was ignored.'
+    [[ "$(WP_PORT='' env_get WP_PORT 8080)" == '8080' ]] || die 'Empty port did not use the default.'
+    [[ "$(env_get UNSET_HARNESS_TEST_KEY fallback)" == 'fallback' ]] || die 'Missing key did not use the default.'
+    dc() { return 73; }
+    if site_url >/dev/null 2>&1 || mcp_endpoint >/dev/null 2>&1; then
+        die 'URL helpers hid a Compose configuration failure.'
+    fi
+)
+
+if have docker; then
+    mkdir -p "$REPO_ROOT/tmp"
+    assert_ok 'environment reads match Compose quoting, interpolation, overrides and failures' check_resolved_environment
+else
+    note 'Docker CLI unavailable: skipping resolved environment checks'
+fi
+
+
+
 suite 'Repository — secret file modes (when the FS enforces them)'
 # ===========================================================================
 

@@ -48,15 +48,19 @@ require_env() {
     fi
 }
 
-# Read one key from .env without sourcing it.
+# Read Compose's resolved interpolation environment without sourcing .env.
 env_get() {
-    local key="$1" default="${2-}" line
-    line="$(grep -E "^${key}=" "$ENV_FILE" 2>/dev/null | tail -n1 || true)"
-    if [[ -z "$line" ]]; then
-        printf '%s' "$default"
-    else
-        printf '%s' "${line#*=}"
-    fi
+    local key="$1" default="${2-}" resolved line value
+    resolved="$(dc config --environment)" || return
+    while IFS= read -r line; do
+        line="${line%$'\r'}"
+        if [[ "$line" == "$key="* ]]; then
+            value="${line#*=}"
+            printf '%s' "${value:-$default}"
+            return
+        fi
+    done <<<"$resolved"
+    printf '%s' "$default"
 }
 
 # --- docker compose --------------------------------------------------------
@@ -114,8 +118,17 @@ http_headers() {
     curl -sS -i "$@" "$url" 2>/dev/null | sed -n '1,/^[[:space:]]*$/p'
 }
 
-site_url()     { printf 'http://localhost:%s' "$(env_get WP_PORT 8080)"; }
-mcp_endpoint() { printf '%s%s' "$(site_url)" "$MCP_ROUTE"; }
+site_url() {
+    local port
+    port="$(env_get WP_PORT 8080)" || return
+    printf 'http://localhost:%s' "$port"
+}
+
+mcp_endpoint() {
+    local url
+    url="$(site_url)" || return
+    printf '%s%s' "$url" "$MCP_ROUTE"
+}
 
 # --- agent roles -----------------------------------------------------------
 #

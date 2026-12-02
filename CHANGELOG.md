@@ -9,11 +9,15 @@
 
 ### Changed
 
+- Tighten site copy and FAQ answers ([#110](https://github.com/marcop135/wp-agent-harness/pull/110)).
 - Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101), [#100](https://github.com/marcop135/wp-agent-harness/issues/100)).
 
 ### Fixed
 
 - Fix site copy-button focus and accessible labels ([#111](https://github.com/marcop135/wp-agent-harness/pull/111), [#104](https://github.com/marcop135/wp-agent-harness/issues/104)).
+- Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109), [#103](https://github.com/marcop135/wp-agent-harness/issues/103)).
+- Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108), [#102](https://github.com/marcop135/wp-agent-harness/issues/102)).
+- Check loopback bindings before starting the harness ([#107](https://github.com/marcop135/wp-agent-harness/pull/107)).
 
 
 ## [0.14.1] - 2026-12-01
