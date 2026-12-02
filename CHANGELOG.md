@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- Resolve host configuration through Compose, including quotes, interpolation, and shell overrides.
+- Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109), [#103](https://github.com/marcop135/wp-agent-harness/issues/103)).
 
 
 ## [0.14.1] - 2026-12-01
