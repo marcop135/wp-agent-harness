@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Prevent site request-diagram overflow on narrow mobile screens ([#113](https://github.com/marcop135/wp-agent-harness/pull/113), [#106](https://github.com/marcop135/wp-agent-harness/issues/106)).
 - Stop site animations when reduced motion changes without a reload ([#112](https://github.com/marcop135/wp-agent-harness/pull/112), [#105](https://github.com/marcop135/wp-agent-harness/issues/105)).
 - Fix site copy-button focus and accessible labels ([#111](https://github.com/marcop135/wp-agent-harness/pull/111), [#104](https://github.com/marcop135/wp-agent-harness/issues/104)).
 - Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109), [#103](https://github.com/marcop135/wp-agent-harness/issues/103)).

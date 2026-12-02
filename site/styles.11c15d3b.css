@@ -831,6 +831,7 @@ a:hover {
 .flow-return-track {
   position: relative;
   flex: 1;
+  min-width: var(--space-3);
   height: 2px;
   background: repeating-linear-gradient(90deg, var(--border) 0 4px, transparent 4px 8px);
 }
@@ -850,7 +851,8 @@ a:hover {
 }
 
 .flow-return-label {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   order: -1;
 }
 
