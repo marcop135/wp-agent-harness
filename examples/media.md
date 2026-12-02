@@ -1,8 +1,8 @@
 # Media
 
-The audit is read-only; the alt-text fix writes and the approval gate asks.
-`./bin/seed` adds three images: Storefront has alt text, Roastery and Pour-over
-have none. A fresh install has an empty media library.
+Find images missing alt text, then review proposed fixes before writing.
+`./bin/seed` adds Storefront with alt text and Roastery and Pour-over without it.
+A fresh install has no media. The approval gate asks before each fix.
 
 > Find images in the media library with no alt text, and propose some.
 
@@ -49,7 +49,7 @@ docker compose cp ./some-image.jpg wordpress:/tmp/some-image.jpg
 ./bin/wp media import /tmp/some-image.jpg --title="Example image"
 ```
 
-## Follow-ups
+## Variations
 
 > How many items are in the media library, broken down by MIME type?
 

@@ -1,6 +1,6 @@
 # Security model
 
-**This is a development-only toolkit. Do not run it anywhere that matters.**
+Use the harness only for local development with disposable data.
 
 ## At a glance
 
@@ -15,8 +15,7 @@
 
 ## How the controls fit together
 
-Every MCP request travels Your Agent → MCP Adapter → Abilities API → WordPress.
-Each hop has its own control, and the sections below follow that order.
+Controls apply at each step of the request path:
 
 | Hop | Control | Enforced by |
 |-----|---------|-------------|
@@ -38,20 +37,16 @@ As administrator, the agent can:
 - **call `rest-write`**: POST, PUT, PATCH or DELETE on any registered REST route,
   including routes other plugins add
 
-The rest of this page is how that power is checked, narrowed and recorded.
-
 ## Your Agent
 
 ### The approval gate
 
-MS WP Abilities only *asks* the agent to confirm: content updates take two steps
-(`preview-post-update`, then `apply-post-update`), and `rest-write` should be
-announced first. Nothing checks that a human saw it. A model that skips the
-confirmation, or follows instructions injected through a post body, a plugin
-readme or a REST response, still gets the write through.
+MS WP Abilities requests confirmation but cannot verify that a human gave it.
+Its two-step content update (`preview-post-update`, then `apply-post-update`)
+and instruction to announce `rest-write` do not prevent an agent from writing,
+including after prompt injection through content or a tool response.
 
-`bin/ability-gate` moves the check into the client, where the model cannot skip
-it. It runs before every `mcp-adapter-execute-ability` call:
+`bin/ability-gate` checks each `mcp-adapter-execute-ability` call in the client:
 
 | Client | Wiring | Write call |
 |--------|--------|------------|
@@ -114,9 +109,8 @@ local environment, so `wp-config.php` sets `WP_ENVIRONMENT_TYPE = 'local'`.
 **That is the only reason this works over `http://`, and the reason the site
 must never be reachable from anywhere else.**
 
-No authentication is disabled. An unauthenticated MCP request gets HTTP 401, and
-`tests/integration.sh` asserts that, and the rejection of a wrong password, on
-every run.
+Unauthenticated MCP requests return HTTP 401. `tests/integration.sh` checks
+both missing and incorrect credentials.
 
 ### Localhost binding
 
@@ -158,8 +152,8 @@ user. On top of that, MS WP Abilities hard-blocks four things in
 - writes to `/wp/v2/settings`
 - any `force=true` permanent delete
 
-This is a short list of especially destructive routes, not a general safety
-net. Read it in the plugin source before relying on it.
+Other routes still depend on capability checks and client approval. Verify
+the block list in the pinned plugin source.
 
 ### Agent roles
 
@@ -234,7 +228,7 @@ pattern, or if `.env`, `.secrets/` or a `.sql` dump shows up in `git ls-files`.
 | `wp-cli/ability-command` tarball | SHA-256 | Docker image build |
 | WP-CLI phar | SHA-512 | Docker image build |
 
-### What this setup never does
+### Authentication guarantees
 
 - disable WordPress authentication, nonces or capability checks
 - add an unauthenticated endpoint
@@ -243,8 +237,7 @@ pattern, or if `.env`, `.secrets/` or a `.sql` dump shows up in `git ls-files`.
   the adapter ship)
 - install a plugin whose job is to bypass something
 
-If a future change needs any of these to make an integration work, the
-integration is wrong.
+Integration changes must preserve these controls.
 
 ## Reporting
 

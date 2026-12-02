@@ -1,6 +1,7 @@
 # Creating content
 
-Writes a draft; the approval gate asks before `create-post`.
+Create a draft page with native WordPress blocks. The approval gate asks before
+`create-post`.
 
 > Create a draft page called "About This Site". Use Gutenberg-compatible content
 > with a heading, two paragraphs, and a list. Do not publish it.
@@ -21,11 +22,11 @@ Writes a draft; the approval gate asks before `create-post`.
 }
 ```
 
-Input notes:
+Inputs:
 
 - `status` defaults to `draft`; `post_type` defaults to `post`, so pass `page`.
 - `content` takes raw HTML and is ignored when `markdown` is present. Prefer
-  `markdown`: hand-written block comments are easy to get subtly wrong.
+  `markdown` for server-generated block markup.
 - `categories` and `tags` take **names**, not IDs, and only attach existing
   terms. Create missing ones first with `create-term`.
 - `meta` sets post meta on creation, including Yoast fields
@@ -45,7 +46,7 @@ Input notes:
 ./bin/audit
 ```
 
-## Follow-ups
+## Variations
 
 > Create a draft post titled "Release notes" in the category "Updates", tagged
 > "changelog", with a short intro paragraph and a three-item list. Create the
@@ -59,16 +60,17 @@ through `rest-write` on `/wp/v2/pages/<id>` and should say so first.
 
 ## End-to-end demonstration
 
-The flow `./bin/test claude-code` automates, by hand:
+Manual version of `./bin/test agent --agent codex` (also supports `claude-code`
+and `cursor`):
 
 1. > Inspect this WordPress site and tell me its version, active theme and active plugins.
 2. > Create a draft page titled exactly "MCP Integration Test", with a heading
-   > "Written by Claude Code" and one paragraph saying it was created through the
+   > "Written over MCP" and one paragraph saying it was created through the
    > Model Context Protocol. Keep it a draft.
 3. > Find the draft page "MCP Integration Test" and tell me its ID, status and heading.
-4. > In that page, replace the phrase "Written by Claude Code" with "Verified by
-   > Claude Code". Change nothing else.
-5. > Read the page back and confirm the heading now says "Verified by Claude Code".
+4. > In that page, replace the phrase "Written over MCP" with "Verified over MCP".
+   > Change nothing else.
+5. > Read the page back and confirm the heading now says "Verified over MCP".
 6. > Move that page to the trash and confirm its new status.
 
 Check each step, then remove the page for good:

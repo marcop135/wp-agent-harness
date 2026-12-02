@@ -1,14 +1,11 @@
 # Connecting an agent to a live site
 
-The MCP path this harness uses locally works against any WordPress site with the
-same plugins: same endpoint, same Application Password auth, same three
-meta-tools.
+Connect an agent to a separate WordPress site using the same MCP plugins,
+Application Password authentication, and three meta-tools.
 
-**This leaves the harness behind.** No `bin/` script and no test layer touches a
-remote site. There is no `./bin/reset`, no pinned stack, and nothing is
-disposable: every ability call is a real change on a real site, and the MCP
-endpoint is reachable from the internet. The [security model](security.md)
-applies in full.
+The harness scripts and tests do not manage remote sites. This setup has no
+reset or pinned stack. Writes change the live site, and its MCP endpoint is
+internet-accessible. Review the [security model](security.md).
 
 ## What the site needs
 
@@ -20,7 +17,7 @@ applies in full.
 | Pretty permalinks (anything but Plain) | with Plain, `/wp-json/` does not resolve, REST answers only on `?rest_route=`, and MCP clients do not find the server |
 | HTTPS | core offers Application Passwords only over HTTPS, or on plain HTTP when `WP_ENVIRONMENT_TYPE` is `local`; do not set `local` on a live site to get around this |
 
-## Auth
+## Authentication
 
 1. Create a dedicated WordPress user for the agent with the lowest role the work
    needs: Editor for content, Administrator only for plugins or settings.
@@ -92,16 +89,16 @@ env_http_headers = { Authorization = "WORDPRESS_LIVE_MCP_BASIC_AUTH" }
    site that limits REST to logged-in users answers 401 `rest_cannot_access`
    without auth; send the auth header for this check.
 2. MCP `initialize` without auth returns 401, so the endpoint is protected.
-3. `initialize` with auth returns an `Mcp-Session-Id` header. Later requests
-   carry it plus `MCP-Protocol-Version`; without the version header the adapter
-   rejects the request. Handshake: [architecture.md](architecture.md#mcp-transport);
+3. `initialize` with auth returns an `Mcp-Session-Id` header. Send it and the
+   negotiated `MCP-Protocol-Version` on later requests. Adapter 0.7.2 also
+   accepts clients that omit the version header. Handshake: [architecture.md](architecture.md#mcp-transport);
    curl sequence: [development.md](development.md).
 4. `tools/list` returns the three meta-tools.
 5. `mcp-adapter-execute-ability` with `core/get-site-info` returns the live site
    name and version.
 
-If an ability works in wp-admin or WP-CLI on the server but not over MCP, the
-problem is transport or credentials, not the ability.
+If the ability works in wp-admin or server-side WP-CLI, check MCP transport
+and credentials.
 
 ## Ask before every write
 

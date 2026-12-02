@@ -1,9 +1,7 @@
 # Contributing
 
-This repository is local infrastructure for driving WordPress from coding agents
-over the MCP Adapter. It carries no MCP server, no abilities framework and no
-WordPress plugin of its own, so a change here is almost always to a Bash script,
-the Docker image, the tests or the documentation.
+Contribute changes to the harness scripts, Docker image, tests, or docs.
+The MCP server, abilities framework, and WordPress plugins are maintained upstream.
 
 **A bug in an ability, in the MCP protocol handling, or in the adapter itself
 belongs upstream:** [WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues)
@@ -50,8 +48,7 @@ not required locally, but CI runs it, so install it if you touch `bin/` or
       home for that topic.
 - [ ] No agent attribution in commits, trailers, or the PR.
 
-CI runs the same checks plus a full stack build, a reset and a rebuild on
-Ubuntu, so a change that only works on your machine fails there.
+CI checks the full stack, including a reset and rebuild, on Ubuntu.
 
 ## Conventions
 
