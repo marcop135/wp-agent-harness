@@ -7,21 +7,20 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-02
+
 ### Changed
 
 - Streamline setup, client guides, examples, and agent documentation ([#116](https://github.com/marcop135/wp-agent-harness/pull/116)).
 - Tighten site copy and FAQ answers ([#110](https://github.com/marcop135/wp-agent-harness/pull/110)).
-- Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101), [#100](https://github.com/marcop135/wp-agent-harness/issues/100)).
+- Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101)).
 
 ### Fixed
 
-- Prevent site request-diagram overflow on narrow mobile screens ([#113](https://github.com/marcop135/wp-agent-harness/pull/113), [#106](https://github.com/marcop135/wp-agent-harness/issues/106)).
-- Stop site animations when reduced motion changes without a reload ([#112](https://github.com/marcop135/wp-agent-harness/pull/112), [#105](https://github.com/marcop135/wp-agent-harness/issues/105)).
-- Fix site copy-button focus and accessible labels ([#111](https://github.com/marcop135/wp-agent-harness/pull/111), [#104](https://github.com/marcop135/wp-agent-harness/issues/104)).
-- Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109), [#103](https://github.com/marcop135/wp-agent-harness/issues/103)).
-- Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108), [#102](https://github.com/marcop135/wp-agent-harness/issues/102)).
 - Check loopback bindings before starting the harness ([#107](https://github.com/marcop135/wp-agent-harness/pull/107)).
-
+- Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108)).
+- Resolve host configuration through Compose, including quotes, interpolation, and shell overrides ([#109](https://github.com/marcop135/wp-agent-harness/pull/109)).
+- Fix site [copy-button accessibility](https://github.com/marcop135/wp-agent-harness/pull/111), [live reduced-motion handling](https://github.com/marcop135/wp-agent-harness/pull/112), and [mobile diagram overflow](https://github.com/marcop135/wp-agent-harness/pull/113).
 
 ## [0.14.1] - 2026-12-01
 
