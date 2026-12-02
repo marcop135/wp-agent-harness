@@ -11,6 +11,11 @@
 
 - Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101), [#100](https://github.com/marcop135/wp-agent-harness/issues/100)).
 
+### Fixed
+
+- Stop site animations when reduced motion changes without a reload.
+
+
 ## [0.14.1] - 2026-12-01
 
 ### Changed
