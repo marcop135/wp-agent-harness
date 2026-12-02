@@ -9,7 +9,7 @@
 
 ### Fixed
 
-- Check loopback bindings before starting the harness.
+- Check loopback bindings before starting the harness ([#107](https://github.com/marcop135/wp-agent-harness/pull/107)).
 
 
 ## [0.14.1] - 2026-12-01
