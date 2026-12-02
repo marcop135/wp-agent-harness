@@ -15,10 +15,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/fonts/catamaran-v28-latin-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.745f8750.css">
+  <link rel="stylesheet" href="/styles.11c15d3b.css">
   <link rel="stylesheet" href="/prism/prism-okaidia.min.css">
   <title>Agent Harness for WordPress: local WordPress for AI agents</title>
-  <meta name="description" content="Local Docker WordPress for Claude Code, Cursor, and Codex, wired over MCP. Every change needs your approval and is logged; one command resets it.">
+  <meta name="description" content="Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.">
   <link rel="canonical" href="https://wpagent.marcopontili.com/">
   <link rel="alternate" type="text/markdown" href="https://wpagent.marcopontili.com/index.md" title="Markdown">
   <link rel="alternate" type="text/plain" href="https://wpagent.marcopontili.com/llms.txt" title="llms.txt">
@@ -27,7 +27,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://wpagent.marcopontili.com/">
   <meta property="og:title" content="Agent Harness for WordPress: local WordPress for AI agents">
-  <meta property="og:description" content="Local Docker WordPress for Claude Code, Cursor, and Codex, wired over MCP. Every change needs your approval and is logged; one command resets it.">
+  <meta property="og:description" content="Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.">
   <meta property="og:image" content="https://wpagent.marcopontili.com/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -71,7 +71,7 @@
       "@id": "https://wpagent.marcopontili.com/#webpage",
       "url": "https://wpagent.marcopontili.com/",
       "name": "Agent Harness for WordPress: local WordPress for AI agents",
-      "description": "Local Docker WordPress for Claude Code, Cursor, and Codex, wired over MCP. Every change needs your approval and is logged; one command resets it.",
+      "description": "Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.",
       "isPartOf": {
         "@id": "https://wpagent.marcopontili.com/#website"
       },
@@ -81,7 +81,7 @@
       "primaryImageOfPage": {
         "@id": "https://wpagent.marcopontili.com/#primaryimage"
       },
-      "dateModified": "2026-11-16",
+      "dateModified": "2026-12-02",
       "inLanguage": "en-US"
     },
     {
@@ -171,7 +171,7 @@
           "name": "What is Agent Harness for WordPress?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Agent Harness for WordPress is a free, open-source WordPress site for AI coding agents like Claude Code, Codex, and Cursor, running in Docker on your computer. Agents work through the official WordPress MCP Adapter and Abilities API."
+            "text": "Agent Harness for WordPress runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress MCP Adapter and Abilities API."
           }
         },
         {
@@ -179,7 +179,7 @@
           "name": "Which AI coding agents work with it?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Claude Code, Cursor, and Codex connect over HTTP MCP to the same endpoint. ./bin/connect registers it with Claude Code; ./bin/connect --print prints the URL and Authorization header for Cursor, and the variable the repo's .codex/config.toml reads for Codex."
+            "text": "Claude Code, Cursor, and Codex."
           }
         },
         {
@@ -187,7 +187,7 @@
           "name": "How is it different from wp-env or WordPress Playground?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "wp-env and WordPress Playground give you a WordPress site; this harness also connects your coding agent to it. ./bin/setup installs and authenticates the MCP Adapter and MS WordPress Abilities, Claude Code and Cursor ask before every write, and each change lands in an audit log."
+            "text": "wp-env and WordPress Playground provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Cursor."
           }
         },
         {
@@ -195,7 +195,7 @@
           "name": "Is the WordPress site public?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. WordPress is published on 127.0.0.1:8080 and MariaDB on 127.0.0.1:3307, so no other machine can reach them. This website only describes the harness and has no MCP endpoint."
+            "text": "No. WordPress binds to 127.0.0.1:8080 and MariaDB to 127.0.0.1:3307, both on your computer only. This website has no MCP endpoint."
           }
         },
         {
@@ -203,7 +203,7 @@
           "name": "Where does the site run, and how do I log in?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "After ./bin/setup, WordPress runs at http://localhost:8080. Log in to wp-admin as admin with the WP_ADMIN_PASSWORD that setup generates in .env."
+            "text": "After ./bin/setup, open http://localhost:8080/wp-admin. Log in as admin with WP_ADMIN_PASSWORD from .env."
           }
         },
         {
@@ -211,7 +211,7 @@
           "name": "How do you reset the local site?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run ./bin/reset. It removes the containers and both Docker volumes, then runs ./bin/setup again for a clean install; --no-setup stops after the wipe. ./bin/setup on its own is idempotent and never wipes content."
+            "text": "Run ./bin/reset to delete both Docker volumes and rebuild; --no-setup stops after deletion. Running ./bin/setup alone keeps existing content."
           }
         },
         {
@@ -219,7 +219,7 @@
           "name": "Will the agent publish or delete things on its own?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. In Claude Code and Cursor, the agent asks you before every change, works in drafts, and every change it makes is logged. Codex uses its own approval settings. The site runs only on your computer, so no one else can reach it."
+            "text": "Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings."
           }
         },
         {
@@ -227,7 +227,7 @@
           "name": "Can I point an agent at a live site?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The same MCP path works against any WordPress 6.9+ site running the MCP Adapter and MS WordPress Abilities, with an Application Password. Connecting to a live site covers it, and it leaves the harness behind: no reset, no pinned stack, every call a real change."
+            "text": "Yes. WordPress 6.9+, the MCP Adapter, MS WordPress Abilities, and an Application Password are required. The live-site guide covers this separate setup, without the harness reset or pinned stack. Calls affect the live site."
           }
         },
         {
@@ -235,7 +235,7 @@
           "name": "Does this repo ship an MCP server or plugin?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The MCP Adapter and MS WordPress Abilities come from upstream, pinned to tested releases. This repository provides Docker Compose, provisioning, tests, docs, and curated WordPress agent skills."
+            "text": "No. Both plugins come from upstream, pinned to tested releases. This repo provides Docker Compose, provisioning, tests, docs, and WordPress agent skills."
           }
         }
       ]
@@ -273,24 +273,24 @@
         <span class="tile-icon tile-icon-lg" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-22" y="-28" width="44" height="56" rx="7" stroke-width="4"/><g class="hf-fill"><rect x="-12" y="-14" width="24" height="6" rx="3"/><rect x="-12" y="-2" width="24" height="6" rx="3" opacity="0.55"/><rect x="-12" y="10" width="14" height="6" rx="3" opacity="0.55"/></g></g></svg></span>
         <div>
           <h2 id="what-is-title" class="section-title">What is Agent Harness for WordPress?</h2>
-          <p class="answer-block"><strong>Agent Harness for WordPress</strong> is a free, open-source WordPress site for AI coding agents like Claude Code, Codex, and Cursor, running in Docker on your computer. Agents work through the official WordPress <a href="https://github.com/WordPress/mcp-adapter">MCP Adapter</a> and <a href="https://developer.wordpress.org/apis/abilities-api/">Abilities API</a>.</p>
+          <p class="answer-block"><strong>Agent Harness for WordPress</strong> runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress <a href="https://github.com/WordPress/mcp-adapter">MCP Adapter</a> and <a href="https://developer.wordpress.org/apis/abilities-api/">Abilities API</a>.</p>
         </div>
       </div>
     </section>
 
     <section class="section shell" aria-labelledby="what-title">
       <h2 id="what-title" class="section-title">What you get</h2>
-      <p class="section-lede">A disposable harness, not a hosted WordPress. The MCP server and abilities come from upstream; this repo makes them reproducible.</p>
+      <p class="section-lede">A local WordPress site you can reset. This repo sets up the upstream MCP server and abilities in a reproducible Docker stack.</p>
       <div class="stack">
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-30" y="-22" width="60" height="44" rx="7" stroke-width="4"/><path class="hf-stroke" d="M-10 -22 V22 M10 -22 V22" stroke-width="4"/></g></svg></span>
           <h3>Docker</h3>
-          <p>WordPress and MariaDB on <code>127.0.0.1</code> only. <code>./bin/reset</code> rebuilds a clean site; <code>./bin/setup</code> again never wipes content.</p>
+          <p>WordPress and MariaDB on <code>127.0.0.1</code> only. <code>./bin/reset</code> rebuilds a clean site; <code>./bin/setup</code> can run again without wiping content.</p>
         </div>
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><g class="hf-stroke" stroke-width="4" stroke-linecap="round"><path d="M0 0 L-22 -18 M0 0 L22 -18 M0 0 V26"/><circle class="hf-fill" r="9"/><circle cx="-26" cy="-21" r="6"/><circle cx="26" cy="-21" r="6"/><circle cy="30" r="6"/></g></g></svg></span>
           <h3>MCP Adapter</h3>
-          <p>Three meta-tools: discover abilities, inspect a schema, execute. The agent reads real ability names, so it does not have to guess them.</p>
+          <p>Three meta-tools: discover abilities, inspect a schema, execute. The agent reads the available ability names instead of guessing.</p>
         </div>
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><g class="hf-fill"><rect x="-26" y="-26" width="22" height="22" rx="5"/><rect x="4" y="-26" width="22" height="22" rx="5" opacity="0.55"/><rect x="-26" y="4" width="22" height="22" rx="5" opacity="0.55"/><rect x="4" y="4" width="22" height="22" rx="5"/></g></g></svg></span>
@@ -300,7 +300,7 @@
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><g class="hf-fill"><rect x="-28" y="-26" width="56" height="12" rx="4"/><rect x="-28" y="-6" width="56" height="12" rx="4" opacity="0.75"/><rect x="-28" y="14" width="56" height="12" rx="4" opacity="0.5"/></g></g></svg></span>
           <h3>Five test layers</h3>
-          <p>From repo checks to a real headless Claude Code session, whose every step is checked against the database with WP-CLI.</p>
+          <p>Five layers, from repo checks to a headless Claude Code session. WP-CLI checks each step of that session against the database.</p>
         </div>
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-22" y="-28" width="44" height="56" rx="7" stroke-width="4"/><g class="hf-fill"><rect x="-12" y="-14" width="24" height="6" rx="3"/><rect x="-12" y="-2" width="24" height="6" rx="3" opacity="0.55"/><rect x="-12" y="10" width="14" height="6" rx="3" opacity="0.55"/></g></g></svg></span>
@@ -310,7 +310,7 @@
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><circle class="hf-stroke" r="27" stroke-width="4"/><path class="hf-stroke" d="M-12 1 L-3 10 L13 -8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
           <h3>Approval gate</h3>
-          <p>Your agent looks around freely but asks you before it changes anything, and every change is logged.</p>
+          <p>Claude Code and Cursor ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings.</p>
         </div>
       </div>
     </section>
@@ -367,7 +367,7 @@ cd wp-agent-harness
 
     <section class="section shell" id="prompts" aria-labelledby="prompts-title">
       <h2 id="prompts-title" class="section-title">What to ask your agent</h2>
-      <p class="section-lede">Worked examples from the repo, each with the abilities it uses and what you should see back.</p>
+      <p class="section-lede">Each example includes the abilities it uses and the expected result.</p>
       <div class="prompts">
         <figure>
           <blockquote><p id="prompt-inspect">Inspect the local WordPress site. Tell me the WordPress version, active theme, active plugins, site title, available post types, and current content structure.</p></blockquote>
@@ -434,7 +434,7 @@ cd wp-agent-harness
 
     <section class="section shell" id="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How a request travels</h2>
-      <p class="section-lede">In wp-admin you click Save. Here you type one sentence to your agent, and it makes four stops before anything changes on the site. You approve every change, and you can see where each request is.</p>
+      <p class="section-lede">Describe the change to your agent instead of clicking Save in wp-admin. Follow the four steps below from request to result. Claude Code and Cursor ask before writes; Codex uses its own approval settings.</p>
       <div class="journey">
         <figure class="journey-console">
           <div class="journey-bar">
@@ -453,13 +453,13 @@ cd wp-agent-harness
           <li>
             <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><text class="hf-glyph" x="0" y="15" text-anchor="middle" font-size="46">&gt;_</text></g></svg></span>
             <h3>Your agent</h3>
-            <p>You describe the change in plain words. Claude Code, Cursor, or Codex turns it into an MCP request, signed with a revocable Application Password, so every change is made as the WordPress user it belongs to.</p>
+            <p>Describe the change to Claude Code, Cursor, or Codex. The agent sends an MCP request with a revocable Application Password, acting as the WordPress user who owns it.</p>
             <span class="flow-link" aria-hidden="true"></span>
           </li>
           <li>
             <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><circle class="hf-stroke" r="27" stroke-width="4"/><path class="hf-stroke" d="M-12 1 L-3 10 L13 -8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
             <h3>Approval gate</h3>
-            <p>Reads go straight through. Before any change, the agent stops and shows you exactly what it will do. Nothing happens until you say yes.</p>
+            <p>Reads run without approval. Claude Code and Cursor show each write for approval before it runs. Codex uses its own approval settings.</p>
             <span class="flow-link" aria-hidden="true"></span>
           </li>
           <li>
@@ -471,7 +471,7 @@ cd wp-agent-harness
           <li>
             <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-30" y="-26" width="60" height="52" rx="7" stroke-width="4"/><path class="hf-stroke" d="M-30 -13 H30" stroke-width="4"/><g class="hf-fill"><circle cx="-22" cy="-19.5" r="2.5"/><circle cx="-14" cy="-19.5" r="2.5"/><rect x="-21" y="-5" width="42" height="10" rx="3"/><rect x="-21" y="9" width="18" height="10" rx="3" opacity="0.55"/><rect x="3" y="9" width="18" height="10" rx="3" opacity="0.55"/></g></g></svg></span>
             <h3>WordPress</h3>
-            <p>A real install on Twenty Twenty-Five and MariaDB in disposable Docker volumes. The change is saved, logged, and reported back to your agent.</p>
+            <p>WordPress runs Twenty Twenty-Five with MariaDB in disposable Docker volumes. It saves the change, logs it, and returns the result to your agent.</p>
           </li>
         </ol>
         <div class="flow-return" aria-hidden="true"><span class="flow-return-track"></span><span class="flow-return-label">&larr; The answer travels back to your agent</span></div>
@@ -484,12 +484,17 @@ cd wp-agent-harness
         <ul class="doc-cards">
           <li>
             <a href="https://github.com/marcop135/wp-agent-harness#readme">
-              <span class="doc-text"><span class="doc-title">README</span><span class="doc-desc">Setup, features, and the prompts to start with.</span></span>
+              <span class="doc-text"><span class="doc-title">README</span><span class="doc-desc">Setup, features, and example prompts.</span></span>
             </a>
           </li>
           <li>
-            <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/AGENTS.md">
-              <span class="doc-text"><span class="doc-title">Agent docs</span><span class="doc-desc">Rules and commands your coding agent reads first.</span></span>
+            <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/development.md">
+              <span class="doc-text"><span class="doc-title">Setup and commands</span><span class="doc-desc">Requirements, configuration, and everyday commands.</span></span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/abilities.md">
+              <span class="doc-text"><span class="doc-title">Abilities</span><span class="doc-desc">What agents can read and change in WordPress.</span></span>
             </a>
           </li>
           <li>
@@ -503,8 +508,13 @@ cd wp-agent-harness
             </a>
           </li>
           <li>
-            <a href="https://github.com/marcop135/wp-agent-harness/tree/main/examples">
-              <span class="doc-text"><span class="doc-title">Examples</span><span class="doc-desc">Prompts with the abilities they use and what you should see.</span></span>
+            <a href="https://github.com/marcop135/wp-agent-harness/tree/main/examples#examples">
+              <span class="doc-text"><span class="doc-title">Examples</span><span class="doc-desc">Prompts, the abilities they use, and expected results.</span></span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/troubleshooting.md">
+              <span class="doc-text"><span class="doc-title">Troubleshooting</span><span class="doc-desc">Diagnose setup, connection, and WordPress errors.</span></span>
             </a>
           </li>
         </ul>
@@ -516,35 +526,35 @@ cd wp-agent-harness
       <div class="faq">
         <details open>
           <summary>Which AI coding agents work with it?</summary>
-          <p>Claude Code, Cursor, and Codex connect over HTTP MCP to the same endpoint. <code>./bin/connect</code> registers it with Claude Code; <code>./bin/connect --print</code> prints the URL and Authorization header for Cursor, and the variable the repo's <code>.codex/config.toml</code> reads for Codex.</p>
+          <p>Claude Code, Cursor, and Codex.</p>
         </details>
         <details>
           <summary>How is it different from wp-env or WordPress Playground?</summary>
-          <p><a href="https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/">wp-env</a> and <a href="https://wordpress.org/playground/">WordPress Playground</a> give you a WordPress site; this harness also connects your coding agent to it. <code>./bin/setup</code> installs and authenticates the MCP Adapter and MS WordPress Abilities, Claude Code and Cursor ask before every write, and each change lands in an audit log.</p>
+          <p><a href="https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/">wp-env</a> and <a href="https://wordpress.org/playground/">WordPress Playground</a> provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Cursor.</p>
         </details>
         <details>
           <summary>Is the WordPress site public?</summary>
-          <p>No. WordPress is published on <code>127.0.0.1:8080</code> and MariaDB on <code>127.0.0.1:3307</code>, so no other machine can reach them. This website only describes the harness and has no MCP endpoint.</p>
+          <p>No. WordPress binds to <code>127.0.0.1:8080</code> and MariaDB to <code>127.0.0.1:3307</code>, both on your computer only. This website has no MCP endpoint.</p>
         </details>
         <details>
           <summary>Where does the site run, and how do I log in?</summary>
-          <p>After <code>./bin/setup</code>, WordPress runs at <code>http://localhost:8080</code>. Log in to wp-admin as <code>admin</code> with the <code>WP_ADMIN_PASSWORD</code> that setup generates in <code>.env</code>.</p>
+          <p>After <code>./bin/setup</code>, open <code>http://localhost:8080/wp-admin</code>. Log in as <code>admin</code> with <code>WP_ADMIN_PASSWORD</code> from <code>.env</code>.</p>
         </details>
         <details>
           <summary>Will the agent publish or delete things on its own?</summary>
-          <p>No. In Claude Code and Cursor, the agent asks you before every change, works in drafts, and every change it makes is logged. Codex uses its own approval settings. The site runs only on your computer, so no one else can reach it.</p>
+          <p>Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings.</p>
         </details>
         <details>
           <summary>How do you reset the local site?</summary>
-          <p>Run <code>./bin/reset</code>. It removes the containers and both Docker volumes, then runs <code>./bin/setup</code> again for a clean install; <code>--no-setup</code> stops after the wipe. <code>./bin/setup</code> on its own is idempotent and never wipes content.</p>
+          <p>Run <code>./bin/reset</code> to delete both Docker volumes and rebuild; <code>--no-setup</code> stops after deletion. Running <code>./bin/setup</code> alone keeps existing content.</p>
         </details>
         <details>
           <summary>Can I point an agent at a live site?</summary>
-          <p>The same MCP path works against any WordPress 6.9+ site running the MCP Adapter and MS WordPress Abilities, with an Application Password. <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/remote-site.md">Connecting to a live site</a> covers it, and it leaves the harness behind: no reset, no pinned stack, every call a real change.</p>
+          <p>Yes. WordPress 6.9+, the MCP Adapter, MS WordPress Abilities, and an Application Password are required. The <a href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/remote-site.md">live-site guide</a> covers this separate setup, without the harness reset or pinned stack. Calls affect the live site.</p>
         </details>
         <details>
           <summary>Does this repo ship an MCP server or plugin?</summary>
-          <p>No. The MCP Adapter and MS WordPress Abilities come from upstream, pinned to tested releases. This repository provides Docker Compose, provisioning, tests, docs, and curated WordPress agent skills.</p>
+          <p>No. Both plugins come from upstream, pinned to tested releases. This repo provides Docker Compose, provisioning, tests, docs, and WordPress agent skills.</p>
         </details>
       </div>
     </section>
@@ -552,7 +562,7 @@ cd wp-agent-harness
     <section class="section shell" id="try" aria-labelledby="try-title">
       <div class="answer-card closing-card">
         <h2 id="try-title" class="section-title">Try it with your agent</h2>
-        <p class="answer-block">Free and open source. Setup takes about ten minutes, everything stays on your computer, and Claude Code and Cursor ask before they change anything. If an experiment goes wrong, <code>./bin/reset</code> gives you a fresh WordPress.</p>
+        <p class="answer-block">Free and open source, with setup in about ten minutes. Everything runs on your computer. Claude Code and Cursor ask before changes. To start over, <code>./bin/reset</code> rebuilds a clean WordPress site.</p>
         <nav class="cta closing-cta" aria-label="Project">
           <a class="btn btn-primary" href="https://github.com/marcop135/wp-agent-harness">Get it on GitHub</a>
         </nav>

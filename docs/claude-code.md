@@ -1,5 +1,7 @@
 # Connecting Claude Code
 
+Register the local WordPress MCP endpoint, then verify it from Claude Code.
+
 ## Quick start
 
 1. `./bin/setup` (once; creates the admin Application Password).
@@ -25,8 +27,7 @@ Other clients: [Codex and Cursor](codex.md). How the pieces fit:
 | Authentication | `Authorization: Basic <base64 of login:application-password>`, login per `--role` |
 | Scope | `local`: this project only, stored in `~/.claude.json` |
 
-`./bin/connect` runs this, filled in from `.env` and the role's file under
-`.secrets/`:
+`./bin/connect` fills in the URL and credential from `.env` and `.secrets/`:
 
 ```bash
 claude mcp add --transport http --scope local \
@@ -35,8 +36,7 @@ claude mcp add --transport http --scope local \
   --header "Authorization: Basic YWRtaW46..."
 ```
 
-It removes an existing registration of the same name first, so re-running it
-after `./bin/reset` picks up the new Application Password.
+Re-run it after `./bin/reset` to replace the old registration and credential.
 `./bin/connect --print` prints the URL and a `WORDPRESS_MCP_BASIC_AUTH` export
 for any HTTP MCP client, without needing Claude Code.
 
@@ -48,9 +48,8 @@ for any HTTP MCP client, without needing Claude Code.
 | `project` | this project, shared via Git | `.mcp.json` in the repository root |
 | `user` | every project | `~/.claude.json`, top level |
 
-`local` is already project-scoped and keeps the Application Password out of the
-repository. `project` scope would need a tracked `.mcp.json` that reads the
-secret from the environment:
+The default `local` scope keeps credentials outside Git. For `project` scope,
+read the secret from the environment in `.mcp.json`:
 
 ```json
 {
@@ -58,7 +57,7 @@ secret from the environment:
     "wordpress": {
       "type": "http",
       "url": "${WORDPRESS_MCP_URL:-http://localhost:8080/wp-json/mcp/mcp-adapter-default-server}",
-      "headers": { "Authorization": "Basic ${WORDPRESS_MCP_BASIC_AUTH}" }
+      "headers": { "Authorization": "${WORDPRESS_MCP_BASIC_AUTH}" }
     }
   }
 }
@@ -68,6 +67,8 @@ secret from the environment:
 `command`, `args` and `env`, but every shell that starts Claude Code then needs
 `WORDPRESS_MCP_BASIC_AUTH` exported. `.mcp.json` is in `.gitignore` so an
 experiment cannot be committed by accident.
+
+The exported value already includes `Basic `; do not prepend it again.
 
 ## Verify the connection
 
@@ -91,8 +92,8 @@ wordpress:
     Authorization: Basic ...
 ```
 
-In a session, `/mcp` lists exactly three tools. That is complete: the abilities
-sit behind them ([why](architecture.md#why-three-tools-and-not-thirty)).
+In a session, `/mcp` lists three tools. They discover and execute the site's
+abilities ([architecture](architecture.md#why-three-tools-and-not-thirty)).
 
 ```
 mcp__wordpress__mcp-adapter-discover-abilities
@@ -100,7 +101,8 @@ mcp__wordpress__mcp-adapter-get-ability-info
 mcp__wordpress__mcp-adapter-execute-ability
 ```
 
-End-to-end check with a real headless session: `./bin/test claude-code`.
+Selected-client end-to-end check: `./bin/test agent --agent claude-code`.
+The same suite supports Cursor and Codex; only one selected CLI is required.
 
 ## The approval gate
 
@@ -115,7 +117,7 @@ Read set, limits, and the audit log: [security.md](security.md#the-approval-gate
 
 ## Headless use
 
-Each `./bin/test claude-code` step is one non-interactive turn:
+For a read-only non-interactive request:
 
 ```bash
 claude -p "Using the WordPress MCP server, list the active plugins." \
@@ -125,9 +127,12 @@ claude -p "Using the WordPress MCP server, list the active plugins." \
 ```
 
 - `--allowedTools "mcp__wordpress"` allows the whole server.
-- `--permission-prompts none` denies anything that would prompt, so the turn
-  cannot hang. That includes the gate's prompt on every write, so the test also
-  passes `--setting-sources user,local`, which leaves out the project hook.
+- `--permission-prompts none` denies calls that need a permission prompt,
+  including writes intercepted by the project hook.
+
+The selected-agent test uses a temporary MCP configuration, limits tools to
+the adapter, and omits the interactive project hook. Its implementation is
+`tests/agent.sh`; run it with `./bin/test agent --agent claude-code`.
 
 ## WordPress agent skills
 
@@ -150,9 +155,9 @@ Claude Code, Cursor, and Codex share one pack:
 | `wp-abilities-audit` | Audit REST surface for Abilities registrations |
 | `wp-abilities-verify` | Verify Abilities registrations |
 
-Left out on purpose: `wp-env`, `wp-playground`, `blueprint` and other skills
-that compete with this repo's Docker and MCP stack. Site work stays on MCP
-abilities and `./bin/wp` ([CLAUDE.md](../CLAUDE.md)). Agent index:
+The pack uses Docker Compose and MCP, not `wp-env`, `wp-playground`, or
+`blueprint`. Site work uses MCP abilities and `./bin/wp`
+([CLAUDE.md](../CLAUDE.md)). Agent index:
 [AGENTS.md](AGENTS.md).
 
 Refresh from upstream with the `npx skills add` command in

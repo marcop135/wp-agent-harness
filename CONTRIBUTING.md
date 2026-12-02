@@ -1,9 +1,7 @@
 # Contributing
 
-This repository is local infrastructure for driving WordPress from coding agents
-over the MCP Adapter. It carries no MCP server, no abilities framework and no
-WordPress plugin of its own, so a change here is almost always to a Bash script,
-the Docker image, the tests or the documentation.
+Contribute changes to the harness scripts, Docker image, tests, or docs.
+The MCP server, abilities framework, and WordPress plugins are maintained upstream.
 
 **A bug in an ability, in the MCP protocol handling, or in the adapter itself
 belongs upstream:** [WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues)
@@ -34,13 +32,14 @@ not required locally, but CI runs it, so install it if you touch `bin/` or
   bash -n bin/* tests/*.sh
   shellcheck bin/* tests/*.sh
   docker compose config --quiet
-  ./bin/test --skip-claude                       # layers 0-3, no model turns
-  ./bin/reset --yes && ./bin/test --skip-claude  # a clean build still works
+  ./bin/test                                     # layers 0-3, no model turns
+  ./bin/reset --yes && ./bin/test                # a clean build still works
   ```
 
-- [ ] `./bin/test claude-code` (layer 4, a real headless session; costs model
-      turns) if you touched the connection path, the Application Password, or
-      the abilities the test drives.
+- [ ] Before merge or release, run `./bin/test agent --agent codex` (layer 4;
+      costs model turns). Substitute `claude-code` or `cursor` for the selected
+      CLI. One selected client must pass; unavailable or quota-limited clients
+      do not count as passing, and no client is selected automatically.
 - [ ] Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md),
       following the rules at its top: Keep a Changelog, imperative voice, one
       line of at most 120 visible characters.
@@ -49,8 +48,7 @@ not required locally, but CI runs it, so install it if you touch `bin/` or
       home for that topic.
 - [ ] No agent attribution in commits, trailers, or the PR.
 
-CI runs the same checks plus a full stack build, a reset and a rebuild on
-Ubuntu, so a change that only works on your machine fails there.
+CI checks the full stack, including a reset and rebuild, on Ubuntu.
 
 ## Conventions
 

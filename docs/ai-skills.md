@@ -1,6 +1,7 @@
 # AI skills in this harness
 
-Agents use four separate surfaces here. Keep them apart.
+Agent instructions, site access, coding skills, and client configuration have
+separate roles:
 
 | Path | For | Role |
 | --- | --- | --- |
@@ -9,10 +10,9 @@ Agents use four separate surfaces here. Keep them apart.
 | `.claude/skills/` (linked from `.agents/skills/`) | WordPress coding | Curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills): blocks, themes, plugins, REST, Abilities API, WP-CLI |
 | `.codex/config.toml` | OpenAI Codex | Project MCP URL + `WORDPRESS_MCP_BASIC_AUTH` header ([codex.md](codex.md)) |
 
-- No skill installer to run: the skills are already in the clone.
-- Site work stays on MCP and `./bin/wp`; the coding skills do not replace them.
-- Start at [llms.txt](../llms.txt) or [docs/AGENTS.md](AGENTS.md). Task shape and
-  risk tiers: [agents/](agents/).
+Skills come with the clone. Use them for code patterns; use MCP or `./bin/wp`
+for site work. Agent rules start at [docs/AGENTS.md](AGENTS.md); task structure
+and risk tiers are in [agents/](agents/).
 
 ## Per client
 
@@ -26,9 +26,9 @@ Gate details: [security.md](security.md#the-approval-gate).
 
 ## Coding skills
 
-The skill table, what is left out on purpose (`wp-env`, Playground,
-Blueprints) and how to refresh from upstream:
-[claude-code.md](claude-code.md#wordpress-agent-skills).
+The [skill reference](claude-code.md#wordpress-agent-skills) lists the curated
+pack and upstream refresh procedure. It uses this harness's Docker Compose
+stack, not `wp-env`, Playground, or Blueprints.
 
 Skills live once in `.claude/skills/`; `.agents/skills/<name>` links serve Codex and Cursor.
 After a refresh, check discovery with `claude /skills`, Codex `/skills`, or Cursor's skill

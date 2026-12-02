@@ -1,7 +1,7 @@
 # Plugins and updates
 
-The report is read-only. Installing, activating and updating write, and the
-approval gate asks.
+Report plugin versions and updates without changing the site. Installation,
+activation, and updates are writes checked by the approval gate.
 
 > Report installed plugins, which are active, and available updates. Do not
 > change anything.
@@ -37,7 +37,7 @@ ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.14.0  active
 ./bin/wp theme list
 ```
 
-## Follow-ups
+## Variations
 
 > Which plugins are installed but inactive?
 
@@ -45,7 +45,7 @@ ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.14.0  active
 
 > For each active plugin, tell me its REST API namespace if it registers one.
 
-The last uses `rest-get` against `/` or a guessed namespace.
+Use `rest-get` against `/` to discover registered namespaces before querying one.
 
 ## Writing plugins
 

@@ -6,6 +6,7 @@
   var status = document.getElementById('copy-status');
 
   function fallbackCopy(text) {
+    var focused = document.activeElement;
     var area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', '');
@@ -19,6 +20,9 @@
       ok = false;
     }
     document.body.removeChild(area);
+    if (focused && focused.isConnected && typeof focused.focus === 'function') {
+      focused.focus({ preventScroll: true });
+    }
     return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
   }
 
@@ -46,25 +50,34 @@
     // Shell snippets end with a newline; prompts do not, so pasting one
     // into an agent does not send it.
     var suffix = source.closest('pre') ? '\n' : '';
+    var accessibleLabel = button.getAttribute('aria-label');
     var timer;
-    button.hidden = false;
-    button.addEventListener('click', function () {
-      copyText(source.textContent.replace(/\s+$/, '') + suffix).then(
-        function () {
-          button.setAttribute('data-state', 'done');
-          label.textContent = 'Copied';
-          announce(button.getAttribute('aria-label').replace(/^Copy/, 'Copied'));
-        },
-        function () {
-          label.textContent = 'Select';
-          announce('Copy failed. Select the text and copy it by hand.');
-        }
-      );
+
+    function showResult(text, message, done) {
+      if (done) button.setAttribute('data-state', 'done');
+      else button.removeAttribute('data-state');
+      label.textContent = text;
+      button.setAttribute('aria-label', accessibleLabel.replace(/^Copy\b/, text));
+      announce(message);
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
         button.removeAttribute('data-state');
         label.textContent = 'Copy';
+        button.setAttribute('aria-label', accessibleLabel);
       }, 2000);
+    }
+
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      window.clearTimeout(timer);
+      copyText(source.textContent.replace(/\s+$/, '') + suffix).then(
+        function () {
+          showResult('Copied', accessibleLabel.replace(/^Copy\b/, 'Copied'), true);
+        },
+        function () {
+          showResult('Select', 'Copy failed. Select the text and copy it by hand.', false);
+        }
+      );
     });
   });
 })();
@@ -102,14 +115,15 @@
  * Plays an element on a loop while it is on screen and the tab is visible,
  * with a Pause/Play button. Only used when motion is allowed.
  */
-function playLoop(root, toggle, label, timeline) {
+function playLoop(root, toggle, label, timeline, reset) {
+  var motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   var index = 0;
   var timer = null;
   var paused = false;
   var visible = false;
 
   function schedule() {
-    if (timer || paused || !visible || document.hidden) return;
+    if (timer || paused || !visible || document.hidden || !motion.matches) return;
     timer = window.setTimeout(function () {
       timer = null;
       timeline[index][1]();
@@ -124,7 +138,6 @@ function playLoop(root, toggle, label, timeline) {
   }
 
   if (toggle) {
-    toggle.hidden = false;
     toggle.addEventListener('click', function () {
       paused = !paused;
       root.classList.toggle('is-paused', paused);
@@ -139,6 +152,24 @@ function playLoop(root, toggle, label, timeline) {
     if (document.hidden) stop();
     else schedule();
   });
+
+  function applyMotion() {
+    stop();
+    index = 0;
+    paused = false;
+    reset();
+    root.classList.remove('is-paused');
+    root.classList.toggle('is-live', motion.matches);
+    if (toggle) {
+      toggle.hidden = !motion.matches;
+      toggle.textContent = 'Pause';
+      toggle.setAttribute('aria-label', 'Pause the ' + label + ' animation');
+    }
+    schedule();
+  }
+
+  motion.addEventListener('change', applyMotion);
+  applyMotion();
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
@@ -158,8 +189,6 @@ function playLoop(root, toggle, label, timeline) {
  * Without motion everything stays visible at once.
  */
 (function () {
-  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-
   Array.prototype.forEach.call(document.querySelectorAll('.journey'), function (journey) {
     var stops = journey.querySelectorAll('.journey-stops > li');
     var lines = journey.querySelectorAll('.journey-log li');
@@ -223,7 +252,6 @@ function playLoop(root, toggle, label, timeline) {
     }
     timeline.push([3600, function () {}]);
 
-    journey.classList.add('is-live');
-    playLoop(journey, journey.querySelector('.journey-toggle'), label, timeline);
+    playLoop(journey, journey.querySelector('.journey-toggle'), label, timeline, reset);
   });
 })();

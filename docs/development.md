@@ -1,5 +1,7 @@
 # Development
 
+Requirements, commands, configuration, and tests for the local harness.
+
 ## Requirements
 
 | Tool | Why | Notes |
@@ -8,21 +10,20 @@
 | Git | clone | |
 | Bash | the `./bin` commands | Git Bash on Windows, the system shell elsewhere |
 | curl | health and MCP checks | ships with Git Bash and macOS |
-| Claude Code | MCP registration and test layer 4 | optional for layers 0–3 |
+| Claude Code, Cursor, or Codex | one selected CLI for agent test layer 4 | not needed for layers 0-3 |
 | jq | setup, status, and the test suite | `brew install jq` · `apt install jq` · `winget install jqlang.jq` |
 
 ## Daily loop
 
 ```bash
 ./bin/start                  # bring the stack up
-claude                       # work through Claude Code, from the repo root
+# Work through your connected Claude Code, Cursor, or Codex agent.
 ./bin/status                 # when something looks wrong
-./bin/test --skip-claude     # before committing a change to this repository
+./bin/test                   # client-neutral checks before committing
 ./bin/stop                   # done for the day
 ```
 
-`./bin/setup` is safe to re-run at any time. It reconciles the running site
-with `.env` and never destroys content.
+Re-run `./bin/setup` to apply `.env` changes without deleting content.
 
 ## Commands
 
@@ -31,15 +32,18 @@ with `.env` and never destroys content.
 | `./bin/setup` | Check prerequisites, create `.env`, build, start, install and configure WordPress, issue the Application Password, verify. Idempotent. |
 | `./bin/start` | Start the services and wait for health. |
 | `./bin/stop` | Stop the services. Volumes and content survive. |
-| `./bin/reset` | **Destructive.** Remove containers, both volumes and the stored credential, then rebuild. Asks first; `--yes` skips the prompt, `--no-setup` skips the rebuild. Run `./bin/connect` afterwards: the Application Password is new. |
+| `./bin/reset` | **Destructive.** Remove containers, both volumes and stored credentials, then rebuild. Asks first; `--yes` skips the prompt, `--no-setup` skips the rebuild. Reconnect your client with the new Application Password. |
 | `./bin/status` | Health of containers, WordPress, abilities, the MCP endpoint and the Claude Code registration. |
 | `./bin/logs` | Docker logs. `-f wordpress` follows one service; `--debug` shows WordPress's PHP debug log. |
-| `./bin/test` | The test suite. `--skip-claude` skips layer 4 (model turns); `repo`, `smoke`, `integration` or `claude-code` runs one file. |
+| `./bin/test` | Client-neutral layers 0-3. Add `--agent codex`, `--agent claude-code`, or `--agent cursor` for layer 4. `repo`, `smoke`, `integration`, or `agent` selects a suite. |
 | `./bin/connect` | Register MCP with Claude Code. `--remove` unregisters. `--print` shows the URL, header and `WORDPRESS_MCP_BASIC_AUTH` export for Codex and Cursor (no Claude needed). |
 | `./bin/wp` | WP-CLI inside the container, e.g. `./bin/wp ability list`. |
 | `./bin/seed` | Add demo content for the example prompts: pages, posts, a draft to restructure, and images with missing alt text. `--remove` deletes exactly what it added. |
 | `./bin/audit` | Write abilities agents have called, newest first, from MS WP Abilities' audit log. A count shows more entries; `--json` prints the raw log. |
 | `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([security.md](security.md#the-approval-gate)). `classify <ability>` prints `read` or `write`. |
+
+After reset, re-register [Claude Code](claude-code.md#quick-start), re-export
+the header for [Codex](codex.md#codex), or replace it in [Cursor](codex.md#cursor).
 
 `make help` lists the same commands as Make targets.
 
@@ -57,9 +61,8 @@ All bound to `127.0.0.1`. To change the port, set `WP_PORT` in `.env` and run
 
 ## Configuration
 
-Every setting is a variable in `.env` (git-ignored). `.env.example` is the
-tracked template: `./bin/setup` copies it and replaces each `CHANGE_ME` with a
-random secret. The ones you are most likely to change:
+Settings live in git-ignored `.env`. Setup copies `.env.example` and replaces
+each `CHANGE_ME` with a random secret. Common settings:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
@@ -79,10 +82,10 @@ inline in [`.env.example`](../.env.example). Current pins: [Versions](#versions)
 ## Testing
 
 ```bash
-./bin/test                 # everything
-./bin/test --skip-claude   # all but layer 4, no model turns
-./bin/test repo            # repository integrity only, no Docker needed
-./bin/test smoke           # one file only
+./bin/test                         # client-neutral layers 0-3
+./bin/test --agent codex           # layers 0-4 with the selected CLI
+./bin/test agent --agent codex     # selected-agent layer 4 only
+./bin/test repo                    # repository checks, no Docker
 ```
 
 | Layer | File | Checks |
@@ -91,15 +94,25 @@ inline in [`.env.example`](../.env.example). Current pins: [Versions](#versions)
 | 1 Infrastructure | `tests/smoke.sh` | Compose config, services, health, loopback ports, `.env` |
 | 2 WordPress / Abilities | `tests/smoke.sh` | WordPress ≥ 6.9, plugins at pinned versions, abilities registered, `wp ability run` |
 | 3 MCP protocol | `tests/integration.sh` | Auth, session lifecycle, tool discovery and execution, content cycle, gate against the plugin's policy table, audit log |
-| 4 Claude Code | `tests/claude-code.sh` | Headless `claude -p`, checked against the database with WP-CLI |
+| 4 Selected agent | `tests/agent.sh` | Claude Code, Cursor, or Codex calls MCP; WP-CLI independently checks the database |
 
-Tests create only uniquely named content and delete it again.
+Before merge or release, pass layers 0-3 and layer 4 with one selected CLI.
+Use `codex`, `claude-code`, or `cursor`. A missing CLI, exhausted quota, or failed
+MCP call fails the test; the runner never switches clients automatically.
+`--skip-agent` runs only layers 0-3; `--skip-claude` remains a compatibility alias.
+`./bin/test claude-code` remains an alias for `./bin/test agent --agent claude-code`.
+
+Agent tests use only the local WordPress MCP server and uniquely named draft pages.
+CLI configuration and auth files are temporary and restricted to the test process.
+Codex disables shell execution and pre-approves only the local adapter execution tool.
+Claude Code omits the interactive project hook; Cursor uses a temporary MCP workspace.
+WP-CLI verifies the draft, read-back, edit, and trash, then deletes the test page.
+No client-specific run is required in CI; the selected-client result is recorded in the PR.
 
 ## WP-CLI, without MCP
 
-`./bin/wp` is WP-CLI inside the container, running as `www-data`. It skips MCP
-entirely: if something works here but not through the agent, the problem is the
-transport or the credential.
+`./bin/wp` runs WP-CLI as `www-data` inside the container. If an ability works
+here but not over MCP, check the transport and credentials.
 
 ```bash
 ./bin/wp plugin list
@@ -108,7 +121,7 @@ transport or the credential.
 ./bin/wp db query 'SELECT COUNT(*) FROM wp_posts;'
 ```
 
-The abilities:
+Ability commands:
 
 ```bash
 ./bin/wp ability list
@@ -136,7 +149,7 @@ A shell in the container: `docker compose exec wordpress bash`.
 
 ## Speaking MCP by hand
 
-What the agent sees, step by step:
+Open a session, call an ability, then close the session:
 
 ```bash
 ENDPOINT=http://localhost:8080/wp-json/mcp/mcp-adapter-default-server
@@ -167,9 +180,8 @@ curl -sS -X POST "$ENDPOINT" --user "$CREDS" \
 curl -sS -X DELETE "$ENDPOINT" --user "$CREDS" -H "Mcp-Session-Id: $SESSION"
 ```
 
-`tests/lib.sh` wraps the same sequence in about twenty lines. The STDIO
-transport skips HTTP and authentication, which tells an adapter failure from a
-request failure:
+`tests/lib.sh` implements this sequence. To isolate the adapter from HTTP and
+authentication, use STDIO:
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
@@ -239,8 +251,7 @@ Pins live in [`.env.example`](../.env.example). To bump them, see
 
 ## Dependencies
 
-Nothing tracks a moving upstream branch; every pin is a variable in `.env` and
-`.env.example`. Only **two** WordPress plugins run on the site.
+Versions are pinned in `.env` and `.env.example`. The site runs two plugins.
 
 | Component | Role | How it gets here | Licence | Pin |
 |-----------|------|------------------|---------|-----|
@@ -278,8 +289,8 @@ $EDITOR .env .env.example
 ./bin/setup
 
 # 3. prove it still works
-./bin/test --skip-claude
-./bin/test claude-code
+./bin/test
+./bin/test agent --agent codex
 ```
 
 | Change | Needs |
@@ -296,9 +307,9 @@ purpose.
 
 ### Agent skills (vendored)
 
-Not `.env` variables: one committed tree under `.claude/skills/`, with a
-`.agents/skills/<name>` link per skill. Refresh them deliberately, keep the curated list, and add no
-Playground or `@wordpress/env` skills (this stack is Docker Compose + MCP). See
+Skills are committed under `.claude/skills/`, with one
+`.agents/skills/<name>` link per skill. Keep the curated list when refreshing;
+this harness uses Docker Compose and MCP. See
 [claude-code.md](claude-code.md#wordpress-agent-skills).
 
 ```bash
@@ -334,5 +345,4 @@ Cursor's MCP settings. Detail: [claude-code.md](claude-code.md).
 
 ## Changing this repository
 
-Checks to run before proposing a change, and the conventions the scripts
-follow: [CONTRIBUTING.md](../CONTRIBUTING.md).
+Contribution checks and script conventions: [CONTRIBUTING.md](../CONTRIBUTING.md).

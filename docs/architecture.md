@@ -1,8 +1,8 @@
 # Architecture
 
-Every request follows one path: **Your Agent → MCP Adapter → Abilities API →
-WordPress**. The agent runs on the host; everything after it runs in Docker,
-bound to `127.0.0.1`.
+Requests travel from your agent through the MCP Adapter and Abilities API to
+WordPress. The agent runs on the host; WordPress and MariaDB run in Docker on
+`127.0.0.1`.
 
 ## The whole picture
 
@@ -38,8 +38,6 @@ the Abilities API without MCP, which makes it the diagnostic path
 ([development.md](development.md#speaking-mcp-by-hand)).
 
 ## Components
-
-In request order.
 
 ### Your agent
 
@@ -102,10 +100,8 @@ What each one does, and which ones ask first: [abilities.md](abilities.md).
 
 ### WordPress
 
-WordPress 7.1.4 on PHP 8.3, with **Twenty Twenty-Five** installed from
-wordpress.org and activated. No custom theme: the point is the integration, and
-a stock block theme is the most useful thing for an agent to inspect and
-extend.
+WordPress 7.1.4 runs on PHP 8.3 with the stock **Twenty Twenty-Five** block theme,
+installed from wordpress.org. Agents can inspect and extend it.
 
 `docker/wordpress/bin/wp-provision` installs and configures it inside the
 container. It checks every item before changing it, so re-running
@@ -162,8 +158,8 @@ Two services in `docker-compose.yml`, both published on `127.0.0.1` only:
 
 ## MCP transport
 
-HTTP is the primary transport: Claude Code speaks it natively and the adapter's
-default server provides it. No proxy and no custom server sit between them.
+Claude Code, Cursor, and Codex connect directly to the adapter's default HTTP
+server. No proxy or custom MCP server is needed.
 
 The handshake, exercised in full by `tests/integration.sh`:
 
@@ -189,7 +185,7 @@ yet, which a request/response client does not need.
 | `mcp-adapter-get-ability-info` | fetch one ability's full schema |
 | `mcp-adapter-execute-ability` | run an ability with parameters |
 
-This is the adapter's layered design, not a limitation:
+The three-tool design has these trade-offs:
 
 - Sending every ability's full schema on each connection would spend context
   before any work starts and make the model's choice harder.
@@ -220,9 +216,8 @@ part that adds no capability.
 | meta-tool ability | `current_user_can( 'read' )` |
 | target ability | its own callback, e.g. `current_user_can( 'edit_posts' )` |
 
-Four checks, three of them upstream's. Nothing is relaxed to make the
-integration work; the one local concession is `WP_ENVIRONMENT_TYPE = 'local'`,
-which is what that constant exists for.
+WordPress and the adapter enforce authentication and capabilities.
+`WP_ENVIRONMENT_TYPE = 'local'` permits Application Passwords over local HTTP.
 
 ## State
 
@@ -234,9 +229,8 @@ which is what that constant exists for.
 | Application Password | `.secrets/application-password`, ignored | `./bin/reset` |
 | Claude Code MCP registration | `~/.claude.json` | `./bin/connect --remove` |
 
-Both volumes are disposable: everything in them is reproducible from the
-repository plus `.env`, and `./bin/reset --yes` destroys them and rebuilds the
-same site. Nothing that matters should live only there.
+`./bin/reset --yes` deletes both volumes and rebuilds from the repository and
+`.env`. Export content you need to keep before resetting.
 
 Git tracks infrastructure and documentation only (see
 [Project structure](#project-structure)), plus the curated WordPress agent
@@ -309,7 +303,8 @@ wp-agent-harness/
 │   ├── repo.sh                  layer 0, no Docker needed
 │   ├── smoke.sh                 layers 1-2
 │   ├── integration.sh           layer 3
-│   └── claude-code.sh           layer 4
+│   ├── agent.sh                 layer 4, selected CLI
+│   └── claude-code.sh           compatibility entry point
 ├── .env.example                 tracked template; .env is ignored
 ├── AGENTS.md                    root mirror for tools that only read root
 ├── CLAUDE.md                    Claude Code entry (points at docs/AGENTS.md)

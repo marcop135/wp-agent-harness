@@ -16,9 +16,9 @@ Closes #
 
 <!-- Paste the result lines, not the whole output. -->
 
-- [ ] `./bin/test --skip-claude` (layers 0-3)
-- [ ] `./bin/test claude-code` (layer 4, costs model turns)
-- [ ] `./bin/reset --yes && ./bin/test --skip-claude` (clean build)
+- [ ] `./bin/test` (client-neutral layers 0-3)
+- [ ] `./bin/test agent --agent codex` (layer 4; replace `codex` with the selected CLI)
+- [ ] `./bin/reset --yes && ./bin/test` (clean build)
 - [ ] `shellcheck bin/* tests/*.sh`
 
 ## Checklist

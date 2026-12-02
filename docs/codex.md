@@ -1,5 +1,7 @@
 # Connecting Codex and Cursor
 
+Both clients use the local HTTP MCP endpoint. Claude Code is not required.
+
 ## Codex
 
 Codex reads root [AGENTS.md](../AGENTS.md) automatically. The project MCP config
@@ -13,14 +15,14 @@ directory is **trusted**.
    eval "$(./bin/connect --print | grep '^export ')"
    ```
 
-   `./bin/connect --print` does not need Claude Code. Its
-   `export WORDPRESS_MCP_BASIC_AUTH='Basic …'` line is the full `Authorization`
+   The `export WORDPRESS_MCP_BASIC_AUTH='Basic …'` line is the full `Authorization`
    header value that `.codex/config.toml` reads from the environment. Add
    `--role publisher` to connect as a lower-privileged login, created on first
    use ([agent roles](security.md#agent-roles)).
 3. `codex` from the repository root; trust the project when prompted.
 4. Verify: `/mcp` in the session, or ask the agent to discover WordPress
    abilities through the `wordpress` server. Without MCP: `./bin/wp ability list`.
+   Selected-client test: `./bin/test agent --agent codex`.
 
 | Piece | Where |
 |-------|--------|
@@ -34,11 +36,7 @@ directory is **trusted**.
   through Codex's own approval policy
   ([security.md](security.md#the-approval-gate)).
 
-## Claude Code and Cursor
-
-Claude Code: `./bin/connect`, then `claude` ([claude-code.md](claude-code.md)).
-
-### Cursor
+## Cursor
 
 1. `./bin/setup` (once), then `./bin/connect --print` for the URL and header.
 2. In Cursor's MCP settings, add an HTTP server named `wordpress` with that
@@ -47,7 +45,7 @@ Claude Code: `./bin/connect`, then `claude` ([claude-code.md](claude-code.md)).
    [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
    `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
 4. Verify: ask the agent to discover WordPress abilities; it should see the
-   three `mcp-adapter-*` tools.
+   three `mcp-adapter-*` tools. Selected-client test: `./bin/test agent --agent cursor`.
 
 **Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
 `beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every
@@ -59,6 +57,7 @@ it into tickets or logs ([security.md](security.md#application-passwords)).
 
 ## Troubleshooting
 
-Endpoint, auth, and ability failures are client-independent:
-[troubleshooting.md](troubleshooting.md#mcp-endpoint). Shared map of agent
-surfaces: [ai-skills.md](ai-skills.md).
+For endpoint, authentication, and ability failures, use
+[Troubleshooting](troubleshooting.md#mcp-adapter). Agent files and skills are
+mapped in [AI skills](ai-skills.md); Claude Code has its own
+[connection guide](claude-code.md).

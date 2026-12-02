@@ -1,10 +1,8 @@
 # Security policy
 
-This repository is a **development-only** local environment, designed to run on
-`127.0.0.1` and nowhere else. The threat model, the approval gate, and why the
-Application Password works over plain HTTP are in
-[docs/security.md](docs/security.md). Read it before reporting documented
-behaviour.
+The harness runs on `127.0.0.1` with disposable development data.
+[docs/security.md](docs/security.md) defines the threat model, approval gate,
+and local HTTP authentication. Check documented behavior before reporting.
 
 ## Supported versions
 

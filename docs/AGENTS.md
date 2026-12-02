@@ -1,8 +1,8 @@
 # Agents: Agent Harness for WordPress
 
-Canonical narrative, documentation index, and working rules for this repository.
+Documentation index, commands, and shared rules for agents working in this repository.
 
-**Repo root [`AGENTS.md`](../AGENTS.md)** duplicates the retrieval index and condensed rules for tools that only read `AGENTS.md` at the repository root (see [Vercel: AGENTS.md vs skills](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)).
+Root [`AGENTS.md`](../AGENTS.md) mirrors the key rules for tools that load only the repository root (see [Vercel: AGENTS.md vs skills](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)).
 
 **Which file each agent loads:**
 
@@ -15,7 +15,7 @@ Canonical narrative, documentation index, and working rules for this repository.
 
 Portable task contract: [agents/agent-contract.md](agents/agent-contract.md).
 
-**IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning** for WordPress abilities, MCP tools, Docker commands, and this harness's `./bin/*` surface. Discover abilities and schemas at runtime; do not invent ability names or parameters from memory.
+Read the repository and discover runtime schemas before using abilities, MCP tools, Docker, or `./bin/*`. Never invent ability names or parameters from memory.
 
 **What this repo is:** a local, disposable WordPress harness for coding agents. It does **not** ship an MCP server, an abilities framework, or a WordPress plugin of its own. Those live upstream. What lives here is Docker Compose, provisioning, Application Password auth for the MCP endpoint, five test layers (0–4), docs, examples, and a curated set of WordPress agent skills. The WordPress harness is localhost-only (not a production WordPress deploy); [`site/`](../site/) is the public marketing page.
 
@@ -42,7 +42,7 @@ Paths are repo-relative from project root unless noted.
 |docs/agents:{README.md,agent-contract.md,runtime-policy.md}
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
 |bin:{setup,start,stop,status,reset,connect,wp,logs,test,lib.sh}
-|tests:{repo.sh,smoke.sh,integration.sh,claude-code.sh,lib.sh}
+|tests:{repo.sh,smoke.sh,integration.sh,agent.sh,claude-code.sh,lib.sh}
 |docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password,bin/wp-agent-role}
 |.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
 |.cursor:{AGENTS.md,skills/ (mirror of .claude/skills)}
@@ -65,8 +65,8 @@ Paths are repo-relative from project root unless noted.
 | PHP debug log | `./bin/logs --debug` |
 | Demo content (add / remove) | `./bin/seed` / `./bin/seed --remove` |
 | Write abilities agents have called | `./bin/audit` |
-| Test layers 0–3 | `./bin/test --skip-claude` |
-| Test layer 4 (costs model turns) | `./bin/test claude-code` |
+| Client-neutral tests (0-3) | `./bin/test` |
+| Selected-agent gate (0-4, costs model turns) | `./bin/test --agent codex` (or `claude-code`, `cursor`) |
 | Destroy and rebuild volumes | `./bin/reset` (needs explicit ask) |
 
 `./bin/wp ability list` and `./bin/wp ability run` are the independent diagnostic path: if an ability works there but not over MCP, the problem is in the MCP layer, not in WordPress.
