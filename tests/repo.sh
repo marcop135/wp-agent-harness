@@ -487,6 +487,40 @@ assert_fails 'no service sets network_mode: host in the base file' \
     grep -qEi '^\s*network_mode:\s*["'\'']?host["'\'']?\s*$' docker-compose.yml
 
 # ===========================================================================
+suite 'Repository: resolved Compose environment'
+
+check_resolved_environment() (
+    local fixture
+    fixture="$(mktemp -d "$REPO_ROOT/tmp/env-regression.XXXXXX")"
+    trap 'rm -f "$fixture/.env" "$fixture/compose.yaml"; rmdir "$fixture"' EXIT
+    printf '%s\n' 'WP_PORT="8080"' "WP_ADMIN_USER='local-admin'" \
+        'MCP_SERVER_NAME="${WP_ADMIN_USER}-mcp"' > "$fixture/.env"
+    printf '%s\n' 'name: env-regression' 'services:' '  wordpress:' \
+        '    image: example' '    ports:' \
+        '      - "127.0.0.1:${WP_PORT:-8080}:80"' > "$fixture/compose.yaml"
+    unset WP_PORT WP_ADMIN_USER MCP_SERVER_NAME COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROJECT_NAME
+    dc() { ( cd "$fixture" && docker compose "$@" ); }
+    [[ "$(env_get WP_PORT 8080)" == '8080' ]] || die 'Quoted port was not resolved.'
+    [[ "$(role_login admin)" == 'local-admin' ]] || die 'Quoted login was not resolved.'
+    [[ "$(env_get MCP_SERVER_NAME wordpress)" == 'local-admin-mcp' ]] || die 'Interpolation was not resolved.'
+    [[ "$(WP_PORT=9090 site_url)" == 'http://localhost:9090' ]] || die 'Shell override was ignored.'
+    [[ "$(WP_PORT='' env_get WP_PORT 8080)" == '8080' ]] || die 'Empty port did not use the default.'
+    [[ "$(env_get UNSET_HARNESS_TEST_KEY fallback)" == 'fallback' ]] || die 'Missing key did not use the default.'
+    dc() { return 73; }
+    if site_url >/dev/null 2>&1 || mcp_endpoint >/dev/null 2>&1; then
+        die 'URL helpers hid a Compose configuration failure.'
+    fi
+)
+
+if have docker; then
+    mkdir -p "$REPO_ROOT/tmp"
+    assert_ok 'environment reads match Compose quoting, interpolation, overrides and failures' check_resolved_environment
+else
+    note 'Docker CLI unavailable: skipping resolved environment checks'
+fi
+
+
+
 suite 'Repository — secret file modes (when the FS enforces them)'
 # ===========================================================================
 
