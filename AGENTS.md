@@ -43,7 +43,8 @@ Common mistakes:
 | PHP debug log | `./bin/logs --debug` |
 | Demo content | `./bin/seed` (`--remove` to delete it) |
 | Write abilities agents have called | `./bin/audit` |
-| Tests layers 0–3 | `./bin/test --skip-claude` |
+| Client-neutral tests (0-3) | `./bin/test` |
+| Selected-agent gate (0-4) | `./bin/test --agent codex` (or `claude-code`, `cursor`) |
 | Destroy volumes | `./bin/reset` (explicit ask only) |
 
 ## Git and PR rules (summary)

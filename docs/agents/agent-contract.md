@@ -14,7 +14,7 @@ Portable rules for AI agents (Cursor agent, Claude Code, and similar). Canonical
 2. **Risk tier:** Low | Medium | High; see [runtime-policy.md](runtime-policy.md).
 3. **Scope:** paths and files; explicit non-goals.
 4. **Constraints:** rules in [`docs/AGENTS.md`](../AGENTS.md); no drive-by refactors; no infra edits for a content task.
-5. **Done when:** e.g. `./bin/test --skip-claude` for harness changes; ability discovery + execute for site tasks; changelog updated when behaviour agents rely on changes.
+5. **Done when:** e.g. `./bin/test --agent codex` for harness changes (or `claude-code`, `cursor`); ability discovery + execute for site tasks; changelog updated when behaviour agents rely on changes.
 6. **Changelog:** Keep a Changelog under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Git and PRs
@@ -28,9 +28,9 @@ Portable rules for AI agents (Cursor agent, Claude Code, and similar). Canonical
 
 ## Verification
 
-- **Harness (`bin/`, `docker/`, `tests/`, docs pins):** `./bin/test --skip-claude` (layers 0–3). Layer 4 (`./bin/test claude-code`) only when the connection path, Application Password, or abilities the test drives changed.
+- **Harness (`bin/`, `docker/`, `tests/`, docs pins):** `./bin/test` runs client-neutral layers 0-3. Before merge or release, also require a successful `./bin/test agent --agent codex`, substituting `claude-code` or `cursor` for the chosen CLI. Exactly one selected client must pass; no particular vendor is required. Missing CLIs, quota limits, authentication errors, and failed or skipped MCP work are not passing results.
 - **Site / content via MCP:** discover → `get-ability-info` → execute. Prefer `./bin/wp ability …` to isolate MCP from WordPress.
-- **Clean rebuild:** when provisioning or image pins change, `./bin/reset --yes && ./bin/test --skip-claude`.
+- **Clean rebuild:** when provisioning or image pins change, `./bin/reset --yes && ./bin/test`.
 - **Shell:** CI runs `shellcheck` on `bin/*` and `tests/*.sh`; run it locally when those paths change.
 
 ## Documentation and retrieval

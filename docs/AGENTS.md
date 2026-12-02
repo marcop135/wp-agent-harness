@@ -42,7 +42,7 @@ Paths are repo-relative from project root unless noted.
 |docs/agents:{README.md,agent-contract.md,runtime-policy.md}
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
 |bin:{setup,start,stop,status,reset,connect,wp,logs,test,lib.sh}
-|tests:{repo.sh,smoke.sh,integration.sh,claude-code.sh,lib.sh}
+|tests:{repo.sh,smoke.sh,integration.sh,agent.sh,claude-code.sh,lib.sh}
 |docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password,bin/wp-agent-role}
 |.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
 |.cursor:{AGENTS.md,skills/ (mirror of .claude/skills)}
@@ -65,8 +65,8 @@ Paths are repo-relative from project root unless noted.
 | PHP debug log | `./bin/logs --debug` |
 | Demo content (add / remove) | `./bin/seed` / `./bin/seed --remove` |
 | Write abilities agents have called | `./bin/audit` |
-| Test layers 0–3 | `./bin/test --skip-claude` |
-| Test layer 4 (costs model turns) | `./bin/test claude-code` |
+| Client-neutral tests (0-3) | `./bin/test` |
+| Selected-agent gate (0-4, costs model turns) | `./bin/test --agent codex` (or `claude-code`, `cursor`) |
 | Destroy and rebuild volumes | `./bin/reset` (needs explicit ask) |
 
 `./bin/wp ability list` and `./bin/wp ability run` are the independent diagnostic path: if an ability works there but not over MCP, the problem is in the MCP layer, not in WordPress.

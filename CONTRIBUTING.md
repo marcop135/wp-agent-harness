@@ -34,13 +34,14 @@ not required locally, but CI runs it, so install it if you touch `bin/` or
   bash -n bin/* tests/*.sh
   shellcheck bin/* tests/*.sh
   docker compose config --quiet
-  ./bin/test --skip-claude                       # layers 0-3, no model turns
-  ./bin/reset --yes && ./bin/test --skip-claude  # a clean build still works
+  ./bin/test                                     # layers 0-3, no model turns
+  ./bin/reset --yes && ./bin/test                # a clean build still works
   ```
 
-- [ ] `./bin/test claude-code` (layer 4, a real headless session; costs model
-      turns) if you touched the connection path, the Application Password, or
-      the abilities the test drives.
+- [ ] Before merge or release, run `./bin/test agent --agent codex` (layer 4;
+      costs model turns). Substitute `claude-code` or `cursor` for the selected
+      CLI. One selected client must pass; unavailable or quota-limited clients
+      do not count as passing, and no client is selected automatically.
 - [ ] Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md),
       following the rules at its top: Keep a Changelog, imperative voice, one
       line of at most 120 visible characters.
