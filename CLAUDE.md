@@ -1,6 +1,7 @@
 # Claude Code: Agent Harness for WordPress
 
-Focused entry for [Claude Code](https://code.claude.com/docs). Full index and rules: **[docs/AGENTS.md](docs/AGENTS.md)**. Do not duplicate the long docs index here; read that file for retrieval paths.
+Entry for [Claude Code](https://code.claude.com/docs). Read
+**[docs/AGENTS.md](docs/AGENTS.md)** for the full index and shared rules.
 
 **Maintenance:** When stack pins, commands, or git summary change, update this file, root [AGENTS.md](AGENTS.md), and [.cursor/AGENTS.md](.cursor/AGENTS.md), plus matching sections in [docs/AGENTS.md](docs/AGENTS.md) as needed. See [docs/agents/agent-contract.md](docs/agents/agent-contract.md) (Cross-tool parity).
 
@@ -19,8 +20,8 @@ capability:
 - `mcp-adapter-get-ability-info`: fetch one ability's input schema
 - `mcp-adapter-execute-ability`: run an ability with parameters
 
-So the loop is: discover, inspect the schema, execute. Do not assume ability
-names or parameters from memory; call `get-ability-info` when you are unsure.
+Discover abilities, inspect the schema, then execute. Never invent ability
+names or parameters; check `get-ability-info` when unsure.
 The abilities themselves come from the MS WP Abilities plugin
 and WordPress core (`core/*`).
 

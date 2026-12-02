@@ -1,14 +1,14 @@
 # Abilities
 
-What the agent can do on the local site. [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities)
-1.14.0 registers 26 abilities under `miriamschwab/`, and WordPress core adds 3
-under `core/`: 29 over MCP. Descriptions follow the plugin's own.
+The local site exposes 29 abilities over MCP: 26 from
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.14.0
+under `miriamschwab/`, plus 3 from WordPress core under `core/`.
 
 **Gate** is what the [approval gate](security.md#the-approval-gate) does in
 Claude Code and Cursor: `read` runs without asking, `ask` waits for your
 approval. Codex uses its own approval settings.
 
-`./bin/wp ability list` prints the live list. Trust it over this page.
+Use `./bin/wp ability list` to check the running site's abilities.
 
 ## Posts and pages
 

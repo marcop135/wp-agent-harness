@@ -1,7 +1,7 @@
 # Site inspection
 
-Read-only: the approval gate never asks. With `./bin/seed` run, the content
-report includes the Harbor Coffee pages, posts and categories.
+Inspect the site without changing it. Seeded installs include Harbor Coffee
+pages, posts, and categories; reads pass the approval gate.
 
 > Inspect the local WordPress site. Tell me the WordPress version, active theme,
 > active plugins, site title, available post types, and current content
@@ -39,7 +39,7 @@ report includes the Harbor Coffee pages, posts and categories.
 If WP-CLI and the agent disagree, trust WP-CLI and read
 [docs/troubleshooting.md](../docs/troubleshooting.md).
 
-## Follow-ups
+## Variations
 
 > What environment type does this WordPress site report, and what PHP and
 > database versions is it running on?

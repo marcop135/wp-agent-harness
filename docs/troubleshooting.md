@@ -1,8 +1,7 @@
 # Troubleshooting
 
-Start with `./bin/status`. It checks containers, WordPress, abilities, the MCP
-endpoint and the Claude Code registration, in that order; the first failure
-names the layer. A request travels left to right, so test right to left:
+Start with `./bin/status`. It checks containers, WordPress, abilities, MCP, and
+Claude Code registration in order. Diagnose the first failing layer:
 
 ```text
 Your Agent    →  MCP Adapter        →  Abilities API         →  WordPress     on Docker
@@ -50,7 +49,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN                  # macOS / Linux
 netstat -ano -p tcp | grep ':8080 .*LISTENING'    # Windows
 ```
 
-Stop it, or move this project:
+Stop the process using that port, or change this project's port:
 
 ```bash
 sed -i.bak 's/^WP_PORT=.*/WP_PORT=8081/' .env    # or edit .env by hand
@@ -145,7 +144,7 @@ A 404 means a wrong `MCP_ADAPTER_VERSION` or `MS_WP_ABILITIES_VERSION` in
 ## Abilities API
 
 The full no-MCP command set is in
-[development.md](development.md#the-abilities-without-mcp).
+[development.md](development.md#wp-cli-without-mcp).
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
@@ -253,8 +252,9 @@ writes. Details: [security.md](security.md#the-approval-gate).
 
 `./bin/reset` removes both volumes and `.secrets/application-password`; `.env`
 survives, so the rebuilt site has the same configuration. Flags:
-[development.md](development.md#commands). Run `./bin/connect` afterwards: the
-Application Password is new.
+[development.md](development.md#commands). Reconnect using the new Application
+Password: register [Claude Code](claude-code.md#quick-start) again, re-export
+[Codex](codex.md#codex) auth, or replace [Cursor](codex.md#cursor)'s header.
 
 ### Reclaiming disk space
 
@@ -274,7 +274,7 @@ docker builder prune
 
 ---
 
-## Still stuck
+## Diagnostic output
 
 ```bash
 ./bin/status
@@ -285,8 +285,8 @@ docker builder prune
 docker compose config
 ```
 
-Failures in the MCP Adapter or MS WP Abilities themselves, not this wiring,
-belong upstream:
+Report adapter or ability failures upstream after isolating them from the
+harness:
 
 - https://github.com/WordPress/mcp-adapter/issues
 - MS WP Abilities: tracker linked in [NOTICE](../NOTICE)

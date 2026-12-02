@@ -1,8 +1,7 @@
 # Modifying content
 
-Writes; the approval gate asks before `apply-post-update` and
-`patch-post-content`. `./bin/seed` adds the "Wholesale" draft: one long
-unstructured paragraph, ready to restructure.
+Restructure the seeded "Wholesale" draft, which starts as one long paragraph.
+The approval gate asks before `apply-post-update` or `patch-post-content` writes.
 
 > Improve the structure of the Wholesale draft without changing its meaning.
 > Show me the changes first.
@@ -20,7 +19,7 @@ Two write paths:
   meta and returns a diff without touching the post. `apply-post-update` takes
   only `post_id`. The staged update belongs to the authenticated user and
   expires after ten minutes.
-- **Surgical, for small edits.** `patch-post-content` takes `post_id`, `find`,
+- **Direct, for small edits.** `patch-post-content` takes `post_id`, `find`,
   `replace` and optional `replace_all`. It fails if `find` is absent and returns
   the replacement count.
 
@@ -50,7 +49,7 @@ Both paths go through `wp_update_post()`, so WordPress keeps revisions. To undo:
 ./bin/wp eval 'wp_restore_post_revision( <REVISION_ID> );'
 ```
 
-## Follow-ups
+## Variations
 
 > In the Wholesale draft, change "We supply" to "We roast for" everywhere it
 > appears. Nothing else.

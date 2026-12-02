@@ -1,17 +1,19 @@
 # Examples
 
-Prompts that work against this site, with the abilities each one uses and what
-you should see. Each example has the same shape: prompt, abilities, expected
-result, a `./bin/wp` check, follow-ups.
+Each example provides a prompt, the abilities it uses, the expected result,
+and a WP-CLI check. Start the harness and load demo content:
 
 ```bash
 ./bin/start
 ./bin/seed                    # demo content the examples use (./bin/seed --remove deletes it)
 ./bin/connect                 # Claude Code
-# or: eval "$(./bin/connect --print | grep '^export ')"   # Codex / Cursor
+# or: eval "$(./bin/connect --print | grep '^export ')"   # Codex
 claude                        # or: codex
 ./bin/audit                   # the writes agents made
 ```
+
+For Cursor, add the printed URL and header in
+[MCP settings](../docs/codex.md#cursor).
 
 | Example | Covers | Writes |
 |---------|--------|--------|
@@ -38,11 +40,12 @@ The pinned MS WP Abilities release defines the real set:
 
 ## End-to-end demonstration
 
-[create-content.md](create-content.md) ends with a create, read, modify, verify
-and trash walkthrough on a page called **MCP Integration Test**. The automated
-version drives a headless Claude Code session, checks every step with WP-CLI,
-then removes the page:
+[create-content.md](create-content.md) includes a create, read, edit, and trash
+walkthrough. The automated test uses one selected CLI, verifies each step with
+WP-CLI, and removes its uniquely named test page:
 
 ```bash
-./bin/test claude-code
+./bin/test agent --agent codex
 ```
+
+Select `codex`, `claude-code`, or `cursor`; one successful client is required.

@@ -1,7 +1,7 @@
 # Site development
 
-A feature built on what the site already has. Writes drafts; the approval gate
-asks before each write.
+Build a draft Services section using the site's existing structure. The
+approval gate asks before each write.
 
 > Build a Services page with three child pages, as drafts. Show me the structure
 > first.
@@ -39,8 +39,8 @@ A fuller version:
 The 26 MS WP Abilities cover content, taxonomy, media, settings, plugins and
 themes; `rest-get` and `rest-write` cover any other REST route. That is why this
 repository adds no abilities of its own
-([docs/architecture.md](../docs/architecture.md#design-decisions)). When the
-agent calls something impossible, push back:
+([docs/architecture.md](../docs/architecture.md#design-decisions)). Check
+registered routes before concluding a task is unsupported:
 
 > Check `/wp/v2` and the plugin's own namespace with rest-get before concluding
 > that.
@@ -57,7 +57,7 @@ agent calls something impossible, push back:
 `CLAUDE.md` tells Claude Code the same. If it starts editing
 `docker-compose.yml` for a content feature, stop it.
 
-## Follow-ups
+## Variations
 
 > Add an FAQ section to the Services page using the theme's existing block
 > patterns rather than hand-written markup. Show me which pattern you picked.
@@ -73,8 +73,8 @@ should say so and offer the file for you to place via a bind mount.
 > Set up the site's front page to be the static "Home" page rather than the blog.
 
 Needs `show_on_front` and `page_on_front` in `/wp/v2/settings`, which
-`rest-write` hard-blocks. The correct outcome is the agent naming the wall and
-handing you the commands:
+`rest-write` hard-blocks. The agent should explain the restriction and provide
+the WP-CLI commands:
 
 ```bash
 ./bin/wp option update show_on_front page

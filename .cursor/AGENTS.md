@@ -1,6 +1,7 @@
 # Cursor agent instructions: Agent Harness for WordPress
 
-Precedence shim for the **Cursor agent** (IDE agent mode). Full index and domain rules: **[docs/AGENTS.md](../docs/AGENTS.md)**.
+Entry and precedence rules for the **Cursor IDE agent**. Full index and shared
+rules: **[docs/AGENTS.md](../docs/AGENTS.md)**.
 
 **Maintenance:** When stack pins, commands, or skill triggers change, update this file together with [CLAUDE.md](../CLAUDE.md) and root [AGENTS.md](../AGENTS.md). See [docs/agents/agent-contract.md](../docs/agents/agent-contract.md) (Cross-tool parity).
 

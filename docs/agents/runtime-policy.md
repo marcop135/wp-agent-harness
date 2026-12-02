@@ -1,6 +1,8 @@
 # Runtime policy (sandbox vs autonomous)
 
-Calibrate how much an agent auto-runs vs asks, by risk. This harness is local development only; treat production WordPress targets as out of scope.
+Use the task's risk tier to decide which actions need confirmation. These rules
+cover the disposable local harness; live-site setup is in
+[remote-site.md](../remote-site.md).
 
 ## Risk tiers
 
@@ -29,4 +31,5 @@ Cloud agents should assume **Mode A** unless the user states otherwise.
 
 ## Evidence before “done”
 
-Run the verification you claim (`./bin/test`, MCP execute, or `./bin/wp ability …`); do not assume success.
+Report success only after running the relevant check: `./bin/test`, MCP
+execution, or `./bin/wp ability …`.

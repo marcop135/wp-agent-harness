@@ -1,6 +1,7 @@
 # Theme inspection
 
-Read-only: the approval gate never asks.
+Inspect Twenty Twenty-Five's templates, styles, and patterns without changing
+them. Reads pass the approval gate.
 
 > Inspect the active Twenty Twenty-Five theme and explain its current template
 > structure and available templates.
@@ -44,7 +45,7 @@ docker compose cp wordpress:/var/www/html/wp-content/themes/twentytwentyfive ./t
 To edit theme source from the host, bind-mount it:
 [docs/development.md](../docs/development.md#working-on-plugin-or-theme-source).
 
-## Follow-ups
+## Variations
 
 > Which Twenty Twenty-Five templates have been customised in the Site Editor,
 > and which are still coming from the theme?

@@ -1,8 +1,7 @@
 # Agents (Agent Harness for WordPress)
 
-Canonical narrative + tables: **[docs/AGENTS.md](docs/AGENTS.md)**.
-
-This repo-root mirror exists for tools that only read `AGENTS.md` at the repository root. For the full documentation index, commands, and domain rules, open **[docs/AGENTS.md](docs/AGENTS.md)**.
+Root entry for coding agents. Full documentation index, commands, and shared
+rules: **[docs/AGENTS.md](docs/AGENTS.md)**.
 
 **Maintenance:** When stack pins, commands, or skill triggers change, update this file together with [CLAUDE.md](CLAUDE.md) and [.cursor/AGENTS.md](.cursor/AGENTS.md). See [docs/agents/agent-contract.md](docs/agents/agent-contract.md) (Cross-tool parity).
 

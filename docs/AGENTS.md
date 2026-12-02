@@ -1,8 +1,8 @@
 # Agents: Agent Harness for WordPress
 
-Canonical narrative, documentation index, and working rules for this repository.
+Documentation index, commands, and shared rules for agents working in this repository.
 
-**Repo root [`AGENTS.md`](../AGENTS.md)** duplicates the retrieval index and condensed rules for tools that only read `AGENTS.md` at the repository root (see [Vercel: AGENTS.md vs skills](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)).
+Root [`AGENTS.md`](../AGENTS.md) mirrors the key rules for tools that load only the repository root (see [Vercel: AGENTS.md vs skills](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)).
 
 **Which file each agent loads:**
 
@@ -15,7 +15,7 @@ Canonical narrative, documentation index, and working rules for this repository.
 
 Portable task contract: [agents/agent-contract.md](agents/agent-contract.md).
 
-**IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning** for WordPress abilities, MCP tools, Docker commands, and this harness's `./bin/*` surface. Discover abilities and schemas at runtime; do not invent ability names or parameters from memory.
+Read the repository and discover runtime schemas before using abilities, MCP tools, Docker, or `./bin/*`. Never invent ability names or parameters from memory.
 
 **What this repo is:** a local, disposable WordPress harness for coding agents. It does **not** ship an MCP server, an abilities framework, or a WordPress plugin of its own. Those live upstream. What lives here is Docker Compose, provisioning, Application Password auth for the MCP endpoint, five test layers (0–4), docs, examples, and a curated set of WordPress agent skills. The WordPress harness is localhost-only (not a production WordPress deploy); [`site/`](../site/) is the public marketing page.
 
