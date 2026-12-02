@@ -115,14 +115,15 @@
  * Plays an element on a loop while it is on screen and the tab is visible,
  * with a Pause/Play button. Only used when motion is allowed.
  */
-function playLoop(root, toggle, label, timeline) {
+function playLoop(root, toggle, label, timeline, reset) {
+  var motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   var index = 0;
   var timer = null;
   var paused = false;
   var visible = false;
 
   function schedule() {
-    if (timer || paused || !visible || document.hidden) return;
+    if (timer || paused || !visible || document.hidden || !motion.matches) return;
     timer = window.setTimeout(function () {
       timer = null;
       timeline[index][1]();
@@ -137,7 +138,6 @@ function playLoop(root, toggle, label, timeline) {
   }
 
   if (toggle) {
-    toggle.hidden = false;
     toggle.addEventListener('click', function () {
       paused = !paused;
       root.classList.toggle('is-paused', paused);
@@ -152,6 +152,24 @@ function playLoop(root, toggle, label, timeline) {
     if (document.hidden) stop();
     else schedule();
   });
+
+  function applyMotion() {
+    stop();
+    index = 0;
+    paused = false;
+    reset();
+    root.classList.remove('is-paused');
+    root.classList.toggle('is-live', motion.matches);
+    if (toggle) {
+      toggle.hidden = !motion.matches;
+      toggle.textContent = 'Pause';
+      toggle.setAttribute('aria-label', 'Pause the ' + label + ' animation');
+    }
+    schedule();
+  }
+
+  motion.addEventListener('change', applyMotion);
+  applyMotion();
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
@@ -171,8 +189,6 @@ function playLoop(root, toggle, label, timeline) {
  * Without motion everything stays visible at once.
  */
 (function () {
-  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-
   Array.prototype.forEach.call(document.querySelectorAll('.journey'), function (journey) {
     var stops = journey.querySelectorAll('.journey-stops > li');
     var lines = journey.querySelectorAll('.journey-log li');
@@ -236,7 +252,6 @@ function playLoop(root, toggle, label, timeline) {
     }
     timeline.push([3600, function () {}]);
 
-    journey.classList.add('is-live');
-    playLoop(journey, journey.querySelector('.journey-toggle'), label, timeline);
+    playLoop(journey, journey.querySelector('.journey-toggle'), label, timeline, reset);
   });
 })();

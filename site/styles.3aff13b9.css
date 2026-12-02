@@ -1475,6 +1475,13 @@ a:hover {
     transition: none;
   }
 
+  .journey *,
+  .journey *::before,
+  .journey *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
   .btn:hover,
   .doc-cards a:hover,
   .doc-cards a:focus-visible {
