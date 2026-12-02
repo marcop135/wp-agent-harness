@@ -2,38 +2,60 @@
 #
 # test — run the test suite.
 #
-#   ./bin/test                 everything
-#   ./bin/test --skip-claude   all but layer 4 (no model turns, no cost)
+#   ./bin/test                 layers 0-3, no agent CLI or model turns
+#   ./bin/test --agent codex   layers 0-4 using the selected CLI
+#   ./bin/test --skip-agent    layers 0-3 (--skip-claude is a legacy alias)
 #   ./bin/test repo            repository integrity only (no Docker)
 #   ./bin/test smoke           layers 1-2 only
 #   ./bin/test integration     layer 3 only
-#   ./bin/test claude-code     layer 4 only
+#   ./bin/test agent --agent codex  layer 4 only (claude-code and cursor also work)
+#   ./bin/test claude-code     legacy alias for agent --agent claude-code
 #
 # Files:
 #   tests/repo.sh          repository integrity: secrets, .gitignore, syntax
 #   tests/smoke.sh         layer 1 infrastructure, layer 2 WordPress/abilities
 #   tests/integration.sh   layer 3 MCP protocol
-#   tests/claude-code.sh   layer 4 Claude Code end to end
+#   tests/agent.sh         layer 4 selected CLI end to end
 #
 # Tests create only uniquely named content and remove it again. They never
 # touch the rest of the site — that is ./bin/reset's job.
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
-skip_claude=false
+skip_agent=false
+agent_client=''
 selected=()
 
-for arg in "$@"; do
+while (( $# )); do
+    arg="$1"
+    shift
     case "$arg" in
-        --skip-claude)          skip_claude=true ;;
-        repo|smoke|integration|claude-code) selected+=("$arg") ;;
-        -h|--help)              sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --skip-agent|--skip-claude) skip_agent=true ;;
+        --agent)
+            (( $# )) || die '--agent requires claude-code, cursor, or codex.'
+            [[ -z "$agent_client" ]] || die 'Select exactly one agent CLI.'
+            agent_client="$1"; shift ;;
+        claude-code)
+            [[ -z "$agent_client" || "$agent_client" == claude-code ]] || die 'Select exactly one agent CLI.'
+            agent_client=claude-code; selected+=(agent) ;;
+        repo|smoke|integration|agent) selected+=("$arg") ;;
+        -h|--help)              sed -n '2,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)                      die "Unknown argument: $arg" ;;
     esac
 done
 
+case "$agent_client" in ''|claude-code|cursor|codex) ;; *) die "Unknown agent CLI: $agent_client" ;; esac
+[[ "$skip_agent" != true || -z "$agent_client" ]] || die 'Cannot combine --skip-agent with an agent selection.'
 if [[ "${#selected[@]}" -eq 0 ]]; then
-    selected=(repo smoke integration claude-code)
+    selected=(repo smoke integration)
+    [[ -z "$agent_client" ]] || selected+=(agent)
+elif [[ -n "$agent_client" && " ${selected[*]} " != *' agent '* ]]; then
+    selected+=(agent)
+fi
+if [[ " ${selected[*]} " == *' agent '* ]]; then
+    [[ -n "$agent_client" ]] || die 'The agent suite requires --agent claude-code, cursor, or codex.'
+    case "$agent_client" in claude-code) agent_binary=claude ;; cursor) agent_binary=agent ;; codex) agent_binary=codex ;; esac
+    have "$agent_binary" || die "Selected agent CLI is not on PATH: $agent_binary"
 fi
 
 # tests/repo.sh needs neither Docker nor a running site.
@@ -49,22 +71,12 @@ if [[ "$needs_stack" == true ]]; then
 fi
 
 failed=()
-skipped=()
 
 for name in "${selected[@]}"; do
-    if [[ "$name" == 'claude-code' ]]; then
-        if [[ "$skip_claude" == true ]]; then
-            skipped+=('claude-code (--skip-claude)')
-            continue
-        fi
-        if ! have claude; then
-            skipped+=('claude-code (claude is not on PATH)')
-            continue
-        fi
-    fi
-
     printf '\n%s┌─ tests/%s.sh %s\n' "$C_BOLD" "$name" "$C_RESET"
-    if bash "$REPO_ROOT/tests/$name.sh"; then
+    args=()
+    [[ "$name" != agent ]] || args+=("$agent_client")
+    if bash "$REPO_ROOT/tests/$name.sh" "${args[@]}"; then
         printf '%s└─ tests/%s.sh passed%s\n' "$C_GREEN" "$name" "$C_RESET"
     else
         failed+=("$name")
@@ -73,10 +85,6 @@ for name in "${selected[@]}"; do
 done
 
 printf '\n%s──────────────────────────────────────────%s\n' "$C_BOLD" "$C_RESET"
-for name in "${skipped[@]}"; do
-    printf '  %sskip%s %s\n' "$C_YELLOW" "$C_RESET" "$name"
-done
-
 if [[ "${#failed[@]}" -eq 0 ]]; then
     printf '  %sAll selected test files passed.%s\n\n' "$C_GREEN$C_BOLD" "$C_RESET"
     exit 0

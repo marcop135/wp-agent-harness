@@ -21,6 +21,7 @@ directory is **trusted**.
 3. `codex` from the repository root; trust the project when prompted.
 4. Verify: `/mcp` in the session, or ask the agent to discover WordPress
    abilities through the `wordpress` server. Without MCP: `./bin/wp ability list`.
+   Selected-client test: `./bin/test agent --agent codex`.
 
 | Piece | Where |
 |-------|--------|
@@ -47,7 +48,7 @@ Claude Code: `./bin/connect`, then `claude` ([claude-code.md](claude-code.md)).
    [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
    `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
 4. Verify: ask the agent to discover WordPress abilities; it should see the
-   three `mcp-adapter-*` tools.
+   three `mcp-adapter-*` tools. Selected-client test: `./bin/test agent --agent cursor`.
 
 **Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
 `beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every

@@ -70,7 +70,8 @@ them as durable, and do not store anything there that is not reproducible.
     ./bin/logs --debug        WordPress's own PHP debug log
     ./bin/seed                demo content for the examples (--remove deletes it)
     ./bin/audit               write abilities agents have called
-    ./bin/test --skip-claude  layers 0–3 of the test suite
+    ./bin/test                client-neutral layers 0-3
+    ./bin/test --agent claude-code  selected-agent gate (also cursor or codex)
 
 `./bin/wp ability list` and `./bin/wp ability run` are the independent
 diagnostic path: if an ability works there but not over MCP, the problem is in

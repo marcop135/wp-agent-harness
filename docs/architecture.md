@@ -309,7 +309,8 @@ wp-agent-harness/
 │   ├── repo.sh                  layer 0, no Docker needed
 │   ├── smoke.sh                 layers 1-2
 │   ├── integration.sh           layer 3
-│   └── claude-code.sh           layer 4
+│   ├── agent.sh                 layer 4, selected CLI
+│   └── claude-code.sh           compatibility entry point
 ├── .env.example                 tracked template; .env is ignored
 ├── AGENTS.md                    root mirror for tools that only read root
 ├── CLAUDE.md                    Claude Code entry (points at docs/AGENTS.md)
