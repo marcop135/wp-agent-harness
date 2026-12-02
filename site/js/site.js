@@ -6,6 +6,7 @@
   var status = document.getElementById('copy-status');
 
   function fallbackCopy(text) {
+    var focused = document.activeElement;
     var area = document.createElement('textarea');
     area.value = text;
     area.setAttribute('readonly', '');
@@ -19,6 +20,9 @@
       ok = false;
     }
     document.body.removeChild(area);
+    if (focused && focused.isConnected && typeof focused.focus === 'function') {
+      focused.focus({ preventScroll: true });
+    }
     return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
   }
 
@@ -46,25 +50,34 @@
     // Shell snippets end with a newline; prompts do not, so pasting one
     // into an agent does not send it.
     var suffix = source.closest('pre') ? '\n' : '';
+    var accessibleLabel = button.getAttribute('aria-label');
     var timer;
-    button.hidden = false;
-    button.addEventListener('click', function () {
-      copyText(source.textContent.replace(/\s+$/, '') + suffix).then(
-        function () {
-          button.setAttribute('data-state', 'done');
-          label.textContent = 'Copied';
-          announce(button.getAttribute('aria-label').replace(/^Copy/, 'Copied'));
-        },
-        function () {
-          label.textContent = 'Select';
-          announce('Copy failed. Select the text and copy it by hand.');
-        }
-      );
+
+    function showResult(text, message, done) {
+      if (done) button.setAttribute('data-state', 'done');
+      else button.removeAttribute('data-state');
+      label.textContent = text;
+      button.setAttribute('aria-label', accessibleLabel.replace(/^Copy\b/, text));
+      announce(message);
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
         button.removeAttribute('data-state');
         label.textContent = 'Copy';
+        button.setAttribute('aria-label', accessibleLabel);
       }, 2000);
+    }
+
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      window.clearTimeout(timer);
+      copyText(source.textContent.replace(/\s+$/, '') + suffix).then(
+        function () {
+          showResult('Copied', accessibleLabel.replace(/^Copy\b/, 'Copied'), true);
+        },
+        function () {
+          showResult('Select', 'Copy failed. Select the text and copy it by hand.', false);
+        }
+      );
     });
   });
 })();
