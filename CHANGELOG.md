@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Tighten site copy and FAQ answers ([#110](https://github.com/marcop135/wp-agent-harness/pull/110)).
 - Allow choosing Claude Code, Cursor, or Codex for the required agent E2E test ([#101](https://github.com/marcop135/wp-agent-harness/pull/101), [#100](https://github.com/marcop135/wp-agent-harness/issues/100)).
 
 ### Fixed
