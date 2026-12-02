@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- Report audit-log retrieval failures instead of showing an empty log ([#108](https://github.com/marcop135/wp-agent-harness/pull/108), [#102](https://github.com/marcop135/wp-agent-harness/issues/102)).
 - Check loopback bindings before starting the harness ([#107](https://github.com/marcop135/wp-agent-harness/pull/107)).
 
 

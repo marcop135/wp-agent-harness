@@ -288,6 +288,40 @@ else
 fi
 
 # ===========================================================================
+suite 'Repository: audit failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/audit "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+wp_cli() {
+    case "${MOCK_AUDIT:-existing}" in
+        existing) printf '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' ;;
+        missing) [[ "$1" == eval ]] || return 1; printf '[]' ;;
+        failed) return 1 ;;
+        partial) printf '[{"time":'; return 1 ;;
+        invalid) printf '{"error":"not a log"}' ;;
+    esac
+}
+SH
+assert_eq 'absent audit option returns an empty array' '[]' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit" --json | jq -c .)"
+assert_eq 'absent audit option reports an empty log' 'No writes recorded yet.' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit")"
+assert_eq 'audit preserves existing JSON entries' '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' "$(MOCK_AUDIT=existing bash "$command_dir/bin/audit" --json | jq -c .)"
+for failure in failed partial invalid; do
+    assert_fails "audit rejects $failure retrieval" env MOCK_AUDIT="$failure" bash "$command_dir/bin/audit" --json
+done
+rm -f "$command_dir/bin/audit" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository: website host and analytics'
 # ===========================================================================
 
