@@ -288,6 +288,40 @@ else
 fi
 
 # ===========================================================================
+suite 'Repository: audit failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/audit "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+wp_cli() {
+    case "${MOCK_AUDIT:-existing}" in
+        existing) printf '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' ;;
+        missing) [[ "$1" == eval ]] || return 1; printf '[]' ;;
+        failed) return 1 ;;
+        partial) printf '[{"time":'; return 1 ;;
+        invalid) printf '{"error":"not a log"}' ;;
+    esac
+}
+SH
+assert_eq 'absent audit option returns an empty array' '[]' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit" --json | jq -c .)"
+assert_eq 'absent audit option reports an empty log' 'No writes recorded yet.' "$(MOCK_AUDIT=missing bash "$command_dir/bin/audit")"
+assert_eq 'audit preserves existing JSON entries' '[{"time":1,"user":2,"ability":"miriamschwab/create-post","values":{"post_id":3}}]' "$(MOCK_AUDIT=existing bash "$command_dir/bin/audit" --json | jq -c .)"
+for failure in failed partial invalid; do
+    assert_fails "audit rejects $failure retrieval" env MOCK_AUDIT="$failure" bash "$command_dir/bin/audit" --json
+done
+rm -f "$command_dir/bin/audit" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository: website host and analytics'
 # ===========================================================================
 
@@ -398,6 +432,35 @@ for var in MCP_ADAPTER_VERSION MS_WP_ABILITIES_VERSION WP_CLI_VERSION \
 done
 
 # ===========================================================================
+suite 'Repository: startup failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/start "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+require_loopback_bindings() {
+    [[ "${MOCK_BINDINGS:-safe}" == safe ]] || die 'Non-loopback publish refused.'
+    printf 'checked\n' > "$MOCK_START_TRACE"
+}
+dc() { printf 'started\n' >> "$MOCK_START_TRACE"; }
+SH
+assert_fails 'start refuses unsafe bindings' env MOCK_BINDINGS=unsafe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_fails 'refused start never invokes Compose up' test -e "$command_dir/trace"
+assert_ok 'start accepts loopback bindings' env MOCK_BINDINGS=safe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_eq 'bindings are checked before startup' $'checked\nstarted' "$(cat "$command_dir/trace")"
+rm -f "$command_dir/trace"
+rm -f "$command_dir/bin/start" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository — Docker Compose'
 # ===========================================================================
 
