@@ -432,6 +432,35 @@ for var in MCP_ADAPTER_VERSION MS_WP_ABILITIES_VERSION WP_CLI_VERSION \
 done
 
 # ===========================================================================
+suite 'Repository: startup failure handling'
+command_dir="$(mktemp -d)"
+mkdir "$command_dir/bin"
+cp bin/start "$command_dir/bin/"
+cat > "$command_dir/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+container_running() { return 0; }
+step() { :; }
+ok() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+site_url() { printf 'http://localhost:8080'; }
+mcp_endpoint() { printf 'http://localhost:8080/wp-json/mcp/mcp-adapter-default-server'; }
+require_loopback_bindings() {
+    [[ "${MOCK_BINDINGS:-safe}" == safe ]] || die 'Non-loopback publish refused.'
+    printf 'checked\n' > "$MOCK_START_TRACE"
+}
+dc() { printf 'started\n' >> "$MOCK_START_TRACE"; }
+SH
+assert_fails 'start refuses unsafe bindings' env MOCK_BINDINGS=unsafe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_fails 'refused start never invokes Compose up' test -e "$command_dir/trace"
+assert_ok 'start accepts loopback bindings' env MOCK_BINDINGS=safe MOCK_START_TRACE="$command_dir/trace" bash "$command_dir/bin/start"
+assert_eq 'bindings are checked before startup' $'checked\nstarted' "$(cat "$command_dir/trace")"
+rm -f "$command_dir/trace"
+rm -f "$command_dir/bin/start" "$command_dir/bin/lib.sh"
+rmdir "$command_dir/bin" "$command_dir"
+
 suite 'Repository — Docker Compose'
 # ===========================================================================
 
