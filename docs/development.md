@@ -238,7 +238,7 @@ in the same debug log.
 | WordPress | 7.1.4 | `wordpress:7.1.4-php8.3-apache` |
 | PHP | 8.3 | same image |
 | Apache | 2.4 | same image |
-| MariaDB | 11.8.9 | `mariadb:11.8.9` |
+| MariaDB | 11.8.10 | `mariadb:11.8.10` |
 | WP-CLI | 2.12.0 | GitHub release phar, SHA-512 verified |
 | `wp-cli/ability-command` | 1.0.4 | GitHub release tarball, SHA-256 verified (`WP_CLI_ABILITY_COMMAND_SHA256`) |
 | MCP Adapter | 0.7.2 | GitHub release ZIP, SHA-256 verified (`MCP_ADAPTER_SHA256`) |
