@@ -19,7 +19,7 @@ pages, posts, and categories; reads pass the approval gate.
 
 ## What you should see
 
-- WordPress 7.1.4, PHP 8.3, MariaDB 11.8.9, environment type `local`
+- WordPress 7.1.4, PHP 8.3, MariaDB 11.8.10, environment type `local`
 - Active theme **Twenty Twenty-Five 1.5**
 - Exactly two plugins, both active: **MCP Adapter 0.7.2** and **MS WordPress Abilities 1.14.0**
 - Post types `post`, `page`, `attachment`

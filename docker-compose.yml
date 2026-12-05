@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_NAME:-wp-agent-harness}
 
 services:
   db:
-    image: ${MARIADB_IMAGE:-mariadb:11.8.9}
+    image: ${MARIADB_IMAGE:-mariadb:11.8.10}
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4

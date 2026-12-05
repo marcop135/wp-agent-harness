@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-05
+
+### Changed
+
+- Pin MariaDB 11.8.10, the latest 11.8 LTS patch ([#119](https://github.com/marcop135/wp-agent-harness/issues/119)).
+
 ## [0.15.0] - 2026-12-02
 
 ### Changed
