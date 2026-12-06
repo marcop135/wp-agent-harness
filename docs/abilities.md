@@ -1,8 +1,9 @@
 # Abilities
 
-The local site exposes 29 abilities over MCP: 26 from
-[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.14.0
-under `miriamschwab/`, plus 3 from WordPress core under `core/`.
+The local site exposes 31 abilities over MCP: 28 from
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.15.0
+under `ms-wp-abilities/`, plus 3 from WordPress core under `core/`.
+Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
 **Gate** is what the [approval gate](security.md#the-approval-gate) does in
 Claude Code and Cursor: `read` runs without asking, `ask` waits for your
@@ -43,6 +44,8 @@ Use `./bin/wp ability list` to check the running site's abilities.
 
 | Ability | What it does | Gate |
 |---------|--------------|------|
+| `get-custom-css` | Read the active theme's Additional CSS and stylesheet identifier | read |
+| `update-custom-css` | Replace Additional CSS after approval; pass the stylesheet from the read | ask |
 | `get-site-settings` | Read name, tagline, URL, timezone, date format, language, active theme | read |
 | `get-users` | List users, optionally by role | read |
 | `get-menus` | List navigation menus and their items | read |

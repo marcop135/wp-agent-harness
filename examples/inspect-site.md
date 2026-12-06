@@ -21,7 +21,7 @@ pages, posts, and categories; reads pass the approval gate.
 
 - WordPress 7.1.4, PHP 8.3, MariaDB 11.8.10, environment type `local`
 - Active theme **Twenty Twenty-Five 1.5**
-- Exactly two plugins, both active: **MCP Adapter 0.7.2** and **MS WordPress Abilities 1.14.0**
+- Exactly two plugins, both active: **MCP Adapter 0.7.2** and **MS WordPress Abilities 1.15.0**
 - Post types `post`, `page`, `attachment`
 - Stock content: one post, a sample page, a privacy policy draft; plus the seed content if loaded
 - Several tool calls: the agent fetches an ability's schema before executing it the first time

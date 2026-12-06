@@ -16,7 +16,7 @@ flowchart TB
   subgraph WPC["wordpress container: Apache 2.4 + mod_php 8.3"]
     MCP["MCP Adapter 0.7.2<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
     API["WordPress Abilities API<br/>core since 6.9"]
-    MS["MS WP Abilities 1.14.0<br/>26 abilities"]
+    MS["MS WP Abilities 1.15.0<br/>28 abilities"]
     Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info"]
     WP["WordPress 7.1.4 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
   end
@@ -77,8 +77,8 @@ callback. **Abilities are private by default**: MCP only sees one whose
 
 ### MS WP Abilities
 
-Registers **26** abilities in its own namespace and opts **3** core
-abilities into MCP visibility: **29** in total. It also records every write
+Registers **28** abilities in its own namespace and opts **3** core
+abilities into MCP visibility: **31** in total. It also records every write
 call in an audit log, which `./bin/audit` prints.
 
 ```
@@ -87,7 +87,7 @@ posts/pages   get-posts get-pages get-post-meta get-post-types create-post
 taxonomy      get-categories get-tags create-term
 media         get-media update-media-meta
 users         get-users
-site          get-site-settings get-menus
+site          get-site-settings get-menus get-custom-css update-custom-css
 plugins       get-plugins install-plugin activate-plugin update-plugin
 themes        get-themes update-theme
 updates       get-available-updates

@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-06
+
+### Changed
+
+- Pin [MS WP Abilities 1.15.0](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.15.0), including Additional CSS read and write abilities ([#123](https://github.com/marcop135/wp-agent-harness/issues/123)).
+- Use `ms-wp-abilities/`, preserve legacy aliases and write approvals, and remove namespace display workarounds.
+
+### Fixed
+
+- Wait for WordPress MCP readiness before Codex agent tests ([#124](https://github.com/marcop135/wp-agent-harness/issues/124)).
+- Pass Codex test prompts through stdin so multiline prompts work with Windows launchers.
+
 ## [0.15.1] - 2026-12-05
 
 ### Changed
