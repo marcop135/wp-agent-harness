@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-06
+
 ### Changed
 
 - Pin [MS WP Abilities 1.15.0](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.15.0), including Additional CSS read and write abilities ([#123](https://github.com/marcop135/wp-agent-harness/issues/123)).
