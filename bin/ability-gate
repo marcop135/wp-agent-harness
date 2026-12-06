@@ -18,13 +18,15 @@
 set -euo pipefail
 
 classify() {
-    case "$1" in
-        miriamschwab/get-posts|miriamschwab/get-pages|miriamschwab/get-post-meta|\
-        miriamschwab/get-post-types|miriamschwab/get-categories|miriamschwab/get-tags|\
-        miriamschwab/get-media|miriamschwab/get-site-settings|miriamschwab/get-users|\
-        miriamschwab/get-menus|miriamschwab/get-plugins|miriamschwab/get-themes|\
-        miriamschwab/get-available-updates|miriamschwab/rest-get|\
-        miriamschwab/preview-post-update|core/get-site-info|core/get-user-info|\
+    local ability="$1"
+    case "$ability" in miriamschwab/*) ability="ms-wp-abilities/${ability#*/}" ;; esac
+    case "$ability" in
+        ms-wp-abilities/get-posts|ms-wp-abilities/get-pages|ms-wp-abilities/get-post-meta|\
+        ms-wp-abilities/get-post-types|ms-wp-abilities/get-categories|ms-wp-abilities/get-tags|\
+        ms-wp-abilities/get-media|ms-wp-abilities/get-site-settings|ms-wp-abilities/get-users|\
+        ms-wp-abilities/get-menus|ms-wp-abilities/get-plugins|ms-wp-abilities/get-themes|\
+        ms-wp-abilities/get-custom-css|ms-wp-abilities/get-available-updates|ms-wp-abilities/rest-get|\
+        ms-wp-abilities/preview-post-update|core/get-site-info|core/get-user-info|\
         core/get-environment-info) printf 'read' ;;
         *) printf 'write' ;;
     esac
@@ -47,8 +49,7 @@ login_name='mcp-login'
 readonly ENV_FILE="${ABILITY_GATE_ENV_FILE:-$(dirname -- "${BASH_SOURCE[0]}")/../.env}"
 readonly LOGIN_FILE="${ABILITY_GATE_LOGIN_FILE:-$(dirname -- "${BASH_SOURCE[0]}")/../.secrets/$login_name}"
 
-# Name the action and the account it runs as. The namespace is the plugin's
-# vendor prefix, not a person, so it stays out of the prompt.
+# Name the ability and the authenticated account it runs as.
 reason() {
     local ability="${1:-unknown ability}" user
     user="$(head -n 1 "$LOGIN_FILE" 2>/dev/null | tr -d '\r' || true)"
@@ -57,7 +58,7 @@ reason() {
         user="${user#*=}"
     fi
     printf 'WordPress write: %s, as %s. Approve only if this matches what you asked for.' \
-        "${ability#*/}" "${user:-admin}"
+        "$ability" "${user:-admin}"
 }
 
 # Without jq the gate can neither read the payload nor answer "ask". Exit 2

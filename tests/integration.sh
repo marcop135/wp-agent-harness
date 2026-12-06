@@ -241,6 +241,9 @@ while IFS=$'\t' read -r ability write; do
     [[ "$write" == 'true' ]] && expected='write'
     assert_eq "gate classifies $ability as $expected" "$expected" \
         "$("$REPO_ROOT/bin/ability-gate" classify "$ability")"
+    legacy="miriamschwab/${ability#*/}"
+    assert_eq "gate classifies legacy $legacy as $expected" "$expected" \
+        "$("$REPO_ROOT/bin/ability-gate" classify "$legacy")"
 done < <(jq -r 'to_entries[] | [.key, (.value.write | tostring)] | @tsv' <<<"$policy" 2>/dev/null || true)
 
 write_log="$(wp_cli option get mswpa_write_log --format=json 2>/dev/null | tr -d '\r' || printf '[]')"
