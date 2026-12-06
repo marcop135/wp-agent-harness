@@ -36,7 +36,7 @@ A fuller version:
 
 ## What is reachable
 
-The 26 MS WP Abilities cover content, taxonomy, media, settings, plugins and
+The 28 MS WP Abilities cover content, taxonomy, media, settings, plugins and
 themes; `rest-get` and `rest-write` cover any other REST route. That is why this
 repository adds no abilities of its own
 ([docs/architecture.md](../docs/architecture.md#design-decisions)). Check

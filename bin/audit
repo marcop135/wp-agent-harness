@@ -40,6 +40,6 @@ jq -r --argjson n "$limit" '
     .[:$n][]
     | [ (.time | todate),
         "user \(.user)",
-        (.ability | sub("^miriamschwab/"; "msabilities/")),
+        .ability,
         ((.values // {}) | to_entries | map("\(.key)=\(.value)") | join(" ")) ]
     | @tsv' <<<"$log" | column -t -s $'\t'

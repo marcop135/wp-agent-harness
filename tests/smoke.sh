@@ -121,6 +121,10 @@ for ability in \
     "$ABILITY_NS/update-media-meta" \
     "$ABILITY_NS/get-plugins" \
     "$ABILITY_NS/get-themes" \
+    "$ABILITY_NS/get-custom-css" \
+    "$ABILITY_NS/update-custom-css" \
+    miriamschwab/get-custom-css \
+    miriamschwab/update-custom-css \
     "$ABILITY_NS/get-site-settings" \
     "$ABILITY_NS/rest-get" \
     "$ABILITY_NS/rest-write" \
