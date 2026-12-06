@@ -7,6 +7,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Wait for WordPress MCP readiness before Codex agent tests ([#124](https://github.com/marcop135/wp-agent-harness/issues/124)).
+- Pass Codex test prompts through stdin so multiline prompts work with Windows launchers.
+
 ## [0.15.1] - 2026-12-05
 
 ### Changed

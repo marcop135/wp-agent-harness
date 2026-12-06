@@ -101,12 +101,13 @@ If an MCP call fails or is refused, report failure; never invent a successful re
 $1"
         case "$client" in
             codex)
-                codex exec --ignore-user-config --ephemeral --sandbox read-only \
+                printf '%s' "$prompt" | codex exec --ignore-user-config --ephemeral --sandbox read-only \
                     -c features.shell_tool=false -c features.unified_exec=false \
                     -c "mcp_servers.wordpress.url=\"$endpoint\"" \
+                    -c 'mcp_servers.wordpress.required=true' \
                     -c 'mcp_servers.wordpress.env_http_headers={ Authorization="WORDPRESS_MCP_BASIC_AUTH" }' \
                     -c 'mcp_servers.wordpress.tools.mcp-adapter-execute-ability.approval_mode="approve"' \
-                    --json "$prompt" > "$output" 2> "$errors" </dev/null || return 1
+                    --json - > "$output" 2> "$errors" || return 1
                 ;;
             claude-code)
                 claude -p "$prompt" --setting-sources user,local --mcp-config "$mcp_config" --strict-mcp-config \
