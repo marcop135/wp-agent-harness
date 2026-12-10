@@ -24,7 +24,7 @@ Read the repository and discover runtime schemas before using abilities, MCP too
 ```text
 WordPress|7.1.4 (image wordpress:7.1.4-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.10
-MCP Adapter|0.7.2 (GitHub release ZIP)
+MCP Adapter|0.7.3 (GitHub release ZIP)
 MS WordPress Abilities|1.15.0 (GitHub release ZIP)
 WP-CLI|2.12.0 + ability-command 1.0.4
 MCP|meta-tools: discover / get-ability-info / execute-ability

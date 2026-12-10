@@ -14,7 +14,7 @@ flowchart TB
     CLI["./bin/wp<br/>WP-CLI"]
   end
   subgraph WPC["wordpress container: Apache 2.4 + mod_php 8.3"]
-    MCP["MCP Adapter 0.7.2<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
+    MCP["MCP Adapter 0.7.3<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
     API["WordPress Abilities API<br/>core since 6.9"]
     MS["MS WP Abilities 1.15.0<br/>28 abilities"]
     Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info"]
