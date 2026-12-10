@@ -18,7 +18,7 @@ activation, and updates are writes checked by the approval gate.
 ## What you should see
 
 ```
-mcp-adapter/mcp-adapter.php          MCP Adapter             0.7.2   active
+mcp-adapter/mcp-adapter.php          MCP Adapter             0.7.3   active
 ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.15.0  active
 ```
 
