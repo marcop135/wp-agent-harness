@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-10
+
+### Changed
+
+- Pin [MCP Adapter 0.7.3](https://github.com/WordPress/mcp-adapter/releases/tag/v0.7.3) for fresh STDIO reads and core annotation mapping.
+
 ## [0.16.0] - 2026-12-06
 
 ### Changed
