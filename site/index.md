@@ -2,7 +2,7 @@
 title: "Agent Harness for WordPress: local WordPress for AI agents"
 canonical: https://wpagent.marcopontili.com/
 description: Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.
-dateModified: 2026-12-02
+dateModified: 2026-12-11
 ---
 
 # Agent Harness for WordPress
@@ -17,7 +17,7 @@ A local WordPress site you can reset. This repo sets up the upstream MCP server 
 | --- | --- |
 | Docker | WordPress and MariaDB on `127.0.0.1` only; `./bin/reset` rebuilds a clean site, `./bin/setup` can run again without wiping content |
 | MCP Adapter | Three meta-tools: discover abilities, inspect a schema, execute |
-| 32 abilities | 29 MS WordPress Abilities and 3 core ones, including a bridge to any REST route |
+| 32 abilities | 29 MS WordPress Abilities and 3 core ones, including image uploads and a bridge to any REST route |
 | Five test layers | Five layers, from repo checks to a headless Claude Code session. WP-CLI checks each step of that session against the database |
 | Agent skills | Curated WordPress skills for blocks, block themes, plugins, REST, the Abilities API, and WP-CLI |
 | Approval gate | Claude Code and Cursor ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings |

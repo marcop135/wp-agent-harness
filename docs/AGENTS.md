@@ -22,7 +22,7 @@ Read the repository and discover runtime schemas before using abilities, MCP too
 ## Stack pin
 
 ```text
-WordPress|7.1.4 (image wordpress:7.1.4-php8.3-apache) | PHP 8.3 | Apache 2.4
+WordPress|7.2.0 (image wordpress:7.2.0-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.10
 MCP Adapter|0.7.3 (GitHub release ZIP)
 MS WordPress Abilities|1.16.0 (GitHub release ZIP)
@@ -77,7 +77,7 @@ Paths are repo-relative from project root unless noted.
 
 **MCP loop:** The adapter's default server exposes three meta-tools, not one tool per capability: `mcp-adapter-discover-abilities`, `mcp-adapter-get-ability-info`, `mcp-adapter-execute-ability`. Discover, inspect the schema, execute. Call `get-ability-info` when unsure. Abilities come from MS WP Abilities and WordPress core (`core/*`). Its `rest-get` and `rest-write` abilities bridge to any registered REST route.
 
-**Site work:** Inspect before change. Prefer WordPress-native APIs and conventions. Write Gutenberg-compatible block markup; `create-post` accepts markdown and converts server-side. Default to drafts. Do not publish, delete, or bulk-change unless asked. Content edits: `patch-post-content` (surgical) or `preview-post-update` then `apply-post-update` (staged; state the change and wait for a real answer before applying). The approval gate (`bin/ability-gate`, wired in `.claude/settings.json` and `.cursor/hooks.json`) makes the client ask before every write ability; do not route a write around it through `./bin/wp` or `rest-write`. Destructive ops (trash, deactivate plugins, change site settings) need an explicit instruction first.
+**Site work:** Inspect before change. Prefer WordPress-native APIs and conventions. Write Gutenberg-compatible block markup; `create-post` accepts markdown and converts server-side. Default to drafts. Do not publish, delete, or bulk-change unless asked. Content edits: `patch-post-content` (surgical) or `preview-post-update` then `apply-post-update` (staged; state the change and wait for a real answer before applying). The approval gate (`bin/ability-gate`, wired in `.claude/settings.json` and `.cursor/hooks.json`) makes the client ask before every write ability; do not route a write around it through `./bin/wp` or `rest-write`. An upload goes through `request-media-upload` first; send the file only with the returned command, after approval. Destructive ops (trash, deactivate plugins, change site settings) need an explicit instruction first.
 
 **Infrastructure vs site:** `docker-compose.yml`, `docker/`, `bin/`, and `.env` are the environment, not the site. Do not change them for a content or site-building task; say so first if a task needs an infra change. Volumes are disposable: `./bin/reset` destroys and rebuilds them. Never store non-reproducible data there.
 

@@ -18,11 +18,12 @@ RUN_ID="$(date +%Y%m%d-%H%M%S)-$$"
 TEST_TITLE="MCP Integration Test $RUN_ID"
 TEST_POST_ID=''
 PUBLISHER_POST_ID=''
+UPLOAD_ID=''
 
 cleanup() {
     mcp_terminate
     local id
-    for id in "$TEST_POST_ID" "$PUBLISHER_POST_ID"; do
+    for id in "$TEST_POST_ID" "$PUBLISHER_POST_ID" "$UPLOAD_ID"; do
         [[ -n "$id" ]] || continue
         wp_cli post get "$id" --field=ID >/dev/null 2>&1 || continue
         if wp_cli post delete "$id" --force >/dev/null 2>&1; then
@@ -254,6 +255,44 @@ for ability in patch-post-content trash-post; do
 done
 
 # ===========================================================================
+suite 'Layer 3: image upload round trip'
+# ===========================================================================
+
+# request-media-upload issues a one-time link; the client spends it with curl.
+# A 1x1 PNG goes over stdin so no file path has to survive Git Bash.
+png_b64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+mcp_execute_ability "$ABILITY_NS/request-media-upload" '{"count":1}'
+upload_link="$(mcp_payload)"
+upload_url="$(jq -r '(.data // .).upload_url // empty' <<<"$upload_link")"
+upload_token="$(jq -r '(.data // .).uploads[0].token // empty' <<<"$upload_link")"
+assert_contains 'request-media-upload issues the upload URL' "$upload_url" '/ms-wp-abilities/v1/upload'
+assert_ok 'request-media-upload issues a one-time token' test -n "$upload_token"
+
+upload_response="$(base64 -d <<<"$png_b64" | curl -sS -w $'\n%{http_code}' -X POST "$upload_url" \
+    -H "X-MSWPA-Upload-Token: $upload_token" \
+    -H "X-MSWPA-Filename: mcp-upload-$RUN_ID.png" \
+    -H "X-MSWPA-Title: MCP Upload Test $RUN_ID" \
+    -H 'Content-Type: application/octet-stream' --data-binary @- 2>/dev/null || true)"
+UPLOAD_ID="$(jq -r '.attachment_id // empty' <<<"${upload_response%$'\n'*}" 2>/dev/null || true)"
+assert_eq 'the one-time link accepts a PNG upload' '201' "${upload_response##*$'\n'}"
+assert_ok 'the upload response carries an attachment_id' test -n "$UPLOAD_ID"
+assert_eq 'the uploaded item has the requested title' "MCP Upload Test $RUN_ID" \
+    "$(wp_cli post get "${UPLOAD_ID:-0}" --field=post_title 2>/dev/null | tr -d '\r' || true)"
+
+assert_eq 'the spent token is refused with HTTP 401' '401' \
+    "$(base64 -d <<<"$png_b64" | http_status "$upload_url" -X POST \
+        -H "X-MSWPA-Upload-Token: $upload_token" \
+        -H "X-MSWPA-Filename: mcp-upload-$RUN_ID.png" \
+        -H 'Content-Type: application/octet-stream' --data-binary @-)"
+
+write_log="$(wp_cli option get mswpa_write_log --format=json 2>/dev/null | tr -d '\r' || printf '[]')"
+assert_eq 'the audit log recorded request-media-upload' "$ABILITY_NS/request-media-upload" \
+    "$(jq -r --arg a "$ABILITY_NS/request-media-upload" '[.[] | select(.ability == $a)][0].ability // empty' <<<"$write_log")"
+assert_eq 'the audit log recorded the upload with its attachment ID' 'rest:ms-wp-abilities/v1/upload' \
+    "$(jq -r --arg id "$UPLOAD_ID" \
+        '[.[] | select(.ability == "rest:ms-wp-abilities/v1/upload" and ((.values.ID // "") | tostring) == $id)][0].ability // empty' <<<"$write_log")"
+
+# ===========================================================================
 suite 'Layer 3 — session termination'
 # ===========================================================================
 
@@ -285,7 +324,7 @@ assert_eq 'the agent_publisher role has no delete_* capability' '0' \
 # WordPress itself must refuse what the publisher is not meant to do. can-run
 # asks the abilities' own permission callbacks.
 
-for ability in get-pages create-post patch-post-content apply-post-update rest-get; do
+for ability in get-pages create-post patch-post-content apply-post-update rest-get request-media-upload; do
     assert_ok "the publisher may run $ability" \
         wp_cli ability can-run "$ABILITY_NS/$ability" --user="$publisher_login"
 done

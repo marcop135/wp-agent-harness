@@ -41,6 +41,10 @@ Use `./bin/wp ability list` to check the running site's abilities.
 | `update-media-meta` | Set alt text, title, caption, or description | ask |
 | `request-media-upload` | Issue one-time links to upload local images without passing them through the conversation | ask |
 
+Each link lasts 10 minutes, works once, and a call issues at most 10. It accepts
+JPEG, PNG, GIF, WebP and AVIF. The agent sends the file with `curl`, so the
+client needs a shell.
+
 ## Site, users, and menus
 
 | Ability | What it does | Gate |

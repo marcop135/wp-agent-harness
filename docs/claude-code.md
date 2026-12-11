@@ -129,6 +129,7 @@ claude -p "Using the WordPress MCP server, list the active plugins." \
 - `--allowedTools "mcp__wordpress"` allows the whole server.
 - `--permission-prompts none` denies calls that need a permission prompt,
   including writes intercepted by the project hook.
+- A headless image upload also needs `Bash(curl:*)` in `--allowedTools`.
 
 The selected-agent test uses a temporary MCP configuration, limits tools to
 the adapter, and omits the interactive project hook. Its implementation is

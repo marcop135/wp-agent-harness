@@ -7,6 +7,18 @@
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-11
+
+### Added
+
+- Test the `request-media-upload` round trip and its approval gate ([#137](https://github.com/marcop135/wp-agent-harness/issues/137)).
+
+### Changed
+
+- Update WordPress to 7.2.0 ([#136](https://github.com/marcop135/wp-agent-harness/issues/136)).
+- Document image uploads, their audit entry and the default author setting ([#137](https://github.com/marcop135/wp-agent-harness/issues/137)).
+- Mention media and image uploads on the site page ([#137](https://github.com/marcop135/wp-agent-harness/issues/137)).
+
 ## [0.17.0] - 2026-12-11
 
 ### Changed

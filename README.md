@@ -8,7 +8,7 @@
 # Agent Harness for WordPress
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![WordPress 7.1.4](https://img.shields.io/badge/WordPress-7.1.4-21759b.svg)](https://wordpress.org/)
+[![WordPress 7.2.0](https://img.shields.io/badge/WordPress-7.2.0-21759b.svg)](https://wordpress.org/)
 [![MariaDB 11.8.10](https://img.shields.io/badge/MariaDB-11.8.10-C3363F.svg)](https://mariadb.org/)
 [![Docker Compose v2](https://img.shields.io/badge/Docker_Compose-v2-2496ED.svg)](https://docs.docker.com/compose/)
 [![MCP Adapter 0.7.3](https://img.shields.io/badge/MCP_Adapter-0.7.3-555.svg)](https://github.com/WordPress/mcp-adapter)
@@ -18,7 +18,7 @@ A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor c
 
 - Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
 - MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
-- Every change requires approval in Claude Code and Cursor. All attempted changes are logged.
+- Every change requires approval in Claude Code and Cursor. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
 - Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 32 abilities from [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) and WordPress core. All versions are pinned.
 
 Development only: localhost, disposable data, no production data.
@@ -30,7 +30,7 @@ prompt you will answer, before you install anything.
 
 | Feature                                                   | What it does                                         |
 | --------------------------------------------------------- | ---------------------------------------------------- |
-| [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.1 and MariaDB in Docker, localhost only  |
+| [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.2 and MariaDB in Docker, localhost only  |
 | [Abilities](docs/abilities.md)                            | 32 actions on posts, pages, media, plugins, and REST |
 | [Write approval](docs/security.md#the-approval-gate)      | You approve every change; reads run freely           |
 | [Audit log](docs/security.md#the-audit-log)               | Every change an agent made or tried                  |

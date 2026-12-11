@@ -142,7 +142,8 @@ for ability in "$ABILITY_NS/get-posts" "$ABILITY_NS/rest-get" "$ABILITY_NS/get-c
 done
 
 for ability in "$ABILITY_NS/create-post" "$ABILITY_NS/apply-post-update" "$ABILITY_NS/trash-post" \
-               "$ABILITY_NS/rest-write" "$ABILITY_NS/update-custom-css" "miriamschwab/update-custom-css" "miriamschwab/create-post" "$ABILITY_NS/install-plugin" other/get-anything \
+               "$ABILITY_NS/rest-write" "$ABILITY_NS/update-custom-css" "miriamschwab/update-custom-css" "miriamschwab/create-post" \
+               "$ABILITY_NS/request-media-upload" "miriamschwab/request-media-upload" "$ABILITY_NS/install-plugin" other/get-anything \
                "$ABILITY_NS/get-unknown-write" core/get-unknown-write ''; do
     assert_eq "gate asks before ${ability:-an unnamed ability} (Claude Code)" 'ask' \
         "$(gate claude "$(execute "$ability")" | jq -r '.hookSpecificOutput.permissionDecision')"

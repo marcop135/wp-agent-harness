@@ -18,7 +18,7 @@ flowchart TB
     API["WordPress Abilities API<br/>core since 6.9"]
     MS["MS WP Abilities 1.16.0<br/>29 abilities"]
     Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info"]
-    WP["WordPress 7.1.4 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
+    WP["WordPress 7.2.0 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
   end
   DB[("db container<br/>MariaDB 11.8.10<br/>volume &lt;project&gt;_db_data")]
 
@@ -85,7 +85,7 @@ call in an audit log, which `./bin/audit` prints.
 posts/pages   get-posts get-pages get-post-meta get-post-types create-post
               preview-post-update apply-post-update patch-post-content trash-post
 taxonomy      get-categories get-tags create-term
-media         get-media update-media-meta
+media         get-media update-media-meta request-media-upload
 users         get-users
 site          get-site-settings get-menus get-custom-css update-custom-css
 plugins       get-plugins install-plugin activate-plugin update-plugin
@@ -100,7 +100,7 @@ What each one does, and which ones ask first: [abilities.md](abilities.md).
 
 ### WordPress
 
-WordPress 7.1.4 runs on PHP 8.3 with the stock **Twenty Twenty-Five** block theme,
+WordPress 7.2.0 runs on PHP 8.3 with the stock **Twenty Twenty-Five** block theme,
 installed from wordpress.org. Agents can inspect and extend it.
 
 `docker/wordpress/bin/wp-provision` installs and configures it inside the
@@ -154,7 +154,7 @@ Two services in `docker-compose.yml`, both published on `127.0.0.1` only:
 | Service | Image | Data | Health check |
 |---------|-------|------|--------------|
 | `db` | `mariadb:11.8.10` (11.8 LTS) | volume `<project>_db_data` | `healthcheck.sh --connect --innodb_initialized`; WordPress waits for it |
-| `wordpress` | `docker/wordpress/Dockerfile` on `wordpress:7.1.4-php8.3-apache` | volume `<project>_wp_data` (whole install) | curl `/wp-json/` |
+| `wordpress` | `docker/wordpress/Dockerfile` on `wordpress:7.2.0-php8.3-apache` | volume `<project>_wp_data` (whole install) | curl `/wp-json/` |
 
 ## MCP transport
 

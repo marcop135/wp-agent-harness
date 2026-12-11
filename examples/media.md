@@ -10,6 +10,7 @@ A fresh install has no media. The approval gate asks before each fix.
 |---------|----------|------|
 | `get-media` | listing media items | read |
 | `update-media-meta` | setting alt, title, caption, description | write, gate asks |
+| `request-media-upload` | issuing one-time upload links | write, gate asks |
 
 `get-media` takes `per_page` (default 20), `mime_type` (`image`, `image/jpeg`,
 `application/pdf`, ...), `search`, and a `fields` list. Each item carries `ID`,
@@ -59,6 +60,8 @@ docker compose cp ./some-image.jpg wordpress:/tmp/some-image.jpg
 
 > Set the caption on the Storefront image to "Harbor Street on opening day".
 
-No ability uploads, generates or deletes a media item. Uploading is a browser,
-WP-CLI (`wp media import`) or `rest-write` job; `rest-write` hard-blocks
+> Upload ./some-image.jpg to the media library with the title "Example image".
+
+No ability generates or deletes a media item. `request-media-upload` issues
+one-time links the agent spends with `curl`; `rest-write` hard-blocks
 `force=true`, so nothing is permanently deleted over MCP in one step.
