@@ -8,7 +8,7 @@
 # Agent Harness for WordPress
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![WordPress 7.1.4](https://img.shields.io/badge/WordPress-7.1.4-21759b.svg)](https://wordpress.org/)
+[![WordPress 7.2.0](https://img.shields.io/badge/WordPress-7.2.0-21759b.svg)](https://wordpress.org/)
 [![MariaDB 11.8.10](https://img.shields.io/badge/MariaDB-11.8.10-C3363F.svg)](https://mariadb.org/)
 [![Docker Compose v2](https://img.shields.io/badge/Docker_Compose-v2-2496ED.svg)](https://docs.docker.com/compose/)
 [![MCP Adapter 0.7.3](https://img.shields.io/badge/MCP_Adapter-0.7.3-555.svg)](https://github.com/WordPress/mcp-adapter)
@@ -30,7 +30,7 @@ prompt you will answer, before you install anything.
 
 | Feature                                                   | What it does                                         |
 | --------------------------------------------------------- | ---------------------------------------------------- |
-| [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.1 and MariaDB in Docker, localhost only  |
+| [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.2 and MariaDB in Docker, localhost only  |
 | [Abilities](docs/abilities.md)                            | 32 actions on posts, pages, media, plugins, and REST |
 | [Write approval](docs/security.md#the-approval-gate)      | You approve every change; reads run freely           |
 | [Audit log](docs/security.md#the-audit-log)               | Every change an agent made or tried                  |
