@@ -5,6 +5,7 @@
 # MS WP Abilities records every write-ability invocation (refused ones too) in
 # the mswpa_write_log option: ability, user, time, and identifiers such as
 # post_id or slug. Content is never stored. The log keeps the last 100 entries.
+# Uploads appear as rest:ms-wp-abilities/v1/upload; failed uploads are not logged.
 #
 #   ./bin/audit             last 20 entries
 #   ./bin/audit 50          last 50

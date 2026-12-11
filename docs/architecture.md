@@ -85,7 +85,7 @@ call in an audit log, which `./bin/audit` prints.
 posts/pages   get-posts get-pages get-post-meta get-post-types create-post
               preview-post-update apply-post-update patch-post-content trash-post
 taxonomy      get-categories get-tags create-term
-media         get-media update-media-meta
+media         get-media update-media-meta request-media-upload
 users         get-users
 site          get-site-settings get-menus get-custom-css update-custom-css
 plugins       get-plugins install-plugin activate-plugin update-plugin

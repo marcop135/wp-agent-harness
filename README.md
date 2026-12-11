@@ -18,7 +18,7 @@ A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor c
 
 - Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
 - MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
-- Every change requires approval in Claude Code and Cursor. All attempted changes are logged.
+- Every change requires approval in Claude Code and Cursor. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
 - Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 32 abilities from [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) and WordPress core. All versions are pinned.
 
 Development only: localhost, disposable data, no production data.

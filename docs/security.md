@@ -10,7 +10,8 @@ Use the harness only for local development with disposable data.
 - In Claude Code and Cursor, [every write asks you first](#the-approval-gate).
   Codex has no such hook here.
 - The shell is outside all of this. `./bin/wp` and `curl` go through the
-  client's own command approval.
+  client's own command approval. The gate approves issuing an upload link; that
+  approval covers the `curl` that sends the file.
 - The site and database [listen on localhost only](#localhost-binding).
 
 ## How the controls fit together
@@ -29,7 +30,7 @@ Controls apply at each step of the request path:
 As administrator, the agent can:
 
 - create, edit, publish and trash any post or page
-- create categories and tags; update media metadata
+- create categories and tags; update media metadata; upload images
 - read the user list and site settings
 - **install and activate plugins from wordpress.org**, which is arbitrary code
   execution in the WordPress container
@@ -172,8 +173,15 @@ The first connect creates the login and its Application Password.
 |---|---------|-------------|
 | Login (`.env`) | `WP_ADMIN_USER` | `WP_PUBLISHER_USER` |
 | WordPress role | administrator | `agent_publisher`: editor minus every `delete_*` capability |
-| Can | everything in [What the agent can do](#what-the-agent-can-do) | create, edit and publish posts and pages; terms; media metadata |
+| Can | everything in [What the agent can do](#what-the-agent-can-do) | create, edit and publish posts and pages; terms; media metadata; image uploads |
 | Refused | the [hard-block list](#capability-checks-and-the-hard-block-list) only | trash and delete by any route, plugins, themes, menus, site settings, users |
+
+Use `admin` for code, settings and plugins, and `agent-publisher` for content
+and uploads.
+
+Default author: Tools > WP Abilities sets the `mswpa_default_author` option
+(`{from,to}`). It is off by default and applies to new items only, for one
+pair. An explicit `create-post` `author` wins.
 
 Limits of the publisher:
 
@@ -201,7 +209,9 @@ add_filter( 'mcp_adapter_execute_ability_capability', fn() => 'edit_posts' );
 MS WP Abilities records every write-ability call in the `mswpa_write_log`
 option at the start of execution, so calls refused by a permission check or the
 hard-block list are recorded too. Each entry holds the ability, the user, the
-time and identifiers such as `post_id` or `slug`. Content is never stored. The
+time and identifiers such as `post_id` or `slug`. A successful upload adds a
+`rest:ms-wp-abilities/v1/upload` entry with the media `ID`; failed uploads are
+not logged. Content is never stored. The
 log keeps the last 100 entries; `./bin/audit` prints it.
 
 The database and WordPress install live in Docker volumes, and `./bin/reset`
