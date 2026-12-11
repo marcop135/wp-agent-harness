@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-11
+
 ### Added
 
 - Test the `request-media-upload` round trip and its approval gate ([#137](https://github.com/marcop135/wp-agent-harness/issues/137)).
