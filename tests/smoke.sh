@@ -119,6 +119,7 @@ for ability in \
     "$ABILITY_NS/trash-post" \
     "$ABILITY_NS/get-media" \
     "$ABILITY_NS/update-media-meta" \
+    "$ABILITY_NS/request-media-upload" \
     "$ABILITY_NS/get-plugins" \
     "$ABILITY_NS/get-themes" \
     "$ABILITY_NS/get-custom-css" \
