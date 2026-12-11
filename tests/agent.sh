@@ -110,7 +110,8 @@ $1"
                     --json - > "$output" 2> "$errors" || return 1
                 ;;
             claude-code)
-                claude -p "$prompt" --setting-sources user,local --mcp-config "$mcp_config" --strict-mcp-config \
+                # Tool search would add a ToolSearch call; the check allows only mcp__wordpress__ tools.
+                ENABLE_TOOL_SEARCH=false claude -p "$prompt" --setting-sources user,local --mcp-config "$mcp_config" --strict-mcp-config \
                     --output-format stream-json --verbose --allowedTools mcp__wordpress \
                     --disallowedTools Bash Edit Write Read Glob Grep WebFetch WebSearch Agent Task \
                     --permission-prompts none --no-session-persistence > "$output" 2> "$errors" </dev/null || return 1
