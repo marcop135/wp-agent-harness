@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-11
+
+### Fixed
+
+- Run the Claude Code layer 4 test with tool search off so its MCP-only tool check passes ([#142](https://github.com/marcop135/wp-agent-harness/issues/142)).
+
 ## [0.18.0] - 2026-12-11
 
 ### Added
