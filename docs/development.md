@@ -235,7 +235,7 @@ in the same debug log.
 
 | Component | Version | Source |
 |-----------|---------|--------|
-| WordPress | 7.1.4 | `wordpress:7.1.4-php8.3-apache` |
+| WordPress | 7.2.0 | `wordpress:7.2.0-php8.3-apache` |
 | PHP | 8.3 | same image |
 | Apache | 2.4 | same image |
 | MariaDB | 11.8.10 | `mariadb:11.8.10` |
@@ -273,7 +273,7 @@ skills are the only upstream source tree committed to this repository.
 |----------|--------|----------------------|
 | `MCP_ADAPTER_VERSION` / `MCP_ADAPTER_SHA256` | GitHub release ZIP | `gh release list --repo WordPress/mcp-adapter`; recompute the ZIP's SHA-256 |
 | `MS_WP_ABILITIES_VERSION` / `MS_WP_ABILITIES_SHA256` | GitHub release ZIP | `gh release list --repo <owner/repo>` (repository in [NOTICE](../NOTICE)); recompute SHA-256 |
-| `WORDPRESS_IMAGE` | Docker Hub | `docker run --rm --entrypoint printenv wordpress:7.1-php8.3-apache WORDPRESS_VERSION` |
+| `WORDPRESS_IMAGE` | Docker Hub | `docker run --rm --entrypoint printenv wordpress:7.2-php8.3-apache WORDPRESS_VERSION` |
 | `MARIADB_IMAGE` | Docker Hub | the MariaDB LTS line |
 | `WP_CLI_VERSION` | GitHub release phar | `gh release list --repo wp-cli/wp-cli` |
 | `WP_CLI_ABILITY_COMMAND_VERSION` / `WP_CLI_ABILITY_COMMAND_SHA256` | GitHub release tarball | `gh release list --repo wp-cli/ability-command`; recompute SHA-256 |

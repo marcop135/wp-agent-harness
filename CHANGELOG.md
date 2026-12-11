@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Update WordPress to 7.2.0 ([#136](https://github.com/marcop135/wp-agent-harness/issues/136)).
+
 ## [0.17.0] - 2026-12-11
 
 ### Changed
