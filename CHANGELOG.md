@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Pin [MS WP Abilities 1.16.0](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.16.0), adding `request-media-upload` and a default author setting ([#132](https://github.com/marcop135/wp-agent-harness/issues/132)).
+
 ## [0.16.1] - 2026-12-10
 
 ### Changed

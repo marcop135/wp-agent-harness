@@ -1,7 +1,7 @@
 # Abilities
 
-The local site exposes 31 abilities over MCP: 28 from
-[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.15.0
+The local site exposes 32 abilities over MCP: 29 from
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.16.0
 under `ms-wp-abilities/`, plus 3 from WordPress core under `core/`.
 Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
@@ -39,6 +39,7 @@ Use `./bin/wp ability list` to check the running site's abilities.
 |---------|--------------|------|
 | `get-media` | List media items, filtered by MIME type or search | read |
 | `update-media-meta` | Set alt text, title, caption, or description | ask |
+| `request-media-upload` | Issue one-time links to upload local images without passing them through the conversation | ask |
 
 ## Site, users, and menus
 
