@@ -19,7 +19,7 @@ activation, and updates are writes checked by the approval gate.
 
 ```
 mcp-adapter/mcp-adapter.php          MCP Adapter             0.7.3   active
-ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.15.0  active
+ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.16.0  active
 ```
 
 - Only these two: provisioning removes the base image's Akismet and Hello Dolly
