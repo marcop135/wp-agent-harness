@@ -94,7 +94,26 @@ flowchart TB
 
 The [website](https://wpagent.marcopontili.com) has the setup output, the approval prompt, and a FAQ.
 
-The documentation table of contents is [docs/README.md](docs/README.md).
+| Doc                                                             | Covers                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Development](docs/development.md)                                   | Requirements, commands, versions, URLs, configuration                       |
+| [Client matrix](docs/agents/README.md#tool-loading-matrix)           | Entry files, skills, MCP wiring, gate, and test layer per client            |
+| [Claude Code](docs/claude-code.md)                                   | Claude MCP registration, scopes, skills                                     |
+| [Codex](docs/codex.md)                                               | Codex MCP setup                                                             |
+| [Grok Build](docs/grok.md)                                           | Grok Build MCP setup                                                        |
+| [Cursor](docs/cursor.md)                                             | Cursor MCP setup                                                            |
+| [Agent skills](docs/agent-skills.md)                                | Agent instructions, MCP, and skills: what lives where                       |
+| [Abilities](docs/abilities.md)                                       | Every ability, what it does, and whether it asks first                      |
+| [Examples](examples/README.md)                               | Worked prompts                                                              |
+| [Approval gate](docs/approval-gate.md)                               | What asks before a write: the harness hook and the plugin's form            |
+| [Turn the gate off](docs/approval-gate.md#turn-the-harness-gate-off) | ABILITY_GATE=off for trusted local or live-site use, and what still prompts |
+| [Live site](docs/remote-site.md)                                     | Pointing an agent at a remote site, outside the harness                     |
+| [Security](docs/security.md)                                         | Threat model, bindings, credentials                                         |
+| [Troubleshooting](docs/troubleshooting.md)                           | Common failure modes                                                        |
+| [Architecture](docs/architecture.md)                                 | Stack, MCP meta-tools, project structure                                    |
+| [Agents](docs/AGENTS.md)                                             | Agent index and domain rules                                                |
+| [Agent contract](docs/agents/agent-contract.md)                      | Task template, git and changelog expectations, cross-tool parity            |
+| [Runtime policy](docs/agents/runtime-policy.md)                      | Risk tiers; when to auto-run vs confirm                                     |
 
 ## Contributing
 
