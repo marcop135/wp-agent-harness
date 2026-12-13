@@ -10,6 +10,7 @@
 ### Added
 
 - Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
 
 ### Changed
 

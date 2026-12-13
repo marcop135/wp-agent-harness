@@ -89,7 +89,7 @@ After `./bin/setup`, open `http://localhost:8080/wp-admin`. Log in as `admin` wi
 
 ### Will the agent publish or delete things on its own?
 
-Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings.
+Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, `ABILITY_GATE=off` turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code.
 
 ### How do you reset the local site?
 

@@ -131,6 +131,7 @@ suite 'Repository: write approval gate'
 
 # Pin the login file so a local ./bin/connect does not change the results.
 export ABILITY_GATE_LOGIN_FILE=/nonexistent
+unset ABILITY_GATE
 gate() { printf '%s' "$2" | bash bin/ability-gate "$1" 2>/dev/null; }
 execute() { printf '{"tool_name":"mcp__wordpress__mcp-adapter-execute-ability","tool_input":{"ability_name":"%s","parameters":{}}}' "$1"; }
 execute_cursor() { printf '{"tool_name":"mcp-adapter-execute-ability","tool_input":"{\\"ability_name\\":\\"%s\\"}"}' "$1"; }
@@ -161,6 +162,25 @@ for ability in "$ABILITY_NS/trash-post" "$ABILITY_NS/apply-post-update" "$ABILIT
     assert_eq "gate asks before the confirmation tool runs ${ability:-an unnamed ability} (Cursor)" 'ask' \
         "$(gate cursor "$(confirm_cursor "$ability")" | jq -r '.permission')"
 done
+
+# ABILITY_GATE=off, exactly, turns the gate off; any other value keeps it on.
+assert_eq 'ABILITY_GATE=off passes a write (Claude Code)' '' \
+    "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE=off bash bin/ability-gate claude 2>/dev/null)"
+assert_eq 'ABILITY_GATE=off passes the confirmation tool (Claude Code)' '' \
+    "$(confirm "$ABILITY_NS/trash-post" | ABILITY_GATE=off bash bin/ability-gate claude 2>/dev/null)"
+assert_eq 'ABILITY_GATE=off allows a write (Cursor)' 'allow' \
+    "$(execute_cursor "$ABILITY_NS/create-post" | ABILITY_GATE=off bash bin/ability-gate cursor 2>/dev/null | jq -r '.permission')"
+for value in OFF Off 0 false ' off' 'off ' ''; do
+    assert_eq "ABILITY_GATE='$value' keeps the gate on (Claude Code)" 'ask' \
+        "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE="$value" bash bin/ability-gate claude 2>/dev/null \
+            | jq -r '.hookSpecificOutput.permissionDecision')"
+    assert_eq "ABILITY_GATE='$value' keeps the gate on (Cursor)" 'ask' \
+        "$(execute_cursor "$ABILITY_NS/create-post" | ABILITY_GATE="$value" bash bin/ability-gate cursor 2>/dev/null \
+            | jq -r '.permission')"
+done
+assert_eq 'ABILITY_GATE=off still blocks with exit 2 when jq is missing' '2' \
+    "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE=off PATH="$REPO_ROOT/.no-such-dir" "$BASH" bin/ability-gate claude \
+        >/dev/null 2>&1; echo $?)"
 
 for payload in '' '{invalid' '{}' 'null' '[]' '{"tool_name":42}' \
                '{"tool_name":""}' '{"tool_name":"discovery"} {}'; do
