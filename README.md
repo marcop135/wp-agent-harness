@@ -18,7 +18,7 @@ A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor c
 
 - Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
 - MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
-- Every change requires approval in Claude Code and Cursor. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
+- Every write asks first in Claude Code and Cursor unless you turn the [approval gate](docs/approval-gate.md) off. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
 - Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 32 abilities from [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) and WordPress core. All versions are pinned.
 
 Development only: localhost, disposable data, no production data.
@@ -98,7 +98,7 @@ The [website](https://wpagent.marcopontili.com) has the setup output, the approv
 | ------------------------------------------ | ------------------------------------------------------- |
 | [Development](docs/development.md)         | Requirements, commands, versions, URLs, configuration   |
 | [Abilities](docs/abilities.md)             | Every ability, what it does, and whether it asks first  |
-| [Approval gate](docs/approval-gate.md)     | What asks before a write: the harness hook and the plugin's form |
+| [Approval gate](docs/approval-gate.md)     | What asks before a write, and how to turn the harness gate off |
 | [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
 | [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
 | [Codex and Cursor](docs/codex.md)          | MCP setup for Codex and Cursor                          |

@@ -42,6 +42,7 @@ Common mistakes:
 - Editing infra (`docker-compose.yml`, `bin/`, `.env`) for a content task.
 - Publishing or destructive ops without an explicit ask.
 - Committing credentials or binding ports beyond loopback.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off.
 
 ## Commands (repo root)
 

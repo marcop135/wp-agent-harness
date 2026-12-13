@@ -6,12 +6,17 @@
 # payload on stdin. On mcp-adapter-execute-ability it classifies the ability:
 # reads pass, everything else makes the client ask you first. Every call to
 # execute-ability-with-confirmation asks. Unknown abilities and unreadable
-# payloads count as writes. See docs/approval-gate.md.
+# payloads count as writes.
 #
 #   .claude/settings.json   PreToolUse         -> ./bin/ability-gate claude
 #   .cursor/hooks.json      beforeMCPExecution -> ./bin/ability-gate cursor
 #
 #   ./bin/ability-gate classify <namespace>/trash-post    prints read | write
+#
+# ABILITY_GATE=off in the client's environment turns the gate off: every call
+# passes and only the client's own permission rules and the plugin's
+# confirmation form still ask. Any other value, or none, keeps it on.
+# See docs/approval-gate.md.
 #
 # The read set mirrors MS WP Abilities' own policy table (write: false), which
 # tests/integration.sh checks against the live plugin.
@@ -76,6 +81,15 @@ gated_tool() {
 if [[ "$mode" == 'claude' || "$mode" == 'cursor' ]] && ! command -v jq >/dev/null 2>&1; then
     printf 'ability-gate: jq is not installed, so WordPress ability calls are blocked. See docs/development.md.\n' >&2
     exit 2
+fi
+
+# The switch is read from the client's environment only, never from .env,
+# which the agent can edit.
+if [[ "${ABILITY_GATE:-}" == 'off' ]]; then
+    case "$mode" in
+        claude) exit 0 ;;
+        cursor) printf '{"permission":"allow"}\n'; exit 0 ;;
+    esac
 fi
 
 case "$mode" in

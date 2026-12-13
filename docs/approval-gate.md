@@ -64,6 +64,27 @@ prints it:
 | `redirected` | `mcp-adapter-execute-ability` refused it |
 | `refused:<reason>` | a check failed; nothing ran |
 
+## Turn the harness gate off
+
+On a machine and site you trust, set `ABILITY_GATE=off` in the environment the
+client starts from. The gate then passes every call: the plugin's form still
+asks before the eight abilities in clients that show it, and the client's own
+permission settings decide the rest. Only the exact value `off` turns it off.
+
+| Where the client starts | Set it with |
+|-------------------------|-------------|
+| a terminal: macOS (zsh), Windows Git Bash, WSL (bash) | `export ABILITY_GATE=off`, then start the client from that shell |
+| Claude Code in an IDE or the desktop app | `"env": { "ABILITY_GATE": "off" }` in `~/.claude/settings.json` |
+
+Turn it back on with `unset ABILITY_GATE` (or remove the `env` entry) and
+restart the client. The switch is not read from `.env`, which the agent can
+edit. `jq` is still required. `./bin/status` warns while it is set in the
+current shell.
+
+With the gate off, a client that shows no form runs the eight abilities
+without asking, and the audit log marks them `unconfirmed`: check
+`./bin/audit` after a session.
+
 ## On a live site
 
 Wire the gate into the client config you use for the live site, pointing at

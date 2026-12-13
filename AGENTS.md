@@ -28,6 +28,7 @@ Common mistakes:
 - Publishing, deleting, or bulk-changing without an explicit ask (default to drafts).
 - Putting credentials in a tracked file, or binding ports to `0.0.0.0`.
 - Switching the local site to `@wordpress/env`, Playground, or Blueprints.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off.
 
 ## Commands (repo root)
 

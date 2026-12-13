@@ -130,6 +130,12 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+if [[ "${ABILITY_GATE:-}" == 'off' ]]; then
+    step 'Approval gate'
+    warn 'ABILITY_GATE=off in this shell: a client started from it skips bin/ability-gate'
+fi
+
+# ---------------------------------------------------------------------------
 if [[ "$failures" -eq 0 ]]; then
     printf '\n%sAll checks passed.%s\n\n' "$C_GREEN" "$C_RESET"
 else

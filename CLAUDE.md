@@ -49,7 +49,8 @@ REST route, so reach for them before concluding something is not possible.
   proposed change in plain language and wait for a real answer before applying
   it. The approval gate (`bin/ability-gate`, wired in `.claude/settings.json`)
   also makes Claude Code ask before every write ability; do not route a write
-  around it through `./bin/wp` or `rest-write`. An upload goes through
+  around it through `./bin/wp` or `rest-write`. Only the user turns the gate
+  off (`ABILITY_GATE=off`); never set it or edit hook settings yourself. An upload goes through
   `request-media-upload` first; send the file only with the returned command,
   after approval.
 - Destructive operations (trashing, deactivating plugins, changing site
