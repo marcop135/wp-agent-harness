@@ -295,8 +295,8 @@ wp-agent-harness/
 ├── docs/
 │   ├── AGENTS.md                canonical agent index
 │   ├── agents/                  contract · runtime policy
-│   ├── approval-gate · architecture · claude-code · codex · development
-│   └── ai-skills · remote-site · security · troubleshooting
+│   ├── approval-gate · architecture · claude-code · codex · cursor · development
+│   └── ai-skills · grok · remote-site · security · troubleshooting
 ├── examples/                    prompts that work against this site
 ├── site/                        public marketing landing (not the WP harness)
 ├── tests/

@@ -227,7 +227,7 @@ Registration and verification: [claude-code.md](claude-code.md#verify-the-connec
 | Port changed, calls stopped | Registered URL points at the old port | `./bin/connect`, then restart Claude Code |
 | `./bin/connect`: `claude is not on PATH` | Claude Code not installed or not on this shell's `PATH` | Use `./bin/connect --print` and select Cursor or Codex for layer 4; Claude Code is not required |
 
-Codex and Cursor: [codex.md](codex.md).
+Codex, Grok Build, and Cursor: [codex.md](codex.md), [grok.md](grok.md), [cursor.md](cursor.md).
 
 ### Approval prompts
 
@@ -254,7 +254,7 @@ writes. Details: [approval-gate.md](approval-gate.md).
 survives, so the rebuilt site has the same configuration. Flags:
 [development.md](development.md#commands). Reconnect using the new Application
 Password: register [Claude Code](claude-code.md#quick-start) again, re-export
-[Codex](codex.md#codex) auth, or replace [Cursor](codex.md#cursor)'s header.
+[Codex](codex.md#codex) auth, or replace [Cursor](cursor.md)'s header.
 
 ### Reclaiming disk space
 

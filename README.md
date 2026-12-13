@@ -56,7 +56,7 @@ with the password stored as `WP_ADMIN_PASSWORD` in `.env`.
 To connect as a lower-privileged login instead of the administrator, run
 `./bin/connect --role publisher` ([agent roles](docs/security.md#agent-roles)).
 
-For Codex, Grok Build, and Cursor, see the [setup guide](docs/codex.md).
+For Codex, Grok Build, and Cursor, see [Codex](docs/codex.md), [Grok Build](docs/grok.md), and [Cursor](docs/cursor.md).
 
 ## What to ask your agent
 
@@ -101,7 +101,9 @@ The [website](https://wpagent.marcopontili.com) has the setup output, the approv
 | [Approval gate](docs/approval-gate.md)     | What asks before a write, and how to turn the harness gate off |
 | [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
 | [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
-| [Codex, Grok, Cursor](docs/codex.md)       | MCP setup for Codex, Grok Build, and Cursor             |
+| [Codex](docs/codex.md)                     | Codex MCP setup                                         |
+| [Grok Build](docs/grok.md)                 | Grok Build MCP setup                                    |
+| [Cursor](docs/cursor.md)                   | Cursor MCP setup                                        |
 | [AI skills](docs/ai-skills.md)             | Agent instructions, MCP, and skills: what lives where   |
 | [Live site](docs/remote-site.md)           | Pointing an agent at a remote site, outside the harness |
 | [Security](docs/security.md)               | Threat model, bindings, credentials                     |

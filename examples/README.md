@@ -13,7 +13,7 @@ claude                        # or: codex
 ```
 
 For Cursor, add the printed URL and header in
-[MCP settings](../docs/codex.md#cursor).
+[MCP settings](../docs/cursor.md).
 
 | Example | Covers | Writes |
 |---------|--------|--------|

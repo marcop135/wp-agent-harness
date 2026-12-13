@@ -14,7 +14,7 @@ Register the local WordPress MCP endpoint, then verify it from Claude Code.
 4. [Verify](#verify-the-connection): `claude mcp get wordpress`, then `/mcp` in
    the session.
 
-Other clients: [Codex and Cursor](codex.md). How the pieces fit:
+Other clients: [Codex](codex.md), [Grok Build](grok.md), [Cursor](cursor.md). How the pieces fit:
 [ai-skills.md](ai-skills.md).
 
 ## The registration
