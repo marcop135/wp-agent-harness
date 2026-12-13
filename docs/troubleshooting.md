@@ -289,4 +289,4 @@ Report adapter or ability failures upstream after isolating them from the
 harness:
 
 - https://github.com/WordPress/mcp-adapter/issues
-- MS WP Abilities: tracker linked in [NOTICE](../NOTICE)
+- https://github.com/miriamschwab/ms-wp-abilities/issues

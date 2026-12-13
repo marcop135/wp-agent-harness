@@ -233,4 +233,4 @@ Integration changes must preserve these controls.
 Issues in the MCP Adapter or MS WP Abilities belong upstream:
 
 - https://github.com/WordPress/mcp-adapter/security
-- MS WP Abilities: tracker linked in [NOTICE](../NOTICE)
+- https://github.com/miriamschwab/ms-wp-abilities/security

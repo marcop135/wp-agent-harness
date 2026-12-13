@@ -272,7 +272,7 @@ skills are the only upstream source tree committed to this repository.
 | Variable | Source | Find the new version |
 |----------|--------|----------------------|
 | `MCP_ADAPTER_VERSION` / `MCP_ADAPTER_SHA256` | GitHub release ZIP | `gh release list --repo WordPress/mcp-adapter`; recompute the ZIP's SHA-256 |
-| `MS_WP_ABILITIES_VERSION` / `MS_WP_ABILITIES_SHA256` | GitHub release ZIP | `gh release list --repo <owner/repo>` (repository in [NOTICE](../NOTICE)); recompute SHA-256 |
+| `MS_WP_ABILITIES_VERSION` / `MS_WP_ABILITIES_SHA256` | GitHub release ZIP | `gh release list --repo miriamschwab/ms-wp-abilities`; recompute SHA-256 |
 | `WORDPRESS_IMAGE` | Docker Hub | `docker run --rm --entrypoint printenv wordpress:7.2-php8.3-apache WORDPRESS_VERSION` |
 | `MARIADB_IMAGE` | Docker Hub | the MariaDB LTS line |
 | `WP_CLI_VERSION` | GitHub release phar | `gh release list --repo wp-cli/wp-cli` |

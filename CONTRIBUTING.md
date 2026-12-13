@@ -5,7 +5,7 @@ The MCP server, abilities framework, and WordPress plugins are maintained upstre
 
 **A bug in an ability, in the MCP protocol handling, or in the adapter itself
 belongs upstream:** [WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues)
-or MS WP Abilities (tracker linked in [NOTICE](NOTICE)).
+or [MS WP Abilities](https://github.com/miriamschwab/ms-wp-abilities/issues).
 `./bin/wp ability run <name> --user=admin` tells the two apart: if it fails
 there, MCP is not involved.
 

@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Link the MS WP Abilities issue tracker directly instead of through `NOTICE` ([#151](https://github.com/marcop135/wp-agent-harness/pull/151)).
 - Pin [MS WP Abilities 1.17.1](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.1), which asks before eight hard-to-undo abilities in a form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Show each audit entry's confirmation outcome in `./bin/audit` ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Drop the layer 4 trash turn; layer 3 trashes through the confirmation tool ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).

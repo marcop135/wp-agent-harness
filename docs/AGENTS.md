@@ -87,4 +87,4 @@ Paths are repo-relative from project root unless noted.
 
 **Git:** Branch from `develop`; releases merge to `main`. Conventional subjects. PRs use `.github/PULL_REQUEST_TEMPLATE.md`. Never add agent attribution (`Co-authored-by: Cursor`, `@cursoragent`, Made/Generated with Cursor). Detail: [CONTRIBUTING.md](../CONTRIBUTING.md), [agents/agent-contract.md](agents/agent-contract.md).
 
-**Upstream bugs:** Ability, MCP protocol, or adapter bugs belong upstream ([WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues), MS WP Abilities, tracker in [NOTICE](../NOTICE)), not here. Use `./bin/wp ability run <name> --user=admin` to tell the layers apart.
+**Upstream bugs:** Ability, MCP protocol, or adapter bugs belong upstream ([WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues), [MS WP Abilities](https://github.com/miriamschwab/ms-wp-abilities/issues)), not here. Use `./bin/wp ability run <name> --user=admin` to tell the layers apart.
