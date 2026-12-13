@@ -46,7 +46,7 @@ MS WP Abilities asks for confirmation in conversation, and since 1.17 in an MCP
 form for eight hard-to-undo abilities, but only in clients that show forms; it
 cannot tell a human from an agent. `bin/ability-gate` adds a client-side
 prompt: reads pass, every write asks, naming the ability and the WordPress user.
-Claude Code and Cursor run it as a hook; Codex uses its own approval policy.
+Claude Code, Grok Build and Cursor run it as a hook; Codex uses its own approval policy.
 How both layers work, the outcomes in the audit log, and live-site wiring:
 [approval-gate.md](approval-gate.md).
 

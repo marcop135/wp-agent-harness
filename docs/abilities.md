@@ -5,7 +5,7 @@ The local site exposes 32 abilities over MCP: 29 from
 under `ms-wp-abilities/`, plus 3 from WordPress core under `core/`.
 Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
-**Gate** is what the [approval gate](approval-gate.md) does in Claude Code and
+**Gate** is what the [approval gate](approval-gate.md) does in Claude Code, Grok Build and
 Cursor: `read` runs without asking, `ask` waits for your approval. Codex uses
 its own approval settings. `apply-post-update`, `trash-post`,
 `update-custom-css`, `install-plugin`, `activate-plugin`, `update-plugin`,

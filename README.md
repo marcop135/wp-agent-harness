@@ -14,11 +14,11 @@
 [![MCP Adapter 0.7.3](https://img.shields.io/badge/MCP_Adapter-0.7.3-555.svg)](https://github.com/WordPress/mcp-adapter)
 [![MS Abilities 1.17.1](https://img.shields.io/badge/MS_Abilities-1.17.1-555.svg)](https://github.com/miriamschwab/ms-wp-abilities)
 
-A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor coding agents.
+A local disposable WordPress site in Docker for Claude Code, Codex, and Grok Build coding agents. Cursor still works.
 
 - Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
 - MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
-- Every write asks first in Claude Code and Cursor unless you turn the [approval gate](docs/approval-gate.md) off. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
+- Every write asks first in Claude Code and Grok Build unless you turn the [approval gate](docs/approval-gate.md) off. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
 - Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 32 abilities from [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) and WordPress core. All versions are pinned.
 
 Development only: localhost, disposable data, no production data.
@@ -56,7 +56,7 @@ with the password stored as `WP_ADMIN_PASSWORD` in `.env`.
 To connect as a lower-privileged login instead of the administrator, run
 `./bin/connect --role publisher` ([agent roles](docs/security.md#agent-roles)).
 
-For Codex and Cursor, see the [setup guide](docs/codex.md).
+For Codex, Grok Build, and Cursor, see the [setup guide](docs/codex.md).
 
 ## What to ask your agent
 
@@ -101,7 +101,7 @@ The [website](https://wpagent.marcopontili.com) has the setup output, the approv
 | [Approval gate](docs/approval-gate.md)     | What asks before a write, and how to turn the harness gate off |
 | [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
 | [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
-| [Codex and Cursor](docs/codex.md)          | MCP setup for Codex and Cursor                          |
+| [Codex, Grok, Cursor](docs/codex.md)       | MCP setup for Codex, Grok Build, and Cursor             |
 | [AI skills](docs/ai-skills.md)             | Agent instructions, MCP, and skills: what lives where   |
 | [Live site](docs/remote-site.md)           | Pointing an agent at a remote site, outside the harness |
 | [Security](docs/security.md)               | Threat model, bindings, credentials                     |

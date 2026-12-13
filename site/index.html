@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="/styles.11c15d3b.css">
   <link rel="stylesheet" href="/prism/prism-okaidia.min.css">
   <title>Agent Harness for WordPress: local WordPress for AI agents</title>
-  <meta name="description" content="Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.">
+  <meta name="description" content="Run WordPress locally for Claude Code, Codex, and Grok Build over MCP. Free and open source, with logged changes and a reset command.">
   <link rel="canonical" href="https://wpagent.marcopontili.com/">
   <link rel="alternate" type="text/markdown" href="https://wpagent.marcopontili.com/index.md" title="Markdown">
   <link rel="alternate" type="text/plain" href="https://wpagent.marcopontili.com/llms.txt" title="llms.txt">
@@ -27,7 +27,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://wpagent.marcopontili.com/">
   <meta property="og:title" content="Agent Harness for WordPress: local WordPress for AI agents">
-  <meta property="og:description" content="Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.">
+  <meta property="og:description" content="Run WordPress locally for Claude Code, Codex, and Grok Build over MCP. Free and open source, with logged changes and a reset command.">
   <meta property="og:image" content="https://wpagent.marcopontili.com/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -71,7 +71,7 @@
       "@id": "https://wpagent.marcopontili.com/#webpage",
       "url": "https://wpagent.marcopontili.com/",
       "name": "Agent Harness for WordPress: local WordPress for AI agents",
-      "description": "Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.",
+      "description": "Run WordPress locally for Claude Code, Codex, and Grok Build over MCP. Free and open source, with logged changes and a reset command.",
       "isPartOf": {
         "@id": "https://wpagent.marcopontili.com/#website"
       },
@@ -103,7 +103,7 @@
       "sameAs": [
         "https://github.com/marcop135/wp-agent-harness"
       ],
-      "description": "Agent Harness for WordPress is a local disposable WordPress site for Claude Code, Cursor, and Codex over the official WordPress MCP Adapter.",
+      "description": "Agent Harness for WordPress is a local disposable WordPress site for Claude Code, Codex, and Grok Build over the official WordPress MCP Adapter.",
       "author": {
         "@id": "https://wpagent.marcopontili.com/#person"
       },
@@ -158,7 +158,7 @@
           "@type": "HowToStep",
           "position": 3,
           "name": "Connect",
-          "text": "Run ./bin/connect for Claude Code, or ./bin/connect --print for Cursor and Codex MCP auth."
+          "text": "Run ./bin/connect for Claude Code, or ./bin/connect --print for Codex and Grok Build MCP auth."
         }
       ]
     },
@@ -171,7 +171,7 @@
           "name": "What is Agent Harness for WordPress?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Agent Harness for WordPress runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress MCP Adapter and Abilities API."
+            "text": "Agent Harness for WordPress runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Grok Build. Agents work through the official WordPress MCP Adapter and Abilities API."
           }
         },
         {
@@ -179,7 +179,7 @@
           "name": "Which AI coding agents work with it?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Claude Code, Cursor, and Codex."
+            "text": "Claude Code, Codex, and Grok Build. Cursor still works through the same MCP setup."
           }
         },
         {
@@ -187,7 +187,7 @@
           "name": "How is it different from wp-env or WordPress Playground?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "wp-env and WordPress Playground provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Cursor."
+            "text": "wp-env and WordPress Playground provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Grok Build."
           }
         },
         {
@@ -219,7 +219,7 @@
           "name": "Will the agent publish or delete things on its own?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, ABILITY_GATE=off turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code."
+            "text": "Claude Code and Grok Build ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, ABILITY_GATE=off turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code."
           }
         },
         {
@@ -251,7 +251,7 @@
   <header class="hero">
     <div class="shell hero-inner">
       <p class="brand brand-anim"><span class="brand-word">Agent</span> <span class="brand-word">Harness</span> <span class="brand-word brand-prefix">for WordPress</span></p>
-      <h1 class="headline">Local Docker WordPress for Claude Code, Cursor, and Codex.</h1>
+      <h1 class="headline">Local Docker WordPress for Claude Code, Codex, and Grok Build.</h1>
       <ul class="pins" aria-label="Components">
         <li>Docker</li>
         <li>WordPress</li>
@@ -273,7 +273,7 @@
         <span class="tile-icon tile-icon-lg" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-22" y="-28" width="44" height="56" rx="7" stroke-width="4"/><g class="hf-fill"><rect x="-12" y="-14" width="24" height="6" rx="3"/><rect x="-12" y="-2" width="24" height="6" rx="3" opacity="0.55"/><rect x="-12" y="10" width="14" height="6" rx="3" opacity="0.55"/></g></g></svg></span>
         <div>
           <h2 id="what-is-title" class="section-title">What is Agent Harness for WordPress?</h2>
-          <p class="answer-block"><strong>Agent Harness for WordPress</strong> runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress <a href="https://github.com/WordPress/mcp-adapter">MCP Adapter</a> and <a href="https://developer.wordpress.org/apis/abilities-api/">Abilities API</a>.</p>
+          <p class="answer-block"><strong>Agent Harness for WordPress</strong> runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Grok Build. Agents work through the official WordPress <a href="https://github.com/WordPress/mcp-adapter">MCP Adapter</a> and <a href="https://developer.wordpress.org/apis/abilities-api/">Abilities API</a>.</p>
         </div>
       </div>
     </section>
@@ -305,12 +305,12 @@
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><rect class="hf-stroke" x="-22" y="-28" width="44" height="56" rx="7" stroke-width="4"/><g class="hf-fill"><rect x="-12" y="-14" width="24" height="6" rx="3"/><rect x="-12" y="-2" width="24" height="6" rx="3" opacity="0.55"/><rect x="-12" y="10" width="14" height="6" rx="3" opacity="0.55"/></g></g></svg></span>
           <h3>Agent skills</h3>
-          <p>Curated WordPress skills for blocks, block themes, plugins, REST, the Abilities API, and WP-CLI, ready in Claude Code and Cursor.</p>
+          <p>Curated WordPress skills for blocks, block themes, plugins, REST, the Abilities API, and WP-CLI, ready in Claude Code, Codex, and Grok Build.</p>
         </div>
         <div>
           <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><circle class="hf-stroke" r="27" stroke-width="4"/><path class="hf-stroke" d="M-12 1 L-3 10 L13 -8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
           <h3>Approval gate</h3>
-          <p>Claude Code and Cursor ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings.</p>
+          <p>Claude Code and Grok Build ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings.</p>
         </div>
       </div>
     </section>
@@ -330,7 +330,7 @@
             <div class="setup-bar">
               <div class="setup-head">
                 <h3 id="snip-install-title">Install and connect Claude Code</h3>
-                <a class="setup-alt" href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md">Cursor or Codex</a>
+                <a class="setup-alt" href="https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md">Codex or Grok Build</a>
               </div>
               <button class="copy" type="button" data-copy="snip-install" aria-label="Copy the install commands" hidden>
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 1.5A1.5 1.5 0 0 1 6.5 0h7A1.5 1.5 0 0 1 15 1.5v9a1.5 1.5 0 0 1-1.5 1.5H12v-1.5h1.5v-9h-7V3H5ZM1 5.5A1.5 1.5 0 0 1 2.5 4h7A1.5 1.5 0 0 1 11 5.5v9A1.5 1.5 0 0 1 9.5 16h-7A1.5 1.5 0 0 1 1 14.5Zm1.5 0v9h7v-9Z"/></svg>
@@ -434,7 +434,7 @@ cd wp-agent-harness
 
     <section class="section shell" id="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How a request travels</h2>
-      <p class="section-lede">Describe the change to your agent instead of clicking Save in wp-admin. Follow the four steps below from request to result. Claude Code and Cursor ask before writes; Codex uses its own approval settings.</p>
+      <p class="section-lede">Describe the change to your agent instead of clicking Save in wp-admin. Follow the four steps below from request to result. Claude Code and Grok Build ask before writes; Codex uses its own approval settings.</p>
       <div class="journey">
         <figure class="journey-console">
           <div class="journey-bar">
@@ -453,13 +453,13 @@ cd wp-agent-harness
           <li>
             <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><text class="hf-glyph" x="0" y="15" text-anchor="middle" font-size="46">&gt;_</text></g></svg></span>
             <h3>Your agent</h3>
-            <p>Describe the change to Claude Code, Cursor, or Codex. The agent sends an MCP request with a revocable Application Password, acting as the WordPress user who owns it.</p>
+            <p>Describe the change to Claude Code, Codex, or Grok Build. The agent sends an MCP request with a revocable Application Password, acting as the WordPress user who owns it.</p>
             <span class="flow-link" aria-hidden="true"></span>
           </li>
           <li>
             <span class="tile-icon" aria-hidden="true"><svg viewBox="-50 -50 100 100" focusable="false"><g transform="scale(1.1)"><circle class="hf-stroke" r="27" stroke-width="4"/><path class="hf-stroke" d="M-12 1 L-3 10 L13 -8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
             <h3>Approval gate</h3>
-            <p>Reads run without approval. Claude Code and Cursor show each write for approval before it runs. Codex uses its own approval settings.</p>
+            <p>Reads run without approval. Claude Code and Grok Build show each write for approval before it runs. Codex uses its own approval settings.</p>
             <span class="flow-link" aria-hidden="true"></span>
           </li>
           <li>
@@ -526,11 +526,11 @@ cd wp-agent-harness
       <div class="faq">
         <details open>
           <summary>Which AI coding agents work with it?</summary>
-          <p>Claude Code, Cursor, and Codex.</p>
+          <p>Claude Code, Codex, and Grok Build. Cursor still works through the same MCP setup.</p>
         </details>
         <details>
           <summary>How is it different from wp-env or WordPress Playground?</summary>
-          <p><a href="https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/">wp-env</a> and <a href="https://wordpress.org/playground/">WordPress Playground</a> provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Cursor.</p>
+          <p><a href="https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/">wp-env</a> and <a href="https://wordpress.org/playground/">WordPress Playground</a> provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Grok Build.</p>
         </details>
         <details>
           <summary>Is the WordPress site public?</summary>
@@ -542,7 +542,7 @@ cd wp-agent-harness
         </details>
         <details>
           <summary>Will the agent publish or delete things on its own?</summary>
-          <p>Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, <code>ABILITY_GATE=off</code> turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code.</p>
+          <p>Claude Code and Grok Build ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, <code>ABILITY_GATE=off</code> turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code.</p>
         </details>
         <details>
           <summary>How do you reset the local site?</summary>
@@ -562,7 +562,7 @@ cd wp-agent-harness
     <section class="section shell" id="try" aria-labelledby="try-title">
       <div class="answer-card closing-card">
         <h2 id="try-title" class="section-title">Try it with your agent</h2>
-        <p class="answer-block">Free and open source, with setup in about ten minutes. Everything runs on your computer. Claude Code and Cursor ask before changes. To start over, <code>./bin/reset</code> rebuilds a clean WordPress site.</p>
+        <p class="answer-block">Free and open source, with setup in about ten minutes. Everything runs on your computer. Claude Code and Grok Build ask before changes. To start over, <code>./bin/reset</code> rebuilds a clean WordPress site.</p>
         <nav class="cta closing-cta" aria-label="Project">
           <a class="btn btn-primary" href="https://github.com/marcop135/wp-agent-harness">Get it on GitHub</a>
         </nav>

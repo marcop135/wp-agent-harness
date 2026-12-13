@@ -11,9 +11,11 @@
 
 - Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
+- Support Grok Build: the approval gate reads its hook payload, and the docs show how to connect it ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
 
 ### Changed
 
+- Name Claude Code, Codex, and Grok Build as the supported agents on the site and README; Cursor still works ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
 - Link the MS WP Abilities issue tracker directly instead of through `NOTICE` ([#151](https://github.com/marcop135/wp-agent-harness/pull/151)).
 - Pin [MS WP Abilities 1.17.1](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.1), which asks before eight hard-to-undo abilities in a form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Show each audit entry's confirmation outcome in `./bin/audit` ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
