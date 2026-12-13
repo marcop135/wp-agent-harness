@@ -1,6 +1,6 @@
-# Connecting Codex, Grok Build, and Cursor
+# Connecting Codex
 
-All three clients use the local HTTP MCP endpoint. Claude Code is not required.
+Codex uses the local HTTP MCP endpoint. Claude Code is not required.
 
 ## Codex
 
@@ -38,55 +38,11 @@ directory is **trusted**.
 
 ## Grok Build
 
-1. `./bin/setup` (once), then `./bin/connect --print` for the URL and header.
-2. Add the server to `~/.grok/config.toml`; the user file keeps the header out
-   of this repository:
-
-   ```toml
-   [mcp_servers.wordpress]
-   type = "http"
-   url = "http://127.0.0.1:8080/wp-json/mcp/mcp-adapter-default-server"
-   headers = { Authorization = "Basic …" }
-   ```
-
-3. Run `grok` from the repository root and trust the project when asked. Grok
-   reads root `AGENTS.md`, and `CLAUDE.md` through its Claude compatibility.
-4. Verify: ask the agent to discover WordPress abilities through the
-   `wordpress` server. Without MCP: `./bin/wp ability list`.
-
-**Approval gate.** Grok runs the project's `.claude/settings.json` hook through
-its Claude compatibility (`compat.claude.hooks`) once the project is trusted
-(`/hooks-trust`). With that compatibility off, add the hook to
-`~/.grok/config.toml`:
-
-```toml
-[[hooks.PreToolUse]]
-matcher = "__(mcp-adapter-execute-ability|execute-ability-with-confirmation)$"
-hooks = [{ type = "command", command = "bash /path/to/wp-agent-harness/bin/ability-gate claude", timeout = 10 }]
-```
-
-Grok hooks fail open on a timeout or crash; only an explicit ask or deny holds
-a call ([Grok hooks](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md)).
-Details: [approval-gate.md](approval-gate.md).
+Moved to [grok.md](grok.md).
 
 ## Cursor
 
-1. `./bin/setup` (once), then `./bin/connect --print` for the URL and header.
-2. In Cursor's MCP settings, add an HTTP server named `wordpress` with that
-   `url` and the `Authorization: Basic …` header.
-3. Open this repository as the workspace. Cursor reads
-   [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
-   `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
-4. Verify: ask the agent to discover WordPress abilities; it should see the
-   the `mcp-adapter-*` tools and `execute-ability-with-confirmation`. Selected-client test: `./bin/test agent --agent cursor`.
-
-**Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
-`beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every
-write ability and every confirmation-tool call asks you first, naming the ability. Project hooks run only in a
-trusted workspace. Details: [approval-gate.md](approval-gate.md).
-
-`./bin/connect --print` writes a live Basic auth header to stdout: do not paste
-it into tickets or logs ([security.md](security.md#application-passwords)).
+Moved to [cursor.md](cursor.md).
 
 ## Troubleshooting
 

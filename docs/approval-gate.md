@@ -12,7 +12,7 @@ Two layers can stop a WordPress write and ask you first. Reads never ask.
 | Client | Wiring |
 |--------|--------|
 | Claude Code | `PreToolUse` hook in `.claude/settings.json` |
-| Grok Build | the same `.claude/settings.json` hook through Grok's Claude compatibility, or a user-level hook ([codex.md](codex.md#grok-build)) |
+| Grok Build | the same `.claude/settings.json` hook through Grok's Claude compatibility, or a user-level hook ([grok.md](grok.md)) |
 | Cursor | `beforeMCPExecution` hook in `.cursor/hooks.json`, fail-closed |
 | Codex | none; Codex's own approval policy applies |
 

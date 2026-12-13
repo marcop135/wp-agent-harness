@@ -67,5 +67,7 @@ Full detail: [docs/AGENTS.md](docs/AGENTS.md), [docs/agents/agent-contract.md](d
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Claude Code MCP | [docs/claude-code.md](docs/claude-code.md) |
 | Codex MCP | [docs/codex.md](docs/codex.md) |
+| Grok Build MCP | [docs/grok.md](docs/grok.md) |
+| Cursor MCP | [docs/cursor.md](docs/cursor.md) |
 | Examples | [examples/README.md](examples/README.md) |
 | LLM entry | [llms.txt](llms.txt) |

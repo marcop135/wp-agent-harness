@@ -43,7 +43,7 @@ Re-run `./bin/setup` to apply `.env` changes without deleting content.
 | `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([approval-gate.md](approval-gate.md)). `classify <ability>` prints `read` or `write`. |
 
 After reset, re-register [Claude Code](claude-code.md#quick-start), re-export
-the header for [Codex](codex.md#codex), or replace it in [Cursor](codex.md#cursor).
+the header for [Codex](codex.md#codex), or replace it in [Cursor](cursor.md).
 
 `make help` lists the same commands as Make targets.
 

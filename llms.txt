@@ -63,6 +63,8 @@ do not invent names or parameters from memory.
 - Development loop: [docs/development.md](docs/development.md)
 - Claude Code MCP: [docs/claude-code.md](docs/claude-code.md)
 - Codex MCP: [docs/codex.md](docs/codex.md) · [.codex/config.toml](.codex/config.toml)
+- Grok Build MCP: [docs/grok.md](docs/grok.md)
+- Cursor MCP: [docs/cursor.md](docs/cursor.md)
 - Live site (outside the harness): [docs/remote-site.md](docs/remote-site.md)
 - Security: [docs/security.md](docs/security.md) · [SECURITY.md](SECURITY.md)
 - Troubleshooting: [docs/troubleshooting.md](docs/troubleshooting.md)

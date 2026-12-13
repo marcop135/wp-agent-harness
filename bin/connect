@@ -122,7 +122,7 @@ ok "Registered for $REPO_ROOT (local scope, this project only) as $login"
 printf '\n%sClaude Code is connected.%s\n\n' "$C_GREEN$C_BOLD" "$C_RESET"
 printf '  Start Claude Code from this directory:\n'
 printf '      cd %s && claude\n\n' "$REPO_ROOT"
-printf '  Codex / Cursor: ./bin/connect --print  then docs/codex.md\n\n'
+printf '  Codex / Grok / Cursor: ./bin/connect --print  then docs/codex.md, docs/grok.md or docs/cursor.md\n\n'
 printf '  Then try:\n'
 printf '      "Inspect the local WordPress site: version, active theme,\n'
 printf '       active plugins, site title and available post types."\n\n'
