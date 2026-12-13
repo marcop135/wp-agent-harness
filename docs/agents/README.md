@@ -21,10 +21,15 @@ WordPress skills in [`.claude/skills/`](../../.claude/skills/), linked from
 
 ## Tool loading matrix
 
-| Tool | Entry files | Skills / MCP |
-| --- | --- | --- |
-| Claude Code | `CLAUDE.md`, root `AGENTS.md` | `.claude/skills/`; `./bin/connect` |
-| Cursor IDE | root `AGENTS.md`, `.cursor/AGENTS.md` | `.claude/skills/`, `.agents/skills/`; MCP from `--print` |
-| Cursor CLI | root `AGENTS.md`, `CLAUDE.md` | `.claude/skills/`, `.agents/skills/` |
-| Codex | root `AGENTS.md`, `.codex/config.toml` | `.agents/skills/`; MCP via `WORDPRESS_MCP_BASIC_AUTH` |
-| Grok Build | root `AGENTS.md`, `CLAUDE.md` | `.agents/skills/`, `.claude/skills/`; MCP via `[mcp_servers.wordpress]` in `~/.grok/config.toml` from `--print` |
+One capability table for every client; other pages link here. A cell reading
+`see <page>` is documented only on that page.
+
+| Tool | Entry files | Skills | MCP wiring | Approval gate | Layer 4 test |
+| --- | --- | --- | --- | --- | --- |
+| Claude Code | `CLAUDE.md`, root `AGENTS.md` | `.claude/skills/` | `./bin/connect` ([claude-code.md](../claude-code.md)) | `.claude/settings.json` hook | `./bin/test --agent claude-code` |
+| Codex | root `AGENTS.md`, `.codex/config.toml` | `.agents/skills/` | `.codex/config.toml` with `WORDPRESS_MCP_BASIC_AUTH` ([codex.md](../codex.md)) | none; Codex's own approval policy | `./bin/test --agent codex` |
+| Grok Build | root `AGENTS.md`, `CLAUDE.md` | `.agents/skills/`, `.claude/skills/` | `[mcp_servers.wordpress]` in `~/.grok/config.toml` from `./bin/connect --print` ([grok.md](../grok.md)) | `.claude/settings.json` hook through Claude compatibility | none yet |
+| Cursor IDE | root `AGENTS.md`, `.cursor/AGENTS.md` | `.claude/skills/`, `.agents/skills/` | HTTP MCP from `./bin/connect --print` in Cursor settings ([cursor.md](../cursor.md)) | `.cursor/hooks.json` hook | see [cursor.md](../cursor.md) |
+| Cursor CLI | root `AGENTS.md`, `CLAUDE.md` | `.claude/skills/`, `.agents/skills/` | see [cursor.md](../cursor.md) | see [approval-gate.md](../approval-gate.md) | `./bin/test --agent cursor` |
+
+Gate details: [approval-gate.md](../approval-gate.md). Skills and instruction files: [ai-skills.md](../ai-skills.md).

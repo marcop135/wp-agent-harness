@@ -10,7 +10,7 @@ not required.
    [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
    `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
 4. Verify: ask the agent to discover WordPress abilities; it should see the
-   the `mcp-adapter-*` tools and `execute-ability-with-confirmation`. Selected-client test: `./bin/test agent --agent cursor`.
+   `mcp-adapter-*` tools and `execute-ability-with-confirmation`. Selected-client test: `./bin/test agent --agent cursor`.
 
 **Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
 `beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every

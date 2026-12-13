@@ -28,7 +28,8 @@ Common mistakes:
 - Publishing, deleting, or bulk-changing without an explicit ask (default to drafts).
 - Putting credentials in a tracked file, or binding ports to `0.0.0.0`.
 - Switching the local site to `@wordpress/env`, Playground, or Blueprints.
-- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off (`ABILITY_GATE=off`).
+- Routing a write around the approval gate, which asks before every write ability, through `./bin/wp` or `rest-write` ([approval-gate.md](docs/approval-gate.md)).
 
 ## Commands (repo root)
 
@@ -64,6 +65,7 @@ Full detail: [docs/AGENTS.md](docs/AGENTS.md), [docs/agents/agent-contract.md](d
 | Risk tiers | [docs/agents/runtime-policy.md](docs/agents/runtime-policy.md) |
 | Abilities | [docs/abilities.md](docs/abilities.md) |
 | AI skills map | [docs/ai-skills.md](docs/ai-skills.md) |
+| Approval gate | [docs/approval-gate.md](docs/approval-gate.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Claude Code MCP | [docs/claude-code.md](docs/claude-code.md) |
 | Codex MCP | [docs/codex.md](docs/codex.md) |

@@ -20,9 +20,9 @@ do not invent names or parameters from memory.
    `--role publisher` for a lower-privileged login instead of the admin.
 2. Drive the site through the `wordpress` MCP server, or diagnose with
    `./bin/wp ability list` / `./bin/wp ability run` (bypasses MCP).
-3. MCP meta-tools only: `mcp-adapter-discover-abilities`,
-   `mcp-adapter-get-ability-info`, `mcp-adapter-execute-ability`.
-   Eight hard-to-undo abilities run only through `execute-ability-with-confirmation`.
+3. The three meta-tools `mcp-adapter-discover-abilities`,
+   `mcp-adapter-get-ability-info`, `mcp-adapter-execute-ability`, plus
+   `execute-ability-with-confirmation` for the eight confirmed abilities.
 4. Prefer the `rest-get` and `rest-write` abilities before
    concluding a REST route is unreachable.
 5. Obey the hard rules in this file and in [docs/AGENTS.md](docs/AGENTS.md).
@@ -35,11 +35,13 @@ do not invent names or parameters from memory.
 - **Inspect before change.** State what you found.
 - **Destructive ops need an explicit ask:** trash, deactivate plugins, change
   site settings, `./bin/reset`.
-- **Writes pass the approval gate.** `bin/ability-gate` makes Claude Code and
-  Cursor ask before every write ability; do not route a write around it through
+- **Writes pass the approval gate.** `bin/ability-gate` makes Claude Code,
+  Grok Build, and Cursor ask before every write ability; do not route a write around it through
   `./bin/wp` or `rest-write`. An upload goes through `request-media-upload`
   first; send the file only with the returned command, after approval.
-  `./bin/audit` lists recorded writes. Only the user sets `ABILITY_GATE=off`.
+  `./bin/audit` lists recorded writes. Only the user turns the gate off
+  (`ABILITY_GATE=off`); never set it or edit hook settings yourself.
+  Details: [docs/approval-gate.md](docs/approval-gate.md).
 - **Never expose** this harness's MCP endpoint or WordPress beyond localhost.
   A separate live site is outside the harness: [docs/remote-site.md](docs/remote-site.md).
 - **Never put credentials** in a tracked file (`.env`, `.secrets/` stay
@@ -57,6 +59,8 @@ do not invent names or parameters from memory.
 - Claude Code entry: [CLAUDE.md](CLAUDE.md)
 - Abilities: [docs/abilities.md](docs/abilities.md)
 - AI skills map: [docs/ai-skills.md](docs/ai-skills.md)
+- Approval gate: [docs/approval-gate.md](docs/approval-gate.md)
+- Grok Build: [docs/grok.md](docs/grok.md)
 - Task contract: [docs/agents/agent-contract.md](docs/agents/agent-contract.md)
 - Risk tiers: [docs/agents/runtime-policy.md](docs/agents/runtime-policy.md)
 - Architecture: [docs/architecture.md](docs/architecture.md)

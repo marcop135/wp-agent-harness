@@ -40,7 +40,7 @@ Re-run `./bin/setup` to apply `.env` changes without deleting content.
 | `./bin/wp` | WP-CLI inside the container, e.g. `./bin/wp ability list`. |
 | `./bin/seed` | Add demo content for the example prompts: pages, posts, a draft to restructure, and images with missing alt text. `--remove` deletes exactly what it added. |
 | `./bin/audit` | Write abilities agents have called, newest first, from MS WP Abilities' audit log. A count shows more entries; `--json` prints the raw log. |
-| `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([approval-gate.md](approval-gate.md)). `classify <ability>` prints `read` or `write`. |
+| `./bin/ability-gate` | The write approval gate, run by the Claude Code, Grok Build, and Cursor hooks ([approval-gate.md](approval-gate.md)). `classify <ability>` prints `read` or `write`. |
 
 After reset, re-register [Claude Code](claude-code.md#quick-start), re-export
 the header for [Codex](codex.md#codex), or replace it in [Cursor](cursor.md).

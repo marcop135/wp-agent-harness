@@ -25,7 +25,7 @@ not, the fault is in the MCP or authentication layer, not in WordPress.
 | `wp ability` missing, empty list, ability not over MCP, execution fails | [Abilities API](#abilities-api) |
 | MCP 404 or 401, session errors, `GET` 405 | [MCP Adapter](#mcp-adapter) |
 | No tools, only four tools, every call fails, port changed | [Claude Code](#claude-code) |
-| Claude Code or Cursor asks before every write | [Approval prompts](#approval-prompts) |
+| Claude Code, Grok Build, or Cursor asks before every write | [Approval prompts](#approval-prompts) |
 | `.env` change ignored, full reset, disk space, rotating credentials | [Reset and credentials](#reset-and-credentials) |
 
 ---
@@ -231,7 +231,7 @@ Codex, Grok Build, and Cursor: [codex.md](codex.md), [grok.md](grok.md), [cursor
 
 ### Approval prompts
 
-Claude Code or Cursor asks before every write ability. That is the approval
+Claude Code, Grok Build, or Cursor asks before every write ability. That is the approval
 gate (`bin/ability-gate`): reads pass, writes and unknown abilities ask, naming
 the action and the WordPress user it runs as. Codex uses its own approval policy. `./bin/audit` lists recorded
 writes. Details: [approval-gate.md](approval-gate.md).

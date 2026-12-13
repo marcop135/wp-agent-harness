@@ -42,7 +42,8 @@ Common mistakes:
 - Editing infra (`docker-compose.yml`, `bin/`, `.env`) for a content task.
 - Publishing or destructive ops without an explicit ask.
 - Committing credentials or binding ports beyond loopback.
-- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off (`ABILITY_GATE=off`).
+- Routing a write around the approval gate, which asks before every write ability, through `./bin/wp` or `rest-write` ([approval-gate.md](../docs/approval-gate.md)).
 
 ## Commands (repo root)
 
