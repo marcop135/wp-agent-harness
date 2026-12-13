@@ -5,7 +5,7 @@ The MCP server, abilities framework, and WordPress plugins are maintained upstre
 
 **A bug in an ability, in the MCP protocol handling, or in the adapter itself
 belongs upstream:** [WordPress/mcp-adapter](https://github.com/WordPress/mcp-adapter/issues)
-or MS WP Abilities (tracker linked in [NOTICE](NOTICE)).
+or [MS WP Abilities](https://github.com/miriamschwab/ms-wp-abilities/issues).
 `./bin/wp ability run <name> --user=admin` tells the two apart: if it fails
 there, MCP is not involved.
 
@@ -67,7 +67,7 @@ CI checks the full stack, including a reset and rebuild, on Ubuntu.
   moving branch. Moving a pin:
   [docs/development.md](docs/development.md#updating-dependencies).
 - Documentation grows by replacing, not appending. Each topic has one home:
-  AGENTS (and `docs/agents/`), ai-skills, architecture, claude-code, codex,
+  AGENTS (and `docs/agents/`), agent-skills, architecture, claude-code, codex,
   development, security, troubleshooting. Agent entry surfaces stay in parity:
   `docs/AGENTS.md`, root `AGENTS.md`, `CLAUDE.md`, `.cursor/AGENTS.md`, and
   `llms.txt`.

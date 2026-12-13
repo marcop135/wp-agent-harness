@@ -20,6 +20,10 @@ capability:
 - `mcp-adapter-get-ability-info`: fetch one ability's input schema
 - `mcp-adapter-execute-ability`: run an ability with parameters
 
+MS WP Abilities adds a fourth tool, `execute-ability-with-confirmation`. Eight
+hard-to-undo abilities run only through it; `execute-ability` refuses them with
+`confirmation_required`. See [docs/approval-gate.md](docs/approval-gate.md).
+
 Discover abilities, inspect the schema, then execute. Never invent ability
 names or parameters; check `get-ability-info` when unsure.
 The abilities themselves come from the MS WP Abilities plugin
@@ -45,7 +49,8 @@ REST route, so reach for them before concluding something is not possible.
   proposed change in plain language and wait for a real answer before applying
   it. The approval gate (`bin/ability-gate`, wired in `.claude/settings.json`)
   also makes Claude Code ask before every write ability; do not route a write
-  around it through `./bin/wp` or `rest-write`. An upload goes through
+  around it through `./bin/wp` or `rest-write`. Only the user turns the gate
+  off (`ABILITY_GATE=off`); never set it or edit hook settings yourself. An upload goes through
   `request-media-upload` first; send the file only with the returned command,
   after approval.
 - Destructive operations (trashing, deactivating plugins, changing site
@@ -66,7 +71,7 @@ them as durable, and do not store anything there that is not reproducible.
     ./bin/setup               build, start and provision the stack
     ./bin/status              container, WordPress, ability and MCP health
     ./bin/connect             register MCP with Claude Code
-    ./bin/connect --print     MCP URL + auth export (Codex / Cursor)
+    ./bin/connect --print     MCP URL + auth export (Codex / Grok / Cursor)
     ./bin/connect --role publisher   connect as a lower-privileged login
     ./bin/wp <wp-cli args>    WP-CLI inside the container
     ./bin/wp ability list     the abilities this site registers, without MCP
@@ -85,7 +90,8 @@ the MCP layer, not in WordPress.
 A curated subset of [WordPress/agent-skills](https://github.com/WordPress/agent-skills)
 lives under `.claude/skills/`, linked per skill from `.agents/skills/` (blocks, themes, plugins,
 REST, Abilities API, WP-CLI, router/triage). Use them for WordPress coding
-patterns.
+patterns. Use `wp-harness-mcp` for site work through MCP: discover, inspect
+schemas, preserve write approvals, and verify the result.
 
 They do not replace this stack. Site work still goes through the `wordpress` MCP
 abilities or `./bin/wp`. Do not switch to `@wordpress/env`, WordPress Playground,

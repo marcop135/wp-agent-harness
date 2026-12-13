@@ -8,7 +8,7 @@ body:
       value: |
         A fault in an ability, in the MCP protocol handling, or in the adapter
         itself belongs upstream — [mcp-adapter](https://github.com/WordPress/mcp-adapter/issues)
-        or MS WP Abilities (tracker linked in [NOTICE](https://github.com/marcop135/wp-agent-harness/blob/main/NOTICE)).
+        or [MS WP Abilities](https://github.com/miriamschwab/ms-wp-abilities/issues).
         `./bin/wp ability run <name> --user=admin` tells the two apart: if it
         fails there, MCP is not involved.
 
@@ -77,4 +77,4 @@ body:
     attributes:
       label: Version pins
       description: Any line in your `.env` that differs from `.env.example`.
-      placeholder: "MCP_ADAPTER_VERSION=0.7.3, MS_WP_ABILITIES_VERSION=1.16.0"
+      placeholder: "MCP_ADAPTER_VERSION=0.7.3, MS_WP_ABILITIES_VERSION=1.17.1"

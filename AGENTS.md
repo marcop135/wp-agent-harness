@@ -15,9 +15,9 @@ Local, disposable WordPress harness for coding agents. Docker Compose runs WordP
 WordPress|7.2.0 (image wordpress:7.2.0-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.10
 MCP Adapter|0.7.3 (GitHub release ZIP)
-MS WordPress Abilities|1.16.0 (GitHub release ZIP)
+MS WordPress Abilities|1.17.1 (GitHub release ZIP)
 WP-CLI|2.12.0 + ability-command 1.0.4
-MCP|meta-tools: discover / get-ability-info / execute-ability
+MCP|meta-tools: discover / get-ability-info / execute-ability; execute-ability-with-confirmation (8 abilities)
 Ports|127.0.0.1 only (WP + DB)
 ```
 
@@ -28,6 +28,8 @@ Common mistakes:
 - Publishing, deleting, or bulk-changing without an explicit ask (default to drafts).
 - Putting credentials in a tracked file, or binding ports to `0.0.0.0`.
 - Switching the local site to `@wordpress/env`, Playground, or Blueprints.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off (`ABILITY_GATE=off`).
+- Routing a write around the approval gate, which asks before every write ability, through `./bin/wp` or `rest-write` ([approval-gate.md](docs/approval-gate.md)).
 
 ## Commands (repo root)
 
@@ -35,7 +37,7 @@ Common mistakes:
 | --- | --- |
 | Provision (idempotent) | `./bin/setup` |
 | Register MCP (Claude Code) | `./bin/connect` |
-| Print MCP URL + auth export | `./bin/connect --print` (Codex / Cursor / any client) |
+| Print MCP URL + auth export | `./bin/connect --print` (Codex / Grok / Cursor / any client) |
 | Connect as a lower-privileged login | `./bin/connect --role publisher` (also with `--print`) |
 | Health | `./bin/status` |
 | WP-CLI / abilities without MCP | `./bin/wp …` / `./bin/wp ability list` |
@@ -62,9 +64,12 @@ Full detail: [docs/AGENTS.md](docs/AGENTS.md), [docs/agents/agent-contract.md](d
 | Task contract | [docs/agents/agent-contract.md](docs/agents/agent-contract.md) |
 | Risk tiers | [docs/agents/runtime-policy.md](docs/agents/runtime-policy.md) |
 | Abilities | [docs/abilities.md](docs/abilities.md) |
-| AI skills map | [docs/ai-skills.md](docs/ai-skills.md) |
+| Agent skills map | [docs/agent-skills.md](docs/agent-skills.md), `wp-harness-mcp` for site work |
+| Approval gate | [docs/approval-gate.md](docs/approval-gate.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | Claude Code MCP | [docs/claude-code.md](docs/claude-code.md) |
 | Codex MCP | [docs/codex.md](docs/codex.md) |
+| Grok Build MCP | [docs/grok.md](docs/grok.md) |
+| Cursor MCP | [docs/cursor.md](docs/cursor.md) |
 | Examples | [examples/README.md](examples/README.md) |
 | LLM entry | [llms.txt](llms.txt) |

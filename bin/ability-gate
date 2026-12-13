@@ -2,15 +2,22 @@
 #
 # ability-gate: approval gate for WordPress writes over MCP.
 #
-# A pre-tool hook for Claude Code and Cursor. It reads the hook payload on
-# stdin, and when the tool is mcp-adapter-execute-ability it classifies the
-# ability: reads pass, everything else makes the client ask you first. Unknown
-# abilities and unreadable payloads count as writes.
+# A pre-tool hook for Claude Code, Grok Build and Cursor. It reads the hook
+# payload on stdin. On mcp-adapter-execute-ability it classifies the ability:
+# reads pass, everything else makes the client ask you first. Every call to
+# execute-ability-with-confirmation asks. Unknown abilities and unreadable
+# payloads count as writes.
 #
 #   .claude/settings.json   PreToolUse         -> ./bin/ability-gate claude
+#                           (Grok Build loads it through its Claude compatibility)
 #   .cursor/hooks.json      beforeMCPExecution -> ./bin/ability-gate cursor
 #
 #   ./bin/ability-gate classify <namespace>/trash-post    prints read | write
+#
+# ABILITY_GATE=off in the client's environment turns the gate off: every call
+# passes and only the client's own permission rules and the plugin's
+# confirmation form still ask. Any other value, or none, keeps it on.
+# See docs/approval-gate.md.
 #
 # The read set mirrors MS WP Abilities' own policy table (write: false), which
 # tests/integration.sh checks against the live plugin.
@@ -61,12 +68,29 @@ reason() {
         "$ability" "${user:-admin}"
 }
 
+# Which gated tool this is: execute, confirm, or empty for any other tool.
+gated_tool() {
+    case "$1" in
+        mcp-adapter-execute-ability|*__mcp-adapter-execute-ability) printf 'execute' ;;
+        execute-ability-with-confirmation|*__execute-ability-with-confirmation) printf 'confirm' ;;
+    esac
+}
+
 # Without jq the gate can neither read the payload nor answer "ask". Exit 2
 # is the one code both clients treat as a block; any other failure lets the
 # call through in Claude Code.
 if [[ "$mode" == 'claude' || "$mode" == 'cursor' ]] && ! command -v jq >/dev/null 2>&1; then
     printf 'ability-gate: jq is not installed, so WordPress ability calls are blocked. See docs/development.md.\n' >&2
     exit 2
+fi
+
+# The switch is read from the client's environment only, never from .env,
+# which the agent can edit.
+if [[ "${ABILITY_GATE:-}" == 'off' ]]; then
+    case "$mode" in
+        claude) exit 0 ;;
+        cursor) printf '{"permission":"allow"}\n'; exit 0 ;;
+    esac
 fi
 
 case "$mode" in
@@ -76,14 +100,16 @@ case "$mode" in
         ;;
 
     claude)
+        # Claude Code sends snake_case keys; Grok Build sends camelCase.
         payload="$(cat)"
-        tool="$(hook_field '.tool_name')"
-        if [[ -n "$tool" && "$tool" != *mcp-adapter-execute-ability ]]; then
+        tool="$(hook_field '(.tool_name // .toolName)')"
+        kind="$(gated_tool "$tool")"
+        if [[ -n "$tool" && -z "$kind" ]]; then
             exit 0
         fi
         ability=''
-        [[ -z "$tool" ]] || ability="$(hook_field '.tool_input.ability_name')"
-        [[ "$(classify "$ability")" == 'read' ]] && exit 0
+        [[ -z "$tool" ]] || ability="$(hook_field '(.tool_input // .toolInput) | .ability_name?')"
+        [[ "$kind" == 'execute' && "$(classify "$ability")" == 'read' ]] && exit 0
         jq -n --arg reason "$(reason "$ability")" '{
             hookSpecificOutput: {
                 hookEventName: "PreToolUse",
@@ -96,14 +122,15 @@ case "$mode" in
     cursor)
         payload="$(cat)"
         tool="$(hook_field '.tool_name')"
-        if [[ -n "$tool" && "$tool" != *mcp-adapter-execute-ability ]]; then
+        kind="$(gated_tool "$tool")"
+        if [[ -n "$tool" && -z "$kind" ]]; then
             printf '{"permission":"allow"}\n'
             exit 0
         fi
         # Cursor passes tool_input as a JSON string.
         ability=''
         [[ -z "$tool" ]] || ability="$(hook_field '.tool_input | (fromjson? // .) | .ability_name?')"
-        if [[ "$(classify "$ability")" == 'read' ]]; then
+        if [[ "$kind" == 'execute' && "$(classify "$ability")" == 'read' ]]; then
             printf '{"permission":"allow"}\n'
         else
             jq -n --arg reason "$(reason "$ability")" \

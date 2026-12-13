@@ -12,8 +12,8 @@ claude                        # or: codex
 ./bin/audit                   # the writes agents made
 ```
 
-For Cursor, add the printed URL and header in
-[MCP settings](../docs/codex.md#cursor).
+For [Grok Build](../docs/grok.md) or [Cursor](../docs/cursor.md), use the URL
+and header from `./bin/connect --print`.
 
 | Example | Covers | Writes |
 |---------|--------|--------|
@@ -25,10 +25,9 @@ For Cursor, add the printed URL and header in
 | [plugins.md](plugins.md) | Installed plugins, state, available updates | None |
 | [site-development.md](site-development.md) | A Services section on the existing architecture | Drafts, gate asks |
 
-Reads (`get-*`, `rest-get`, `preview-post-update`, `core/get-*`) run freely.
-Every other ability changes the site; in Claude Code and Cursor the approval
-gate asks before each call, naming the ability
-([docs/security.md](../docs/security.md#the-approval-gate)).
+The examples assume the default [approval gate](../docs/approval-gate.md)
+in a trusted project. Listed reads pass. Other abilities prompt, including
+three [core reads](../docs/abilities.md#wordpress-core). Codex uses its own policy.
 
 Each prompt takes several tool calls: a discovery or schema lookup, then the
 work ([docs/architecture.md](../docs/architecture.md#why-three-tools-and-not-thirty)).

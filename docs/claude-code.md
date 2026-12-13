@@ -14,8 +14,8 @@ Register the local WordPress MCP endpoint, then verify it from Claude Code.
 4. [Verify](#verify-the-connection): `claude mcp get wordpress`, then `/mcp` in
    the session.
 
-Other clients: [Codex and Cursor](codex.md). How the pieces fit:
-[ai-skills.md](ai-skills.md).
+Other clients: [Codex](codex.md), [Grok Build](grok.md), [Cursor](cursor.md). How the pieces fit:
+[agent-skills.md](agent-skills.md).
 
 ## The registration
 
@@ -92,13 +92,13 @@ wordpress:
     Authorization: Basic ...
 ```
 
-In a session, `/mcp` lists three tools. They discover and execute the site's
-abilities ([architecture](architecture.md#why-three-tools-and-not-thirty)).
+In a session, `/mcp` lists four tools: the adapter's three meta-tools and MS WP Abilities' confirmation tool ([architecture](architecture.md#why-three-tools-and-not-thirty)).
 
 ```
 mcp__wordpress__mcp-adapter-discover-abilities
 mcp__wordpress__mcp-adapter-get-ability-info
 mcp__wordpress__mcp-adapter-execute-ability
+mcp__wordpress__execute-ability-with-confirmation
 ```
 
 Selected-client end-to-end check: `./bin/test agent --agent claude-code`.
@@ -107,13 +107,14 @@ The same suite supports Cursor and Codex; only one selected CLI is required.
 ## The approval gate
 
 - `.claude/settings.json` registers `bin/ability-gate` as a `PreToolUse` hook on
-  `mcp-adapter-execute-ability`.
-- Reads run without asking; every write ability opens a permission prompt
-  naming the ability and the connected login.
+  `mcp-adapter-execute-ability` and `execute-ability-with-confirmation`.
+- Listed reads pass by default. Every write ability opens a permission prompt
+  naming the ability and the connected login. The plugin can also show a
+  separate form for eight abilities.
 - Claude Code loads project hooks only once the workspace is trusted; `/hooks`
   lists them.
 
-Read set, limits, and the audit log: [security.md](security.md#the-approval-gate).
+Details: [approval-gate.md](approval-gate.md).
 
 ## Headless use
 
@@ -137,35 +138,8 @@ the adapter, and omits the interactive project hook. Its implementation is
 
 ## WordPress agent skills
 
-A curated subset of
-[WordPress/agent-skills](https://github.com/WordPress/agent-skills)
-(GPL-2.0-or-later) is vendored into `.claude/skills/`, with per-skill links in `.agents/skills/`, so
-Claude Code, Cursor, and Codex share one pack:
-
-| Skill | Role |
-|-------|------|
-| `wordpress-router` | Classify the task and route to a domain skill |
-| `wp-project-triage` | Detect project type, tooling, versions |
-| `wp-block-development` | Gutenberg blocks |
-| `wp-block-themes` | Block themes, `theme.json`, templates |
-| `wp-patterns` | Block patterns |
-| `wp-plugin-development` | Plugin architecture, hooks, security |
-| `wp-rest-api` | REST routes, schema, auth |
-| `wp-wpcli-and-ops` | WP-CLI and ops |
-| `wp-abilities-api` | Abilities API registration and consumption |
-| `wp-abilities-audit` | Audit REST surface for Abilities registrations |
-| `wp-abilities-verify` | Verify Abilities registrations |
-
-The pack uses Docker Compose and MCP, not `wp-env`, `wp-playground`, or
-`blueprint`. Site work uses MCP abilities and `./bin/wp`
-([CLAUDE.md](../CLAUDE.md)). Agent index:
-[AGENTS.md](AGENTS.md).
-
-Refresh from upstream with the `npx skills add` command in
-[development.md](development.md#agent-skills-vendored), or clone upstream and
-run `skillpack-build.mjs` / `skillpack-install.mjs` with
-`--targets=claude,cursor` and the same `--skills=` list. Confirm with
-`claude /skills` (or Cursor's skill list) from the repository root.
+Open `/skills` in Claude Code from the repository root. The
+[shared skill list](agent-skills.md#included-skills) describes all 12 skills.
 
 ## Remove the connection
 

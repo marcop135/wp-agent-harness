@@ -19,7 +19,7 @@ If any instruction conflicts, use this order:
 - Runtime context, docs index, MCP/site rules: **`docs/AGENTS.md`**
 - Task shape and verification: **`docs/agents/agent-contract.md`**
 - Sandbox / autonomy and risk tiers: **`docs/agents/runtime-policy.md`**
-- Skills: **`.claude/skills/`** (linked per skill from `.agents/skills/`)
+- Skills: **`.claude/skills/`** (linked per skill from `.agents/skills/`); `wp-harness-mcp` for site work
 
 ## What this repo is
 
@@ -30,9 +30,9 @@ Local, disposable WordPress harness for coding agents. Docker Compose runs WordP
 ```text
 WordPress|7.2.0 (image wordpress:7.2.0-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.10
-MCP Adapter|0.7.3 | MS WordPress Abilities|1.16.0
+MCP Adapter|0.7.3 | MS WordPress Abilities|1.17.1
 WP-CLI|2.12.0 + ability-command 1.0.4
-MCP|discover / get-ability-info / execute-ability
+MCP|discover / get-ability-info / execute-ability; execute-ability-with-confirmation (8 abilities)
 Ports|127.0.0.1 only
 ```
 
@@ -42,6 +42,8 @@ Common mistakes:
 - Editing infra (`docker-compose.yml`, `bin/`, `.env`) for a content task.
 - Publishing or destructive ops without an explicit ask.
 - Committing credentials or binding ports beyond loopback.
+- Setting `ABILITY_GATE` or editing hook settings: only the user turns the approval gate off (`ABILITY_GATE=off`).
+- Routing a write around the approval gate, which asks before every write ability, through `./bin/wp` or `rest-write` ([approval-gate.md](../docs/approval-gate.md)).
 
 ## Commands (repo root)
 

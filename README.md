@@ -12,31 +12,27 @@
 [![MariaDB 11.8.10](https://img.shields.io/badge/MariaDB-11.8.10-C3363F.svg)](https://mariadb.org/)
 [![Docker Compose v2](https://img.shields.io/badge/Docker_Compose-v2-2496ED.svg)](https://docs.docker.com/compose/)
 [![MCP Adapter 0.7.3](https://img.shields.io/badge/MCP_Adapter-0.7.3-555.svg)](https://github.com/WordPress/mcp-adapter)
-[![MS Abilities 1.16.0](https://img.shields.io/badge/MS_Abilities-1.16.0-555.svg)](https://github.com/miriamschwab/ms-wp-abilities)
+[![MS Abilities 1.17.1](https://img.shields.io/badge/MS_Abilities-1.17.1-555.svg)](https://github.com/miriamschwab/ms-wp-abilities)
 
-A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor coding agents.
+A local disposable WordPress site in Docker for Claude Code, Codex, and Grok Build coding agents. Cursor still works.
 
 - Setup and reset: `./bin/setup` builds it, `./bin/reset` starts fresh.
-- MCP out of the box, unlike [`wp-env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) or [Playground](https://wordpress.org/playground/).
-- Every change requires approval in Claude Code and Cursor. All attempted changes are logged; an upload appears as `rest:ms-wp-abilities/v1/upload`, a failed one does not.
-- Built on the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/), with 32 abilities from [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) and WordPress core. All versions are pinned.
+- The [MCP Adapter](https://github.com/WordPress/mcp-adapter) exposes [WordPress abilities](docs/abilities.md) to your agent.
+- By default, the [approval gate](docs/approval-gate.md) asks before writes in trusted Claude Code, Grok Build, and Cursor projects. Codex uses its own approval policy.
 
-Development only: localhost, disposable data, no production data.
-
-The [website](https://wpagent.marcopontili.com) shows the setup output and the approval
-prompt you will answer, before you install anything.
+Use disposable data. WordPress and MariaDB listen on localhost only.
 
 ## What you get
 
 | Feature                                                   | What it does                                         |
 | --------------------------------------------------------- | ---------------------------------------------------- |
 | [Local WordPress](docs/architecture.md#wordpress)         | WordPress 7.2 and MariaDB in Docker, localhost only  |
-| [Abilities](docs/abilities.md)                            | 32 actions on posts, pages, media, plugins, and REST |
-| [Write approval](docs/security.md#the-approval-gate)      | You approve every change; reads run freely           |
-| [Audit log](docs/security.md#the-audit-log)               | Every change an agent made or tried                  |
+| [Abilities](docs/abilities.md)                            | 35 abilities: 29 from MS WP Abilities and 6 from WordPress core |
+| [Write approval](docs/security.md#the-approval-gate)      | Which calls prompt for approval in each client           |
+| [Audit log](docs/security.md#the-audit-log)               | Recorded write attempts and confirmation outcomes                  |
 | [Reset and seed](docs/development.md#commands)            | Clean rebuild, sample content                        |
-| [Tests](docs/development.md#testing)                      | Four neutral layers plus one selected-agent CLI test        |
-| [Agent skills](docs/development.md#agent-skills-vendored) | WordPress conventions for blocks, themes, plugins    |
+| [Tests](docs/development.md#testing)                      | Four client-neutral layers and one CLI test        |
+| [Agent skills](docs/agent-skills.md) | 12 skills for site work and WordPress development    |
 
 ## Quick start
 
@@ -47,8 +43,9 @@ git clone https://github.com/marcop135/wp-agent-harness.git
 cd wp-agent-harness
 ./bin/setup
 ./bin/status
-./bin/connect && claude
 ```
+
+For Claude Code, run `./bin/connect && claude`.
 
 The site runs at `http://localhost:8080`. You log in to wp-admin as `admin`,
 with the password stored as `WP_ADMIN_PASSWORD` in `.env`.
@@ -56,7 +53,7 @@ with the password stored as `WP_ADMIN_PASSWORD` in `.env`.
 To connect as a lower-privileged login instead of the administrator, run
 `./bin/connect --role publisher` ([agent roles](docs/security.md#agent-roles)).
 
-For Codex and Cursor, see the [setup guide](docs/codex.md).
+Other clients: [Codex](docs/codex.md), [Grok Build](docs/grok.md), and [Cursor](docs/cursor.md).
 
 ## What to ask your agent
 
@@ -92,21 +89,45 @@ flowchart TB
 
 ## Docs
 
-The [website](https://wpagent.marcopontili.com) has the setup output, the approval prompt, and a FAQ.
+The [project website](https://wpagent.marcopontili.com) shows sample `./bin/setup` output, an example write-approval prompt, and answers to common questions.
 
-| Doc                                        | Covers                                                  |
-| ------------------------------------------ | ------------------------------------------------------- |
-| [Development](docs/development.md)         | Requirements, commands, versions, URLs, configuration   |
-| [Abilities](docs/abilities.md)             | Every ability, what it does, and whether it asks first  |
-| [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
-| [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
-| [Codex and Cursor](docs/codex.md)          | MCP setup for Codex and Cursor                          |
-| [AI skills](docs/ai-skills.md)             | Agent instructions, MCP, and skills: what lives where   |
-| [Live site](docs/remote-site.md)           | Pointing an agent at a remote site, outside the harness |
-| [Security](docs/security.md)               | Threat model, bindings, credentials                     |
-| [Troubleshooting](docs/troubleshooting.md) | Common failure modes                                    |
-| [Agents](docs/AGENTS.md)                   | Agent index and domain rules                            |
-| [Examples](examples/README.md)             | Worked prompts                                          |
+### Getting started
+
+| Doc                                                             | Covers                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Development](docs/development.md)                                   | Requirements, commands, configuration, and test layers 0-4                       |
+| [Architecture](docs/architecture.md)                                 | Stack, MCP meta-tools, project structure                                    |
+
+### Agents
+
+| Doc                                                             | Covers                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Agents](docs/AGENTS.md)                                             | Repository context, commands, and operating rules                                                |
+| [Agent contract](docs/agents/agent-contract.md)                      | Task structure, Git workflow, and verification requirements            |
+| [Runtime policy](docs/agents/runtime-policy.md)                      | Risk tiers; when to auto-run vs confirm                                     |
+| [Client matrix](docs/agents/README.md#tool-loading-matrix)           | Entry files, skills, MCP wiring, gate, and test layer per client            |
+| [Claude Code](docs/claude-code.md)                                   | Claude MCP registration, scopes, skills                                     |
+| [Codex](docs/codex.md)                                               | Codex MCP setup                                                             |
+| [Grok Build](docs/grok.md)                                           | Grok Build MCP setup                                                        |
+| [Cursor](docs/cursor.md)                                             | Cursor MCP setup                                                            |
+| [Agent skills](docs/agent-skills.md)                                | 12 bundled skills, what each does, and when to use it                       |
+| [Approval gate](docs/approval-gate.md)                               | What asks before a write: the harness hook and the plugin's form            |
+| [Turn the gate off](docs/approval-gate.md#turn-the-harness-gate-off) | ABILITY_GATE=off for trusted local or live-site use, and what still prompts |
+
+### Site work
+
+| Doc                                                             | Covers                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Abilities](docs/abilities.md)                                       | Every ability, what it does, and whether it asks first                      |
+| [Examples](examples/README.md)                               | Worked prompts                                                              |
+| [Live site](docs/remote-site.md)                                     | Pointing an agent at a remote site, outside the harness                     |
+
+### Security and troubleshooting
+
+| Doc                                                             | Covers                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [Security](docs/security.md)                                         | Threat model, bindings, credentials                                         |
+| [Troubleshooting](docs/troubleshooting.md)                           | Common failure modes                                                        |
 
 ## Contributing
 

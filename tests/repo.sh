@@ -131,9 +131,12 @@ suite 'Repository: write approval gate'
 
 # Pin the login file so a local ./bin/connect does not change the results.
 export ABILITY_GATE_LOGIN_FILE=/nonexistent
+unset ABILITY_GATE
 gate() { printf '%s' "$2" | bash bin/ability-gate "$1" 2>/dev/null; }
 execute() { printf '{"tool_name":"mcp__wordpress__mcp-adapter-execute-ability","tool_input":{"ability_name":"%s","parameters":{}}}' "$1"; }
 execute_cursor() { printf '{"tool_name":"mcp-adapter-execute-ability","tool_input":"{\\"ability_name\\":\\"%s\\"}"}' "$1"; }
+confirm() { printf '{"tool_name":"mcp__wordpress__execute-ability-with-confirmation","tool_input":{"ability_name":"%s","parameters":{}}}' "$1"; }
+confirm_cursor() { printf '{"tool_name":"execute-ability-with-confirmation","tool_input":"{\\"ability_name\\":\\"%s\\"}"}' "$1"; }
 
 for ability in "$ABILITY_NS/get-posts" "$ABILITY_NS/rest-get" "$ABILITY_NS/get-custom-css" "miriamschwab/get-posts" "miriamschwab/get-custom-css" "$ABILITY_NS/preview-post-update" core/get-site-info; do
     assert_eq "gate lets the read $ability through (Claude Code)" '' "$(gate claude "$(execute "$ability")")"
@@ -150,6 +153,51 @@ for ability in "$ABILITY_NS/create-post" "$ABILITY_NS/apply-post-update" "$ABILI
     assert_eq "gate asks before ${ability:-an unnamed ability} (Cursor)" 'ask' \
         "$(gate cursor "$(execute_cursor "$ability")" | jq -r '.permission')"
 done
+
+# MS WP Abilities 1.17 runs eight abilities only through its confirmation tool.
+# The gate asks before every call to it, whatever the ability.
+for ability in "$ABILITY_NS/trash-post" "$ABILITY_NS/apply-post-update" "$ABILITY_NS/get-posts" ''; do
+    assert_eq "gate asks before the confirmation tool runs ${ability:-an unnamed ability} (Claude Code)" 'ask' \
+        "$(gate claude "$(confirm "$ability")" | jq -r '.hookSpecificOutput.permissionDecision')"
+    assert_eq "gate asks before the confirmation tool runs ${ability:-an unnamed ability} (Cursor)" 'ask' \
+        "$(gate cursor "$(confirm_cursor "$ability")" | jq -r '.permission')"
+done
+
+# ABILITY_GATE=off, exactly, turns the gate off; any other value keeps it on.
+assert_eq 'ABILITY_GATE=off passes a write (Claude Code)' '' \
+    "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE=off bash bin/ability-gate claude 2>/dev/null)"
+assert_eq 'ABILITY_GATE=off passes the confirmation tool (Claude Code)' '' \
+    "$(confirm "$ABILITY_NS/trash-post" | ABILITY_GATE=off bash bin/ability-gate claude 2>/dev/null)"
+assert_eq 'ABILITY_GATE=off allows a write (Cursor)' 'allow' \
+    "$(execute_cursor "$ABILITY_NS/create-post" | ABILITY_GATE=off bash bin/ability-gate cursor 2>/dev/null | jq -r '.permission')"
+for value in OFF Off 0 false ' off' 'off ' ''; do
+    assert_eq "ABILITY_GATE='$value' keeps the gate on (Claude Code)" 'ask' \
+        "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE="$value" bash bin/ability-gate claude 2>/dev/null \
+            | jq -r '.hookSpecificOutput.permissionDecision')"
+    assert_eq "ABILITY_GATE='$value' keeps the gate on (Cursor)" 'ask' \
+        "$(execute_cursor "$ABILITY_NS/create-post" | ABILITY_GATE="$value" bash bin/ability-gate cursor 2>/dev/null \
+            | jq -r '.permission')"
+done
+assert_eq 'ABILITY_GATE=off still blocks with exit 2 when jq is missing' '2' \
+    "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE=off PATH="$REPO_ROOT/.no-such-dir" "$BASH" bin/ability-gate claude \
+        >/dev/null 2>&1; echo $?)"
+
+# Grok Build runs the same hook through its Claude compatibility: camelCase
+# keys and server__tool names.
+grok_payload() {
+    jq -nc --arg t "$1" --arg a "$2" \
+        '{hookEventName:"pre_tool_use",hook_event_name:"PreToolUse",toolName:$t,toolInput:{ability_name:$a,parameters:{}}}'
+}
+assert_eq 'gate lets a read through (Grok Build)' '' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-execute-ability "$ABILITY_NS/get-posts")")"
+assert_eq 'gate asks before a write (Grok Build)' 'ask' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-execute-ability "$ABILITY_NS/create-post")" \
+        | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq 'gate asks before the confirmation tool (Grok Build)' 'ask' \
+    "$(gate claude "$(grok_payload wordpress__execute-ability-with-confirmation "$ABILITY_NS/trash-post")" \
+        | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq 'gate ignores the discovery meta-tools (Grok Build)' '' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-discover-abilities '')")"
 
 for payload in '' '{invalid' '{}' 'null' '[]' '{"tool_name":42}' \
                '{"tool_name":""}' '{"tool_name":"discovery"} {}'; do
@@ -228,7 +276,8 @@ assert_eq 'gate asks on an unreadable payload' 'ask' \
     "$(gate claude '{"tool_name":"mcp__wordpress__mcp-adapter-execute-ability"}' | jq -r '.hookSpecificOutput.permissionDecision')"
 assert_eq 'gate ignores the discovery meta-tools' '' \
     "$(gate claude '{"tool_name":"mcp__wordpress__mcp-adapter-discover-abilities","tool_input":{}}')"
-assert_eq 'Claude Code settings wire the gate to execute-ability' 'mcp__.*__mcp-adapter-execute-ability' \
+assert_eq 'Claude Code settings wire the gate to execute-ability and the confirmation tool' \
+    '__(mcp-adapter-execute-ability|execute-ability-with-confirmation)$' \
     "$(jq -r '.hooks.PreToolUse[0].matcher' .claude/settings.json)"
 assert_eq 'Cursor hooks run the gate fail-closed' 'true' \
     "$(jq -r '.hooks.beforeMCPExecution[0].failClosed' .cursor/hooks.json)"
@@ -245,7 +294,8 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
          .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/1-bug.yml \
          .github/ISSUE_TEMPLATE/2-feature.yml .github/ISSUE_TEMPLATE/3-question.yml \
          .cursor/AGENTS.md .cursor/hooks.json .claude/settings.json .codex/config.toml \
-         docs/AGENTS.md docs/abilities.md docs/ai-skills.md docs/architecture.md docs/claude-code.md docs/codex.md docs/development.md \
+         .claude/skills/wp-harness-mcp/SKILL.md \
+         docs/README.md docs/AGENTS.md docs/abilities.md docs/approval-gate.md docs/agent-skills.md docs/architecture.md docs/claude-code.md docs/codex.md docs/cursor.md docs/development.md docs/grok.md \
          docs/remote-site.md docs/security.md docs/troubleshooting.md \
          docs/agents/README.md docs/agents/agent-contract.md docs/agents/runtime-policy.md \
          .github/brand/README.md .github/brand/brand.config.json .github/brand/render.mjs \
@@ -274,6 +324,11 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
         _record_fail "$f is tracked" "$(git check-ignore -v "$f" 2>/dev/null || echo 'not in the index')"
     fi
 done
+
+assert_ok 'wp-harness-mcp discovery link is tracked' \
+    git ls-files --error-unmatch .agents/skills/wp-harness-mcp
+assert_ok 'wp-harness-mcp discovery link resolves to the canonical skill' \
+    cmp .claude/skills/wp-harness-mcp/SKILL.md .agents/skills/wp-harness-mcp/SKILL.md
 
 shopt -s nullglob
 site_styles=(site/styles.*.css)

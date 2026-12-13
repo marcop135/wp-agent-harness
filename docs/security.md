@@ -5,9 +5,9 @@ Use the harness only for local development with disposable data.
 ## At a glance
 
 - The agent connects as a WordPress **administrator** unless you pick another
-  [role](#agent-roles). That includes installing plugins and writing to any REST
-  route, so treat the MCP endpoint like the admin password.
-- In Claude Code and Cursor, [every write asks you first](#the-approval-gate).
+  [role](#agent-roles). That includes installing plugins and writing to permitted REST
+  routes, so treat the MCP endpoint like the admin password.
+- By default in trusted Claude Code, Grok Build, and Cursor projects, [every write asks you first](#the-approval-gate).
   Codex has no such hook here.
 - The shell is outside all of this. `./bin/wp` and `curl` go through the
   client's own command approval. The gate approves issuing an upload link; that
@@ -20,7 +20,7 @@ Controls apply at each step of the request path:
 
 | Hop | Control | Enforced by |
 |-----|---------|-------------|
-| [Your Agent](#your-agent) | [Approval gate](#the-approval-gate): reads pass, writes ask | `bin/ability-gate`, Claude Code and Cursor only |
+| [Your Agent](#your-agent) | [Approval gate](#the-approval-gate): listed reads pass, other abilities prompt | `bin/ability-gate`, Claude Code, Grok Build, and Cursor only |
 | [MCP Adapter](#mcp-adapter) | [Application Password](#application-passwords) login; [loopback-only](#localhost-binding) ports | WordPress core; Compose, `./bin/setup`, `./bin/status` |
 | [Abilities API](#abilities-api) | [Capability checks and the hard-block list](#capability-checks-and-the-hard-block-list); [agent roles](#agent-roles) | WordPress, MS WP Abilities |
 | [WordPress](#wordpress) | [Audit log](#the-audit-log); disposable state | MS WP Abilities; `./bin/reset` |
@@ -35,41 +35,16 @@ As administrator, the agent can:
 - **install and activate plugins from wordpress.org**, which is arbitrary code
   execution in the WordPress container
 - **update plugins and themes**
-- **call `rest-write`**: POST, PUT, PATCH or DELETE on any registered REST route,
+- **call `rest-write`**: POST, PUT, PATCH or DELETE on permitted REST routes,
   including routes other plugins add
 
 ## Your Agent
 
 ### The approval gate
 
-MS WP Abilities requests confirmation but cannot verify that a human gave it.
-Its two-step content update (`preview-post-update`, then `apply-post-update`)
-and instruction to announce `rest-write` do not prevent an agent from writing,
-including after prompt injection through content or a tool response.
-
-`bin/ability-gate` checks each `mcp-adapter-execute-ability` call in the client:
-
-| Client | Wiring | Write call |
-|--------|--------|------------|
-| Claude Code | `PreToolUse` hook in `.claude/settings.json` | asks you, naming the action and the WordPress user it runs as |
-| Cursor | `beforeMCPExecution` hook in `.cursor/hooks.json`, fail-closed | asks you, naming the action and the WordPress user it runs as |
-| Codex | none | Codex's own approval policy applies |
-
-| Call | Result |
-|------|--------|
-| A listed read, including `rest-get` and `preview-post-update` | passes |
-| Any write ability, any ability from another plugin, any call the gate cannot parse | asks |
-
-The read list mirrors the pinned plugin's policy table, and
-`tests/integration.sh` fails if the two disagree.
-
-The prompt names the login each client last connected as. `./bin/connect`
-records it in `.secrets/mcp-login` for Claude Code, and `--print` in
-`.secrets/mcp-login-print` for Cursor; with no file it names `WP_ADMIN_USER`.
-It is a label, not a credential check.
-
-Project hooks run only in a trusted workspace. Check that the client loaded
-them (Claude Code: `/hooks`).
+The [approval gate](approval-gate.md) runs in the client. The plugin can also
+show a confirmation form for eight abilities. A client without form support
+can run them without that second prompt.
 
 ## MCP Adapter
 
@@ -97,8 +72,8 @@ unset WORDPRESS_MCP_BASIC_AUTH   # if you exported it from --print
 
 Where the header is exposed:
 
-- `./bin/connect --print` writes the live Basic auth header to stdout (Codex and
-  Cursor need it). Keep it out of tickets and logs; clear it from shell history
+- `./bin/connect --print` writes the live Basic auth header to stdout for Codex,
+  Grok Build, and Cursor. Keep it out of tickets and logs; clear it from shell history
   on shared machines.
 - `claude mcp add --header` puts the header on the process argv briefly. Do not
   run `./bin/connect` on a multi-user host you do not trust.
@@ -163,7 +138,7 @@ what the agent can do in every client. Connect as one:
 
 ```bash
 ./bin/connect --role publisher            # Claude Code
-./bin/connect --print --role publisher    # Codex, Cursor
+./bin/connect --print --role publisher    # Codex, Grok Build, Cursor
 ```
 
 The first connect creates the login and its Application Password.
@@ -209,7 +184,7 @@ add_filter( 'mcp_adapter_execute_ability_capability', fn() => 'edit_posts' );
 MS WP Abilities records every write-ability call in the `mswpa_write_log`
 option at the start of execution, so calls refused by a permission check or the
 hard-block list are recorded too. Each entry holds the ability, the user, the
-time and identifiers such as `post_id` or `slug`. A successful upload adds a
+time and identifiers such as `post_id` or `slug`. Since 1.17 it also records the confirmation outcome ([approval-gate.md](approval-gate.md#the-plugins-confirmation-form)). A successful upload adds a
 `rest:ms-wp-abilities/v1/upload` entry with the media `ID`; failed uploads are
 not logged. Content is never stored. The
 log keeps the last 100 entries; `./bin/audit` prints it.
@@ -254,4 +229,4 @@ Integration changes must preserve these controls.
 Issues in the MCP Adapter or MS WP Abilities belong upstream:
 
 - https://github.com/WordPress/mcp-adapter/security
-- MS WP Abilities: tracker linked in [NOTICE](../NOTICE)
+- https://github.com/miriamschwab/ms-wp-abilities/security

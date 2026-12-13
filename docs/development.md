@@ -17,7 +17,7 @@ Requirements, commands, configuration, and tests for the local harness.
 
 ```bash
 ./bin/start                  # bring the stack up
-# Work through your connected Claude Code, Cursor, or Codex agent.
+# Work through your connected agent.
 ./bin/status                 # when something looks wrong
 ./bin/test                   # client-neutral checks before committing
 ./bin/stop                   # done for the day
@@ -36,14 +36,14 @@ Re-run `./bin/setup` to apply `.env` changes without deleting content.
 | `./bin/status` | Health of containers, WordPress, abilities, the MCP endpoint and the Claude Code registration. |
 | `./bin/logs` | Docker logs. `-f wordpress` follows one service; `--debug` shows WordPress's PHP debug log. |
 | `./bin/test` | Client-neutral layers 0-3. Add `--agent codex`, `--agent claude-code`, or `--agent cursor` for layer 4. `repo`, `smoke`, `integration`, or `agent` selects a suite. |
-| `./bin/connect` | Register MCP with Claude Code. `--remove` unregisters. `--print` shows the URL, header and `WORDPRESS_MCP_BASIC_AUTH` export for Codex and Cursor (no Claude needed). |
+| `./bin/connect` | Register MCP with Claude Code. `--remove` unregisters. `--print` shows the URL, header and `WORDPRESS_MCP_BASIC_AUTH` export for Codex, Grok Build, and Cursor. |
 | `./bin/wp` | WP-CLI inside the container, e.g. `./bin/wp ability list`. |
 | `./bin/seed` | Add demo content for the example prompts: pages, posts, a draft to restructure, and images with missing alt text. `--remove` deletes exactly what it added. |
 | `./bin/audit` | Write abilities agents have called, newest first, from MS WP Abilities' audit log. A count shows more entries; `--json` prints the raw log. |
-| `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([security.md](security.md#the-approval-gate)). `classify <ability>` prints `read` or `write`. |
+| `./bin/ability-gate` | The write approval gate, run by the Claude Code, Grok Build, and Cursor hooks ([approval-gate.md](approval-gate.md)). `classify <ability>` prints `read` or `write`. |
 
 After reset, re-register [Claude Code](claude-code.md#quick-start), re-export
-the header for [Codex](codex.md#codex), or replace it in [Cursor](codex.md#cursor).
+the header for [Codex](codex.md#codex), or update it in [Grok Build](grok.md) or [Cursor](cursor.md).
 
 `make help` lists the same commands as Make targets.
 
@@ -93,8 +93,8 @@ inline in [`.env.example`](../.env.example). Current pins: [Versions](#versions)
 | 0 Repository | `tests/repo.sh` | `.gitignore`, no secrets tracked, scripts parse, documented files tracked, pins in this file match `.env.example`, loopback bindings, approval gate decisions |
 | 1 Infrastructure | `tests/smoke.sh` | Compose config, services, health, loopback ports, `.env` |
 | 2 WordPress / Abilities | `tests/smoke.sh` | WordPress ≥ 6.9, plugins at pinned versions, abilities registered, `wp ability run` |
-| 3 MCP protocol | `tests/integration.sh` | Auth, session lifecycle, tool discovery and execution, content cycle, gate against the plugin's policy table, audit log |
-| 4 Selected agent | `tests/agent.sh` | Claude Code, Cursor, or Codex calls MCP; WP-CLI independently checks the database |
+| 3 MCP protocol | `tests/integration.sh` | Authentication, sessions, discovery, content edits, trash via the confirmation tool, image uploads, gate policy, audit log |
+| 4 Selected agent | `tests/agent.sh` | Claude Code, Codex, or Cursor inspects the site, creates a draft, reads it back, and edits it over MCP. WP-CLI checks the database |
 
 Before merge or release, pass layers 0-3 and layer 4 with one selected CLI.
 Use `codex`, `claude-code`, or `cursor`. A missing CLI, exhausted quota, or failed
@@ -106,7 +106,7 @@ Agent tests use only the local WordPress MCP server and uniquely named draft pag
 CLI configuration and auth files are temporary and restricted to the test process.
 Codex disables shell execution and pre-approves only the local adapter execution tool.
 Claude Code omits the interactive project hook; Cursor uses a temporary MCP workspace.
-WP-CLI verifies the draft, read-back, edit, and trash, then deletes the test page.
+WP-CLI verifies the draft, read-back, and edit, then deletes the test page.
 No client-specific run is required in CI; the selected-client result is recorded in the PR.
 
 ## WP-CLI, without MCP
@@ -128,7 +128,7 @@ Ability commands:
 ./bin/wp ability list --fields=name,label
 ./bin/wp ability get core/get-site-info
 ./bin/wp ability can-run core/get-site-info --user=admin
-./bin/wp ability validate <name> --input='{"title":"Test"}'  # <name>: create-post's full name from the list
+./bin/wp ability validate ms-wp-abilities/create-post --input='{"title":"Test"}'
 ./bin/wp ability run core/get-site-info --user=admin
 ./bin/wp ability category list
 ```
@@ -166,7 +166,7 @@ curl -sS -X POST "$ENDPOINT" --user "$CREDS" \
   -H 'Content-Type: application/json' -H "Mcp-Session-Id: $SESSION" \
   -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 
-# 3. list the three meta-tools
+# 3. list the tools
 curl -sS -X POST "$ENDPOINT" --user "$CREDS" \
   -H 'Content-Type: application/json' -H "Mcp-Session-Id: $SESSION" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | jq
@@ -242,7 +242,7 @@ in the same debug log.
 | WP-CLI | 2.12.0 | GitHub release phar, SHA-512 verified |
 | `wp-cli/ability-command` | 1.0.4 | GitHub release tarball, SHA-256 verified (`WP_CLI_ABILITY_COMMAND_SHA256`) |
 | MCP Adapter | 0.7.3 | GitHub release ZIP, SHA-256 verified (`MCP_ADAPTER_SHA256`) |
-| MS WordPress Abilities | 1.16.0 | GitHub release ZIP, SHA-256 verified (`MS_WP_ABILITIES_SHA256`) |
+| MS WordPress Abilities | 1.17.1 | GitHub release ZIP, SHA-256 verified (`MS_WP_ABILITIES_SHA256`) |
 | Twenty Twenty-Five | 1.5 | wordpress.org |
 | MCP protocol | 2025-11-25 | negotiated default; the adapter also serves 2026-07-28, and 2025-06-18 / 2024-11-05 clients still connect via the 2025-11-25 schema |
 
@@ -272,7 +272,7 @@ skills are the only upstream source tree committed to this repository.
 | Variable | Source | Find the new version |
 |----------|--------|----------------------|
 | `MCP_ADAPTER_VERSION` / `MCP_ADAPTER_SHA256` | GitHub release ZIP | `gh release list --repo WordPress/mcp-adapter`; recompute the ZIP's SHA-256 |
-| `MS_WP_ABILITIES_VERSION` / `MS_WP_ABILITIES_SHA256` | GitHub release ZIP | `gh release list --repo <owner/repo>` (repository in [NOTICE](../NOTICE)); recompute SHA-256 |
+| `MS_WP_ABILITIES_VERSION` / `MS_WP_ABILITIES_SHA256` | GitHub release ZIP | `gh release list --repo miriamschwab/ms-wp-abilities`; recompute SHA-256 |
 | `WORDPRESS_IMAGE` | Docker Hub | `docker run --rm --entrypoint printenv wordpress:7.2-php8.3-apache WORDPRESS_VERSION` |
 | `MARIADB_IMAGE` | Docker Hub | the MariaDB LTS line |
 | `WP_CLI_VERSION` | GitHub release phar | `gh release list --repo wp-cli/wp-cli` |
@@ -310,7 +310,7 @@ purpose.
 Skills are committed under `.claude/skills/`, with one
 `.agents/skills/<name>` link per skill. Keep the curated list when refreshing;
 this harness uses Docker Compose and MCP. See
-[claude-code.md](claude-code.md#wordpress-agent-skills).
+[the skill list](agent-skills.md#included-skills).
 
 ```bash
 npx skills add WordPress/agent-skills \
@@ -328,6 +328,7 @@ npx skills add WordPress/agent-skills \
 ```
 
 Commit `.claude/skills/`; a new skill also gets its `.agents/skills/<name>` link.
+Keep the harness-maintained `wp-harness-mcp` skill when refreshing the upstream pack.
 
 ## Reuse as a template
 
@@ -336,12 +337,10 @@ Click **Use this template** on GitHub, then change three values in `.env`:
 ```bash
 COMPOSE_PROJECT_NAME=my-project   # Docker project and volume prefix
 WP_PORT=8081                      # and DB_PORT, if 3307 is taken
-WP_SITE_TITLE=My Project
+WP_SITE_TITLE="My Project"
 ```
 
-Then run `./bin/setup` and connect a client: `./bin/connect && claude` for
-Claude Code, [codex.md](codex.md) for Codex, `./bin/connect --print` for
-Cursor's MCP settings. Detail: [claude-code.md](claude-code.md).
+Then run `./bin/setup` and follow the [connection guide for your client](agents/README.md#tool-loading-matrix).
 
 ## Changing this repository
 

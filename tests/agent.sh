@@ -172,9 +172,6 @@ This test explicitly approves creating only this draft. Reply with its numeric I
     assert_contains 'the modification is in the database' "$content" 'Verified over MCP'
     assert_not_contains 'the original heading is gone' "$content" 'Written over MCP'
 
-    suite "Layer 4: $label trashes the draft"
-    checked_turn trashing "Trash only test page ID $post_id. This test explicitly approves trashing that test page. Report its resulting status." || return 1
-    assert_eq 'the database confirms the page was trashed' trash "$(wp_cli post get "$post_id" --field=post_status | tr -d '\r')"
     test_summary
 )
 

@@ -1,27 +1,20 @@
-# Agent workflow (cross-tool)
+# Agent workflow
 
-Shared workflow for Claude Code, Cursor, and Codex. Start with
-`docs/AGENTS.md` for repository rules, then use the task contract and risk tiers.
-
-| Doc | Purpose |
-| --- | --- |
-| [agent-contract.md](agent-contract.md) | Task template, git/changelog expectations, verification, cross-tool parity |
-| [runtime-policy.md](runtime-policy.md) | Risk tiers; when to auto-run vs confirm |
-| [AI skills map](../ai-skills.md) | Entry docs vs MCP vs coding skills |
-| [Codex](../codex.md) | Codex trust + `.codex/config.toml` + env auth |
-| [../AGENTS.md](../AGENTS.md) | Full docs index, commands, condensed domain rules |
-
-Root [`AGENTS.md`](../../AGENTS.md) mirrors the shared rules. Client entries are
-[`CLAUDE.md`](../../CLAUDE.md), [`.cursor/AGENTS.md`](../../.cursor/AGENTS.md),
-and [`.codex/config.toml`](../../.codex/config.toml). All clients share the
-WordPress skills in [`.claude/skills/`](../../.claude/skills/), linked from
-[`.agents/skills/`](../../.agents/skills/).
+Start with the [repository rules](../AGENTS.md). The [agent contract](agent-contract.md)
+covers tasks, verification, and Git. The [runtime policy](runtime-policy.md)
+explains when to ask for approval.
 
 ## Tool loading matrix
 
-| Tool | Entry files | Skills / MCP |
-| --- | --- | --- |
-| Claude Code | `CLAUDE.md`, root `AGENTS.md` | `.claude/skills/`; `./bin/connect` |
-| Cursor IDE | root `AGENTS.md`, `.cursor/AGENTS.md` | `.claude/skills/`, `.agents/skills/`; MCP from `--print` |
-| Cursor CLI | root `AGENTS.md`, `CLAUDE.md` | `.claude/skills/`, `.agents/skills/` |
-| Codex | root `AGENTS.md`, `.codex/config.toml` | `.agents/skills/`; MCP via `WORDPRESS_MCP_BASIC_AUTH` |
+Layer 4 tests a CLI against the local site. Grok Build can connect over MCP,
+but the test runner accepts only Claude Code, Codex, and Cursor CLI.
+
+| Tool | Entry files | Skills | MCP wiring | Approval gate | Layer 4 test |
+| --- | --- | --- | --- | --- | --- |
+| Claude Code | `CLAUDE.md` | `.claude/skills/` | `./bin/connect` ([claude-code.md](../claude-code.md)) | `.claude/settings.json` hook | `./bin/test --agent claude-code` |
+| Codex | root `AGENTS.md`, `.codex/config.toml` | `.agents/skills/` | `.codex/config.toml` with `WORDPRESS_MCP_BASIC_AUTH` ([codex.md](../codex.md)) | none; Codex's own approval policy | `./bin/test --agent codex` |
+| Grok Build | root `AGENTS.md`, `CLAUDE.md` | `.agents/skills/`, `.claude/skills/` | `[mcp_servers.wordpress]` in `~/.grok/config.toml` from `./bin/connect --print` ([grok.md](../grok.md)) | `.claude/settings.json` hook through Claude compatibility | No CLI test |
+| Cursor IDE | root `AGENTS.md`, `.cursor/AGENTS.md` | `.claude/skills/`, `.agents/skills/` | HTTP MCP from `./bin/connect --print` in Cursor settings ([cursor.md](../cursor.md)) | `.cursor/hooks.json` hook | Use Cursor CLI |
+| Cursor CLI | root `AGENTS.md`, `CLAUDE.md` | `.claude/skills/`, `.agents/skills/` | see [cursor.md](../cursor.md) | see [approval-gate.md](../approval-gate.md) | `./bin/test --agent cursor` |
+
+[Write approvals](../approval-gate.md) · [Bundled skills](../agent-skills.md)

@@ -1,6 +1,6 @@
-# Connecting Codex and Cursor
+# Connecting Codex
 
-Both clients use the local HTTP MCP endpoint. Claude Code is not required.
+Codex uses the local HTTP MCP endpoint. Claude Code is not required.
 
 ## Codex
 
@@ -36,28 +36,17 @@ directory is **trusted**.
   through Codex's own approval policy
   ([security.md](security.md#the-approval-gate)).
 
+## Grok Build
+
+Moved to [grok.md](grok.md).
+
 ## Cursor
 
-1. `./bin/setup` (once), then `./bin/connect --print` for the URL and header.
-2. In Cursor's MCP settings, add an HTTP server named `wordpress` with that
-   `url` and the `Authorization: Basic …` header.
-3. Open this repository as the workspace. Cursor reads
-   [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
-   `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
-4. Verify: ask the agent to discover WordPress abilities; it should see the
-   three `mcp-adapter-*` tools. Selected-client test: `./bin/test agent --agent cursor`.
-
-**Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
-`beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every
-write ability asks you first, naming the ability. Project hooks run only in a
-trusted workspace. Details: [security.md](security.md#the-approval-gate).
-
-`./bin/connect --print` writes a live Basic auth header to stdout: do not paste
-it into tickets or logs ([security.md](security.md#application-passwords)).
+Moved to [cursor.md](cursor.md).
 
 ## Troubleshooting
 
 For endpoint, authentication, and ability failures, use
 [Troubleshooting](troubleshooting.md#mcp-adapter). Agent files and skills are
-mapped in [AI skills](ai-skills.md); Claude Code has its own
+mapped in [Agent skills](agent-skills.md); Claude Code has its own
 [connection guide](claude-code.md).

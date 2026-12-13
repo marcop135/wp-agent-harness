@@ -7,6 +7,29 @@
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-13
+
+### Added
+
+- Support Grok Build: the approval gate reads its hook payload, and the docs show how to connect it ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
+- Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
+- Add `wp-harness-mcp` for site work through MCP with schema discovery and write approvals ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
+- Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Add docs/README.md as the docs table of contents and one client capability matrix ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
+
+### Changed
+
+- Pin [MS WP Abilities 1.17.1](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.1), which asks before eight hard-to-undo abilities in a form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Show each audit entry's confirmation outcome in `./bin/audit` ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Group the docs by topic in matching tables of contents in `README.md` and `docs/README.md`.
+- Give Grok Build and Cursor their own pages, docs/grok.md and docs/cursor.md ([#156](https://github.com/marcop135/wp-agent-harness/issues/156)).
+- Name Grok Build wherever the docs and llms.txt list clients and approval hooks ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
+- Drop the layer 4 trash turn; layer 3 trashes through the confirmation tool ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+
+### Security
+
+- Make the approval gate ask before every `execute-ability-with-confirmation` call ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+
 ## [0.18.1] - 2026-12-11
 
 ### Fixed
@@ -393,7 +416,7 @@
 
 ### Added
 
-- Agent docs: [`AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/AGENTS.md), [`docs/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/AGENTS.md), [`.cursor/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/.cursor/AGENTS.md), [`llms.txt`](https://github.com/marcop135/wp-agent-harness/blob/develop/llms.txt), [`docs/ai-skills.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/ai-skills.md), [`docs/agents/`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/agents/) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
+- Agent docs: [`AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/AGENTS.md), [`docs/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/AGENTS.md), [`.cursor/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/.cursor/AGENTS.md), [`llms.txt`](https://github.com/marcop135/wp-agent-harness/blob/develop/llms.txt), [`docs/ai-skills.md`](https://github.com/marcop135/wp-agent-harness/blob/995fcf7e75a66d716fb9be096db361fb872f98a6/docs/ai-skills.md), [`docs/agents/`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/agents/) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
 - Codex MCP: [`.codex/config.toml`](https://github.com/marcop135/wp-agent-harness/blob/develop/.codex/config.toml), [`docs/codex.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/codex.md); `./bin/connect --print` works without Claude and exports `WORDPRESS_MCP_BASIC_AUTH` ([#2](https://github.com/marcop135/wp-agent-harness/pull/2), [#54](https://github.com/marcop135/wp-agent-harness/issues/54)).
 - README hero/OG assets and static shields (WordPress, MariaDB, Docker Compose, MCP Adapter, MS Abilities) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
 

@@ -19,7 +19,7 @@ activation, and updates are writes checked by the approval gate.
 
 ```
 mcp-adapter/mcp-adapter.php          MCP Adapter             0.7.3   active
-ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.16.0  active
+ms-wp-abilities/ms-wp-abilities.php  MS WordPress Abilities  1.17.1  active
 ```
 
 - Only these two: provisioning removes the base image's Akismet and Hello Dolly
@@ -56,9 +56,10 @@ WordPress container.** Nothing in the chain vets what wordpress.org serves. Read
 - A plugin installed this way is not in `.env`, so `./bin/reset` will not bring
   it back. What should survive a reset belongs in the provisioning script.
 - There is no deactivate or delete ability, and `rest-write` hard-blocks
-  `DELETE` on `/wp/v2/plugins`. Use WP-CLI:
+  `DELETE` on `/wp/v2/plugins`. To remove a plugin, set `PLUGIN_SLUG` to
+  its name from the list above, then use WP-CLI:
 
 ```bash
-./bin/wp plugin deactivate <slug>
-./bin/wp plugin delete <slug>
+./bin/wp plugin deactivate "${PLUGIN_SLUG:?Set PLUGIN_SLUG first}" &&
+  ./bin/wp plugin delete "$PLUGIN_SLUG"
 ```

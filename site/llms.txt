@@ -1,6 +1,6 @@
 # Agent Harness for WordPress
 
-> Agent Harness for WordPress: local disposable WordPress for Claude Code, Cursor, and Codex via the official MCP Adapter. The agent connection is set up for you, and write attempts are logged. Claude Code and Cursor ask before writes; Codex uses its own approval settings.
+> Agent Harness for WordPress: local disposable WordPress for Claude Code, Codex, and Grok Build via the official MCP Adapter. The agent connection is set up for you, and write attempts are logged. Claude Code and Grok Build ask before writes; Codex uses its own approval settings. Cursor still works.
 
 This site (https://wpagent.marcopontili.com) is the public project page; source at https://github.com/marcop135/wp-agent-harness. The WordPress harness itself runs on localhost only and is not hosted here.
 
@@ -17,11 +17,13 @@ This site (https://wpagent.marcopontili.com) is the public project page; source 
 - [README](https://github.com/marcop135/wp-agent-harness#readme): Clone and connect
 - [Agent docs](https://github.com/marcop135/wp-agent-harness/blob/main/docs/AGENTS.md): MCP loop and harness rules
 - [Architecture](https://github.com/marcop135/wp-agent-harness/blob/main/docs/architecture.md): Stack diagram
+- [Grok Build](https://github.com/marcop135/wp-agent-harness/blob/main/docs/grok.md): Connect Grok Build to the local site
+- [Approval gate](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md): What asks before a write
 - [Repo llms.txt](https://github.com/marcop135/wp-agent-harness/blob/main/llms.txt): Hard rules for agents driving the local site
 
 ## Facts agents should not invent
 
 - This repo does not ship an MCP server, abilities framework, or WordPress plugin.
 - WordPress and MariaDB bind to 127.0.0.1 only.
-- MCP meta-tools: discover-abilities, get-ability-info, execute-ability.
+- MCP meta-tools: discover-abilities, get-ability-info, execute-ability; execute-ability-with-confirmation runs eight hard-to-undo abilities.
 - Reset volumes with `./bin/reset`; `./bin/setup` is idempotent and does not wipe content.

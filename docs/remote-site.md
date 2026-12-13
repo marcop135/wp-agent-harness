@@ -1,7 +1,7 @@
 # Connecting an agent to a live site
 
 Connect an agent to a separate WordPress site using the same MCP plugins,
-Application Password authentication, and three meta-tools.
+Application Password authentication, and the same MCP tools.
 
 The harness scripts and tests do not manage remote sites. This setup has no
 reset or pinned stack. Writes change the live site, and its MCP endpoint is
@@ -13,7 +13,7 @@ internet-accessible. Review the [security model](security.md).
 |-------------|-----|
 | WordPress 6.9 or later | Abilities API in core |
 | [MCP Adapter](https://github.com/WordPress/mcp-adapter) active | the MCP endpoint |
-| MS WordPress Abilities ([NOTICE](../NOTICE)) active, or another abilities plugin | the abilities |
+| [MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) active, or another abilities plugin | the abilities |
 | Pretty permalinks (anything but Plain) | with Plain, `/wp-json/` does not resolve, REST answers only on `?rest_route=`, and MCP clients do not find the server |
 | HTTPS | core offers Application Passwords only over HTTPS, or on plain HTTP when `WP_ENVIRONMENT_TYPE` is `local`; do not set `local` on a live site to get around this |
 
@@ -93,7 +93,7 @@ env_http_headers = { Authorization = "WORDPRESS_LIVE_MCP_BASIC_AUTH" }
    negotiated `MCP-Protocol-Version` on later requests. Adapter 0.7.3 also
    accepts clients that omit the version header. Handshake: [architecture.md](architecture.md#mcp-transport);
    curl sequence: [development.md](development.md).
-4. `tools/list` returns the three meta-tools.
+4. `tools/list` returns the adapter's three meta-tools and, with MS WP Abilities 1.17+, `execute-ability-with-confirmation`.
 5. `mcp-adapter-execute-ability` with `core/get-site-info` returns the live site
    name and version.
 
@@ -102,46 +102,11 @@ and credentials.
 
 ## Ask before every write
 
-Every write here is a real change. `bin/ability-gate` makes the client ask
-before any write ability and lets reads through
-([how it works](security.md#the-approval-gate)). Wire it into the client config
-you use for the live site, pointing at your clone of this repository.
-
-Claude Code, in `~/.claude/settings.json` or the project you run it from
-(`wordpress-live` is the server name registered above):
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "mcp__wordpress-live__mcp-adapter-execute-ability",
-        "hooks": [
-          { "type": "command", "command": "bash /path/to/wp-agent-harness/bin/ability-gate claude", "timeout": 10 }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Cursor, in `~/.cursor/hooks.json`:
-
-```json
-{
-  "version": 1,
-  "hooks": {
-    "beforeMCPExecution": [
-      { "command": "bash /path/to/wp-agent-harness/bin/ability-gate cursor", "timeout": 10, "failClosed": true }
-    ]
-  }
-}
-```
-
-The gate needs `bash` and `jq`. Its read list follows MS WP Abilities, so an
-ability from another plugin always asks. On a site with MS WP Abilities 1.11 or
-later, the plugin's audit log records every write call; read it on the server
-with `wp option get mswpa_write_log --format=json`.
+Every write here is a real change. Wire `bin/ability-gate` into the client you
+use for the live site: [approval-gate.md](approval-gate.md#on-a-live-site) has
+the Claude Code and Cursor snippets. On a site with MS WP Abilities 1.17 or
+later, eight hard-to-undo abilities also ask in the plugin's own form in
+clients that show it.
 
 ## Working on a live site
 

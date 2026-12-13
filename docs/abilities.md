@@ -1,15 +1,19 @@
 # Abilities
 
-The local site exposes 32 abilities over MCP: 29 from
-[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.16.0
-under `ms-wp-abilities/`, plus 3 from WordPress core under `core/`.
+The local site exposes 35 distinct abilities over MCP: 29 from
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.17.1
+under `ms-wp-abilities/`, plus 6 from WordPress core under `core/`.
 Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
-**Gate** is what the [approval gate](security.md#the-approval-gate) does in
-Claude Code and Cursor: `read` runs without asking, `ask` waits for your
-approval. Codex uses its own approval settings.
+**Gate** shows what the [approval gate](approval-gate.md) does in Claude Code, Grok Build and
+Cursor by default: `read` runs without asking, `ask` waits for your approval. Codex uses
+its own approval settings. `apply-post-update`, `trash-post`,
+`update-custom-css`, `install-plugin`, `activate-plugin`, `update-plugin`,
+`update-theme` and `rest-write` require `execute-ability-with-confirmation`.
+The plugin shows a form only in clients that support it.
 
-Use `./bin/wp ability list` to check the running site's abilities.
+MCP discovery lists public abilities. `./bin/wp ability list` also includes
+internal registrations and legacy aliases.
 
 ## Posts and pages
 
@@ -85,6 +89,11 @@ permanent delete. See [Security](security.md#capability-checks-and-the-hard-bloc
 | `core/get-site-info` | Site name, URL, and other configured site details | read |
 | `core/get-user-info` | Profile of the connected user | read |
 | `core/get-environment-info` | Environment type, PHP, database, and WordPress versions | read |
+| `core/settings-get` | Read site settings with the manage options capability | ask |
+| `core/users-query` | Find users the connected account can see | ask |
+| `core/content-query` | Filter readable posts by ID, slug, status, author, or parent | ask |
+
+These last three calls only read data. The gate asks because they are not on its read list.
 
 Every call runs as the user behind the Application Password, with the same
 capability checks as wp-admin. Writes are recorded in the audit log that

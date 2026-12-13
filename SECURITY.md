@@ -48,6 +48,6 @@ findings are credited in the fix unless you prefer otherwise.
 - That the MCP endpoint can install plugins and write via REST as the
   administrator. That is the documented point of the tool.
 - That a prompt-injected agent can misuse the credential it holds. The approval
-  gate covers MCP writes in Claude Code and Cursor only; shell access and other
+  gate covers MCP writes in Claude Code, Grok Build, and Cursor only; shell access and other
   clients are outside it, as documented.
 - Anything that requires the user to have already exposed the site to a network.

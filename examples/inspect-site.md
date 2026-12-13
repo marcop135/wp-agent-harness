@@ -9,8 +9,8 @@ pages, posts, and categories; reads pass the approval gate.
 
 | Ability | Used for | Type |
 |---------|----------|------|
-| `core/get-site-info` | site title, URL, WordPress version | read |
-| `core/get-environment-info` | environment type, PHP and database versions | read |
+| `core/get-site-info` | site title and URL | read |
+| `core/get-environment-info` | environment type, WordPress, PHP and database versions | read |
 | `get-site-settings` | title, tagline, timezone, date format, posts per page, language, active theme | read |
 | `get-themes` | installed themes, versions, which is active | read |
 | `get-plugins` | installed plugins, active state, pending updates | read |
@@ -21,7 +21,7 @@ pages, posts, and categories; reads pass the approval gate.
 
 - WordPress 7.2.0, PHP 8.3, MariaDB 11.8.10, environment type `local`
 - Active theme **Twenty Twenty-Five 1.5**
-- Exactly two plugins, both active: **MCP Adapter 0.7.3** and **MS WordPress Abilities 1.16.0**
+- Exactly two plugins, both active: **MCP Adapter 0.7.3** and **MS WordPress Abilities 1.17.1**
 - Post types `post`, `page`, `attachment`
 - Stock content: one post, a sample page, a privacy policy draft; plus the seed content if loaded
 - Several tool calls: the agent fetches an ability's schema before executing it the first time
