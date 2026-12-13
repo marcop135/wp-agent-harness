@@ -7,26 +7,24 @@
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-13
+
 ### Added
 
-- Add `wp-harness-mcp` for site work through MCP with schema discovery and write approvals ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
-- Add docs/README.md as the docs table of contents and one client capability matrix ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
-- Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
-- Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
 - Support Grok Build: the approval gate reads its hook payload, and the docs show how to connect it ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
+- Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
+- Add `wp-harness-mcp` for site work through MCP with schema discovery and write approvals ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
+- Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Add docs/README.md as the docs table of contents and one client capability matrix ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
 
 ### Changed
 
-- Rename the skills guide to docs/agent-skills.md ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
-- Name Grok Build wherever the docs and llms.txt list clients and approval hooks ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
-- Name Claude Code, Codex, and Grok Build as the supported agents on the site and README; Cursor still works ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
-- Link the MS WP Abilities issue tracker directly instead of through `NOTICE` ([#151](https://github.com/marcop135/wp-agent-harness/pull/151)).
 - Pin [MS WP Abilities 1.17.1](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.1), which asks before eight hard-to-undo abilities in a form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Show each audit entry's confirmation outcome in `./bin/audit` ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
-- Drop the layer 4 trash turn; layer 3 trashes through the confirmation tool ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Group the docs by topic in matching tables of contents in `README.md` and `docs/README.md`.
 - Give Grok Build and Cursor their own pages, docs/grok.md and docs/cursor.md ([#156](https://github.com/marcop135/wp-agent-harness/issues/156)).
-- Link the site to the Codex, Grok Build and approval gate pages ([#158](https://github.com/marcop135/wp-agent-harness/issues/158)).
-- Resolve repo links in the site link check against the checkout, so new pages pass CI ([#158](https://github.com/marcop135/wp-agent-harness/issues/158)).
+- Name Grok Build wherever the docs and llms.txt list clients and approval hooks ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
+- Drop the layer 4 trash turn; layer 3 trashes through the confirmation tool ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 
 ### Security
 
