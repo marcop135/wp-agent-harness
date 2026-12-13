@@ -42,7 +42,7 @@ Inputs:
 
 ```bash
 ./bin/wp post list --post_type=page --post_status=draft --fields=ID,post_title
-./bin/wp post get <ID> --field=content
+./bin/wp post get "${ID:?Set ID to the draft page ID}" --field=content
 ./bin/audit
 ```
 

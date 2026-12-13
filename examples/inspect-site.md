@@ -9,8 +9,8 @@ pages, posts, and categories; reads pass the approval gate.
 
 | Ability | Used for | Type |
 |---------|----------|------|
-| `core/get-site-info` | site title, URL, WordPress version | read |
-| `core/get-environment-info` | environment type, PHP and database versions | read |
+| `core/get-site-info` | site title and URL | read |
+| `core/get-environment-info` | environment type, WordPress, PHP and database versions | read |
 | `get-site-settings` | title, tagline, timezone, date format, posts per page, language, active theme | read |
 | `get-themes` | installed themes, versions, which is active | read |
 | `get-plugins` | installed plugins, active state, pending updates | read |

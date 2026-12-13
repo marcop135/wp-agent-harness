@@ -108,9 +108,9 @@ The same suite supports Cursor and Codex; only one selected CLI is required.
 
 - `.claude/settings.json` registers `bin/ability-gate` as a `PreToolUse` hook on
   `mcp-adapter-execute-ability` and `execute-ability-with-confirmation`.
-- Reads run without asking; every write ability opens a permission prompt
-  naming the ability and the connected login. The eight abilities that need
-  confirmation also show the plugin's form.
+- Listed reads pass by default. Every write ability opens a permission prompt
+  naming the ability and the connected login. The plugin can also show a
+  separate form for eight abilities.
 - Claude Code loads project hooks only once the workspace is trusted; `/hooks`
   lists them.
 
@@ -138,36 +138,8 @@ the adapter, and omits the interactive project hook. Its implementation is
 
 ## WordPress agent skills
 
-The harness-maintained `wp-harness-mcp` skill (MIT) and a curated subset of
-[WordPress/agent-skills](https://github.com/WordPress/agent-skills)
-(GPL-2.0-or-later) live in `.claude/skills/`, with per-skill links in `.agents/skills/`, so
-Claude Code, Codex, Grok Build, and Cursor share one pack:
-
-| Skill | Role |
-|-------|------|
-| `wp-harness-mcp` | Harness MCP site workflow, approvals, and verification (maintained here) |
-| `wordpress-router` | Classify the task and route to a domain skill |
-| `wp-project-triage` | Detect project type, tooling, versions |
-| `wp-block-development` | Gutenberg blocks |
-| `wp-block-themes` | Block themes, `theme.json`, templates |
-| `wp-patterns` | Block patterns |
-| `wp-plugin-development` | Plugin architecture, hooks, security |
-| `wp-rest-api` | REST routes, schema, auth |
-| `wp-wpcli-and-ops` | WP-CLI and ops |
-| `wp-abilities-api` | Abilities API registration and consumption |
-| `wp-abilities-audit` | Audit REST surface for Abilities registrations |
-| `wp-abilities-verify` | Verify Abilities registrations |
-
-The pack uses Docker Compose and MCP, not `wp-env`, `wp-playground`, or
-`blueprint`. Site work uses MCP abilities and `./bin/wp`
-([CLAUDE.md](../CLAUDE.md)). Agent index:
-[AGENTS.md](AGENTS.md).
-
-Refresh from upstream with the `npx skills add` command in
-[development.md](development.md#agent-skills-vendored), or clone upstream and
-run `skillpack-build.mjs` / `skillpack-install.mjs` with
-`--targets=claude,cursor` and the same `--skills=` list. Confirm with
-`claude /skills` (or Cursor's skill list) from the repository root.
+Open `/skills` in Claude Code from the repository root. The
+[shared skill list](agent-skills.md#included-skills) describes all 12 skills.
 
 ## Remove the connection
 

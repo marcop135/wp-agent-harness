@@ -1,6 +1,7 @@
 # Approval gate
 
-Two layers can stop a WordPress write and ask you first. Reads never ask.
+The harness hook and the plugin's confirmation form are separate. The hook
+passes listed reads and asks about every other ability, including unlisted reads.
 
 | Layer | Runs in | Asks before |
 |-------|---------|-------------|
@@ -19,13 +20,13 @@ Two layers can stop a WordPress write and ask you first. Reads never ask.
 | Call | Result |
 |------|--------|
 | `mcp-adapter-execute-ability` with a listed read, including `rest-get` and `preview-post-update` | passes |
-| `mcp-adapter-execute-ability` with a write ability or an ability from another plugin | asks |
+| `mcp-adapter-execute-ability` with any ability outside the read list | asks |
 | `execute-ability-with-confirmation`, any ability | asks |
 | A payload the gate cannot parse | asks |
 | `jq` missing | blocks |
 
-The read list mirrors the pinned plugin's policy table, and
-`tests/integration.sh` fails if the two disagree.
+`tests/integration.sh` compares the plugin's policy with the gate. The
+[ability table](abilities.md#wordpress-core) also lists the WordPress core reads that prompt.
 
 The prompt names the ability and the login each client last connected as.
 `./bin/connect` records it in `.secrets/mcp-login` for Claude Code, and

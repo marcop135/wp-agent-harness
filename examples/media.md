@@ -39,7 +39,7 @@ the proposals as drafts to review.
 
 ```bash
 ./bin/wp post list --post_type=attachment --fields=ID,post_title,post_mime_type
-./bin/wp post meta get <ID> _wp_attachment_image_alt
+./bin/wp post meta get "${ID:?Set ID to the attachment ID}" _wp_attachment_image_alt
 ./bin/audit
 ```
 

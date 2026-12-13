@@ -17,7 +17,7 @@ flowchart TB
     MCP["MCP Adapter 0.7.3<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
     API["WordPress Abilities API<br/>core since 6.9"]
     MS["MS WP Abilities 1.17.1<br/>29 abilities"]
-    Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info"]
+    Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info<br/>settings-get · users-query · content-query"]
     WP["WordPress 7.2.0 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
   end
   DB[("db container<br/>MariaDB 11.8.10<br/>volume &lt;project&gt;_db_data")]
@@ -41,18 +41,9 @@ the Abilities API without MCP, which makes it the diagnostic path
 
 ### Your agent
 
-Runs on the host, never in Docker.
-
-- **Claude Code**: `./bin/connect` registers the endpoint as an HTTP MCP server
-  in the **local** scope: per project, stored in `~/.claude.json`, outside this
-  repository, so the credential never gets near Git. See
-  [claude-code.md](claude-code.md).
-- **Codex**: `.codex/config.toml`, auth from the environment. See
-  [codex.md](codex.md).
-- **Approval gate**: `bin/ability-gate`, wired by `.claude/settings.json`
-  (`PreToolUse`) and `.cursor/hooks.json` (`beforeMCPExecution`). Reads pass;
-  every write ability and every confirmation-tool call asks you first. See
-  [approval-gate.md](approval-gate.md).
+The agent runs on the host. The [client matrix](agents/README.md#tool-loading-matrix)
+lists each client's connection settings, skills, and approval hook.
+The [approval gate](approval-gate.md) runs in the client, not in WordPress.
 
 ### MCP Adapter
 
@@ -77,26 +68,9 @@ callback. **Abilities are private by default**: MCP only sees one whose
 
 ### MS WP Abilities
 
-Registers **29** abilities in its own namespace and opts **3** core
-abilities into MCP visibility: **32** in total. It also records every write
-call in an audit log, which `./bin/audit` prints.
-
-```
-posts/pages   get-posts get-pages get-post-meta get-post-types create-post
-              preview-post-update apply-post-update patch-post-content trash-post
-taxonomy      get-categories get-tags create-term
-media         get-media update-media-meta request-media-upload
-users         get-users
-site          get-site-settings get-menus get-custom-css update-custom-css
-plugins       get-plugins install-plugin activate-plugin update-plugin
-themes        get-themes update-theme
-updates       get-available-updates
-REST bridge   rest-get rest-write
-core          core/get-site-info core/get-user-info core/get-environment-info
-```
-
-`./bin/wp ability list` prints the live list. Trust it over this table.
-What each one does, and which ones ask first: [abilities.md](abilities.md).
+The pinned stack exposes [35 distinct abilities](abilities.md): 29 from MS WP
+Abilities and six from WordPress core. The plugin records write attempts in
+the audit log. `./bin/audit` prints the log.
 
 ### WordPress
 
@@ -158,7 +132,7 @@ Two services in `docker-compose.yml`, both published on `127.0.0.1` only:
 
 ## MCP transport
 
-Claude Code, Cursor, and Codex connect directly to the adapter's default HTTP
+Claude Code, Codex, Grok Build, and Cursor connect directly to the adapter's default HTTP
 server. No proxy or custom MCP server is needed.
 
 The handshake, exercised in full by `tests/integration.sh`:
@@ -184,7 +158,7 @@ yet, which a request/response client does not need.
 | `mcp-adapter-discover-abilities` | list the abilities this site exposes |
 | `mcp-adapter-get-ability-info` | fetch one ability's full schema |
 | `mcp-adapter-execute-ability` | run an ability with parameters |
-| `execute-ability-with-confirmation` | MS WP Abilities 1.17+: run one of eight hard-to-undo abilities after the user confirms ([approval-gate.md](approval-gate.md)) |
+| `execute-ability-with-confirmation` | MS WP Abilities 1.17+: run one of eight hard-to-undo abilities with a form in clients that support it ([approval-gate.md](approval-gate.md)) |
 
 The three-tool design has these trade-offs:
 
@@ -233,10 +207,8 @@ WordPress and the adapter enforce authentication and capabilities.
 `./bin/reset --yes` deletes both volumes and rebuilds from the repository and
 `.env`. Export content you need to keep before resetting.
 
-Git tracks infrastructure and documentation only (see
-[Project structure](#project-structure)), plus the curated WordPress agent
-skills under `.claude/skills/` and their `.agents/skills/` links (GPL-2.0-or-later upstream
-copies; see [claude-code.md](claude-code.md)). Excluded:
+Git tracks the [shared skills](agent-skills.md) and their discovery links.
+It excludes the following local files:
 
 | Excluded | Why |
 |----------|-----|
@@ -265,14 +237,14 @@ credential pattern is tracked.
 
 ```
 wp-agent-harness/
+├── .agents/skills/              links to the shared skills
 ├── .claude/
 │   ├── settings.json            approval gate hook (PreToolUse)
-│   └── skills/                  curated WordPress agent skills (Claude Code)
+│   └── skills/                  harness and WordPress skills
 ├── .codex/config.toml           Codex project MCP (env auth; see docs/codex.md)
 ├── .cursor/
 │   ├── AGENTS.md                Cursor precedence shim
-│   ├── hooks.json               approval gate hook (beforeMCPExecution)
-│   └── skills/                  same pack for Cursor
+│   └── hooks.json               approval gate hook (beforeMCPExecution)
 ├── .github/                     CI, issue and PR templates, Dependabot
 │   └── brand/                   README, OG and social images (SVG source + PNG)
 ├── bin/                         the developer commands
@@ -293,7 +265,9 @@ wp-agent-harness/
 │       ├── wp-app-password      Application Password lifecycle
 │       └── wp-agent-role        publisher login, created on first connect
 ├── docs/
-│   ├── AGENTS.md                canonical agent index
+│   ├── README.md                documentation index
+│   ├── AGENTS.md                agent rules and commands
+│   ├── abilities.md             ability reference
 │   ├── agents/                  contract · runtime policy
 │   ├── approval-gate · architecture · claude-code · codex · cursor · development
 │   └── agent-skills · grok · remote-site · security · troubleshooting

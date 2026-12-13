@@ -23,16 +23,16 @@ Two write paths:
   `replace` and optional `replace_all`. It fails if `find` is absent and returns
   the replacement count.
 
-`apply-post-update` only checks that the same user staged a preview recently,
-not that a human read it. The gate asks before the write; read the proposal
-before approving. See [docs/security.md](../docs/security.md).
+Review the diff before approving the change. `apply-post-update` requires
+`execute-ability-with-confirmation`. Clients that support forms show a
+[separate confirmation](../docs/approval-gate.md#the-plugins-confirmation-form).
 
 ## What you should see
 
 - A plain-language proposal and diff before any write
 - The staged path for a restructure, `patch-post-content` for a typo
 - Headings and a list in place of the single paragraph, wording kept
-- One gate prompt naming `apply-post-update`
+- A prompt naming `apply-post-update` when the harness gate is active
 
 ## Verify
 

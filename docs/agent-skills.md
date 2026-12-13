@@ -1,36 +1,42 @@
-# Agent skills in this harness
+# Agent skills
 
-Agent instructions, site access, coding skills, and client configuration have
-separate roles:
+The clone includes 12 skills. Each is a set of instructions an agent can
+load for a task. Loading a skill does not change WordPress. The agent makes
+changes by calling [MCP abilities](abilities.md) or running commands.
 
-| Path | For | Role |
-| --- | --- | --- |
-| `llms.txt`, `AGENTS.md`, `docs/AGENTS.md`, `CLAUDE.md`, `.cursor/AGENTS.md` | Any coding agent (Claude Code, Codex, Grok Build, Cursor, …) | How to work in this repository: MCP loop, drafts by default, infra vs site, commands |
-| `wordpress` MCP / `./bin/wp` | Site work | Drive the local WordPress install (discover → schema → execute, or WP-CLI abilities) |
-| `.claude/skills/` (linked from `.agents/skills/`) | Site workflow and WordPress coding | `wp-harness-mcp` for this harness; curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills) for code patterns |
-| `.codex/config.toml` | OpenAI Codex | Project MCP URL + `WORDPRESS_MCP_BASIC_AUTH` header ([codex.md](codex.md)) |
+For example, when you ask for a draft page, `wp-harness-mcp` guides the
+agent through discovery, schema checks, approval, and verification.
+The `create-post` ability creates the draft.
 
-Skills come with the clone. Use `wp-harness-mcp` for site work through MCP;
-use the coding skills for code patterns. Agent rules start at
-[docs/AGENTS.md](AGENTS.md); task structure and risk tiers are in [agents/](agents/).
+## Included skills
 
-## Per client
+| Skill | Role |
+|-------|------|
+| `wp-harness-mcp` | Harness MCP site workflow, approvals, and verification (maintained here) |
+| `wordpress-router` | Classify the task and route to a domain skill |
+| `wp-project-triage` | Detect project type, tooling, versions |
+| `wp-block-development` | Gutenberg blocks |
+| `wp-block-themes` | Block themes, `theme.json`, templates |
+| `wp-patterns` | Block patterns |
+| `wp-plugin-development` | Plugin architecture, hooks, security |
+| `wp-rest-api` | REST routes, schema, auth |
+| `wp-wpcli-and-ops` | WP-CLI and ops |
+| `wp-abilities-api` | Abilities API registration and consumption |
+| `wp-abilities-audit` | Audit REST surface for Abilities registrations |
+| `wp-abilities-verify` | Verify Abilities registrations |
 
-Entry files, skills, MCP wiring, approval gate, and test layer for each client are in
-the [tool loading matrix](agents/README.md#tool-loading-matrix).
+The harness maintains [`wp-harness-mcp`](../.claude/skills/wp-harness-mcp/SKILL.md)
+under the MIT license. The other 11 come from
+[WordPress/agent-skills](https://github.com/WordPress/agent-skills)
+under GPL-2.0-or-later. See [how to refresh them](development.md#agent-skills-vendored).
 
-## Site workflow and coding skills
+## How clients find skills
 
-[`wp-harness-mcp`](../.claude/skills/wp-harness-mcp/SKILL.md) covers runtime
-discovery, schema inspection, write approvals, uploads, and read-back verification.
-
-The [skill reference](claude-code.md#wordpress-agent-skills) lists the curated
-pack and upstream refresh procedure. It uses this harness's Docker Compose
-stack, not `wp-env`, Playground, or Blueprints.
-
-Skills live once in `.claude/skills/`; `.agents/skills/<name>` links serve Codex and Cursor.
-After a refresh, check discovery with `claude /skills`, Codex `/skills`, or Cursor's skill
-list from the repository root.
+Claude Code, Codex, Grok Build, and Cursor share one copy in
+[`.claude/skills/`](../.claude/skills/). Each entry in
+[`.agents/skills/`](../.agents/skills/) links to that copy.
+The [client matrix](agents/README.md#tool-loading-matrix) lists discovery
+paths, MCP settings, hooks, and CLI tests.
 
 ## Precedence
 

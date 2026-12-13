@@ -13,7 +13,7 @@ not required.
    `mcp-adapter-*` tools and `execute-ability-with-confirmation`. Selected-client test: `./bin/test agent --agent cursor`.
 
 **Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
-`beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every
+`beforeMCPExecution` hook before every MCP call, fail-closed. Listed reads pass; every
 write ability and every confirmation-tool call asks you first, naming the ability. Project hooks run only in a trusted
 workspace. Details: [approval-gate.md](approval-gate.md).
 
