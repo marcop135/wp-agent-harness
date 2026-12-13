@@ -1,0 +1,104 @@
+# Approval gate
+
+Two layers can stop a WordPress write and ask you first. Reads never ask.
+
+| Layer | Runs in | Asks before |
+|-------|---------|-------------|
+| Harness gate, [`bin/ability-gate`](../bin/ability-gate) | your client, as a hook | every write ability through `mcp-adapter-execute-ability`, and every `execute-ability-with-confirmation` call |
+| Plugin confirmation form, MS WP Abilities 1.17+ | WordPress, through MCP elicitation | eight hard-to-undo abilities, in clients that show MCP forms |
+
+## The harness gate
+
+| Client | Wiring |
+|--------|--------|
+| Claude Code | `PreToolUse` hook in `.claude/settings.json` |
+| Cursor | `beforeMCPExecution` hook in `.cursor/hooks.json`, fail-closed |
+| Codex | none; Codex's own approval policy applies |
+
+| Call | Result |
+|------|--------|
+| `mcp-adapter-execute-ability` with a listed read, including `rest-get` and `preview-post-update` | passes |
+| `mcp-adapter-execute-ability` with a write ability or an ability from another plugin | asks |
+| `execute-ability-with-confirmation`, any ability | asks |
+| A payload the gate cannot parse | asks |
+| `jq` missing | blocks |
+
+The read list mirrors the pinned plugin's policy table, and
+`tests/integration.sh` fails if the two disagree.
+
+The prompt names the ability and the login each client last connected as.
+`./bin/connect` records it in `.secrets/mcp-login` for Claude Code, and
+`--print` in `.secrets/mcp-login-print` for Cursor; with no file it names
+`WP_ADMIN_USER`. It is a label, not a credential check.
+
+Project hooks run only in a trusted workspace. Check that the client loaded
+them (Claude Code: `/hooks`).
+
+## The plugin's confirmation form
+
+MS WP Abilities runs eight abilities only through its own tool,
+`execute-ability-with-confirmation`: `apply-post-update`, `trash-post`,
+`update-custom-css`, `install-plugin`, `activate-plugin`, `update-plugin`,
+`update-theme` and `rest-write`. `mcp-adapter-execute-ability` refuses them
+with `confirmation_required`, and the agent calls the confirmation tool instead.
+
+In a client that declares MCP form elicitation, the tool shows a form with the
+exact change, built on the server from the real target, and runs the ability
+only after you allow it. An approval works once, expires after 10 minutes, and
+is bound to the user, site, Application Password, ability and parameters.
+Claude Code declares form elicitation
+([Claude Code MCP docs](https://code.claude.com/docs/en/mcp#elicitation-modes-claude-code-declares)).
+With the harness gate on, Claude Code asks twice for these eight: the hook
+prompt, then the form.
+
+A client that does not declare form elicitation runs the eight abilities
+without a form. The harness gate still asks in Claude Code and Cursor; in other
+clients nothing does. The audit log records each outcome, and `./bin/audit`
+prints it:
+
+| `confirmation=` | Meaning |
+|-----------------|---------|
+| `confirmed` | you allowed it in the form |
+| `declined` | you declined; nothing ran |
+| `unconfirmed` | the client showed no form; it ran |
+| `redirected` | `mcp-adapter-execute-ability` refused it |
+| `refused:<reason>` | a check failed; nothing ran |
+
+## On a live site
+
+Wire the gate into the client config you use for the live site, pointing at
+your clone of this repository. The gate needs `bash` and `jq`. Its read list
+follows MS WP Abilities, so an ability from another plugin always asks.
+
+Claude Code, in `~/.claude/settings.json` or the project you run it from:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "__(mcp-adapter-execute-ability|execute-ability-with-confirmation)$",
+        "hooks": [
+          { "type": "command", "command": "bash /path/to/wp-agent-harness/bin/ability-gate claude", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Cursor, in `~/.cursor/hooks.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      { "command": "bash /path/to/wp-agent-harness/bin/ability-gate cursor", "timeout": 10, "failClosed": true }
+    ]
+  }
+}
+```
+
+On the server, `wp option get mswpa_write_log --format=json` shows the audit
+log, including each `confirmation` outcome.

@@ -7,6 +7,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+
+### Changed
+
+- Pin [MS WP Abilities 1.17.1](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.1), which asks before eight hard-to-undo abilities in a form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Show each audit entry's confirmation outcome in `./bin/audit` ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+- Drop the layer 4 trash turn; layer 3 trashes through the confirmation tool ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+
+### Security
+
+- Make the approval gate ask before every `execute-ability-with-confirmation` call ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
+
 ## [0.18.1] - 2026-12-11
 
 ### Fixed

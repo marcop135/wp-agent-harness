@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__mcp-adapter-execute-ability",
+        "matcher": "__(mcp-adapter-execute-ability|execute-ability-with-confirmation)$",
         "hooks": [
           {
             "type": "command",

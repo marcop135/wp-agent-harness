@@ -42,34 +42,13 @@ As administrator, the agent can:
 
 ### The approval gate
 
-MS WP Abilities requests confirmation but cannot verify that a human gave it.
-Its two-step content update (`preview-post-update`, then `apply-post-update`)
-and instruction to announce `rest-write` do not prevent an agent from writing,
-including after prompt injection through content or a tool response.
-
-`bin/ability-gate` checks each `mcp-adapter-execute-ability` call in the client:
-
-| Client | Wiring | Write call |
-|--------|--------|------------|
-| Claude Code | `PreToolUse` hook in `.claude/settings.json` | asks you, naming the action and the WordPress user it runs as |
-| Cursor | `beforeMCPExecution` hook in `.cursor/hooks.json`, fail-closed | asks you, naming the action and the WordPress user it runs as |
-| Codex | none | Codex's own approval policy applies |
-
-| Call | Result |
-|------|--------|
-| A listed read, including `rest-get` and `preview-post-update` | passes |
-| Any write ability, any ability from another plugin, any call the gate cannot parse | asks |
-
-The read list mirrors the pinned plugin's policy table, and
-`tests/integration.sh` fails if the two disagree.
-
-The prompt names the login each client last connected as. `./bin/connect`
-records it in `.secrets/mcp-login` for Claude Code, and `--print` in
-`.secrets/mcp-login-print` for Cursor; with no file it names `WP_ADMIN_USER`.
-It is a label, not a credential check.
-
-Project hooks run only in a trusted workspace. Check that the client loaded
-them (Claude Code: `/hooks`).
+MS WP Abilities asks for confirmation in conversation, and since 1.17 in an MCP
+form for eight hard-to-undo abilities, but only in clients that show forms; it
+cannot tell a human from an agent. `bin/ability-gate` adds a client-side
+prompt: reads pass, every write asks, naming the ability and the WordPress user.
+Claude Code and Cursor run it as a hook; Codex uses its own approval policy.
+How both layers work, the outcomes in the audit log, and live-site wiring:
+[approval-gate.md](approval-gate.md).
 
 ## MCP Adapter
 
@@ -209,7 +188,7 @@ add_filter( 'mcp_adapter_execute_ability_capability', fn() => 'edit_posts' );
 MS WP Abilities records every write-ability call in the `mswpa_write_log`
 option at the start of execution, so calls refused by a permission check or the
 hard-block list are recorded too. Each entry holds the ability, the user, the
-time and identifiers such as `post_id` or `slug`. A successful upload adds a
+time and identifiers such as `post_id` or `slug`. Since 1.17 it also records the confirmation outcome ([approval-gate.md](approval-gate.md#the-plugins-confirmation-form)). A successful upload adds a
 `rest:ms-wp-abilities/v1/upload` entry with the media `ID`; failed uploads are
 not logged. Content is never stored. The
 log keeps the last 100 entries; `./bin/audit` prints it.

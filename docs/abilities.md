@@ -1,13 +1,15 @@
 # Abilities
 
 The local site exposes 32 abilities over MCP: 29 from
-[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.16.0
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.17.1
 under `ms-wp-abilities/`, plus 3 from WordPress core under `core/`.
 Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
-**Gate** is what the [approval gate](security.md#the-approval-gate) does in
-Claude Code and Cursor: `read` runs without asking, `ask` waits for your
-approval. Codex uses its own approval settings.
+**Gate** is what the [approval gate](approval-gate.md) does in Claude Code and
+Cursor: `read` runs without asking, `ask` waits for your approval. Codex uses
+its own approval settings. `apply-post-update`, `trash-post`,
+`update-custom-css`, `install-plugin`, `activate-plugin`, `update-plugin`,
+`update-theme` and `rest-write` also need the plugin's confirmation form.
 
 Use `./bin/wp ability list` to check the running site's abilities.
 

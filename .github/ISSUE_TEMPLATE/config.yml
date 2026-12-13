@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: MCP Adapter (upstream)
     url: https://github.com/WordPress/mcp-adapter/issues
-    about: Transport, sessions, the three meta-tools, permission callbacks.
+    about: Transport, sessions, the meta-tools, permission callbacks.
   - name: MS WordPress Abilities (upstream)
     url: https://github.com/marcop135/wp-agent-harness/blob/main/NOTICE
     about: Any of its abilities, including rest-get and rest-write. NOTICE links its tracker.

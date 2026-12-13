@@ -92,13 +92,13 @@ wordpress:
     Authorization: Basic ...
 ```
 
-In a session, `/mcp` lists three tools. They discover and execute the site's
-abilities ([architecture](architecture.md#why-three-tools-and-not-thirty)).
+In a session, `/mcp` lists four tools: the adapter's three meta-tools and MS WP Abilities' confirmation tool ([architecture](architecture.md#why-three-tools-and-not-thirty)).
 
 ```
 mcp__wordpress__mcp-adapter-discover-abilities
 mcp__wordpress__mcp-adapter-get-ability-info
 mcp__wordpress__mcp-adapter-execute-ability
+mcp__wordpress__execute-ability-with-confirmation
 ```
 
 Selected-client end-to-end check: `./bin/test agent --agent claude-code`.
@@ -107,13 +107,14 @@ The same suite supports Cursor and Codex; only one selected CLI is required.
 ## The approval gate
 
 - `.claude/settings.json` registers `bin/ability-gate` as a `PreToolUse` hook on
-  `mcp-adapter-execute-ability`.
+  `mcp-adapter-execute-ability` and `execute-ability-with-confirmation`.
 - Reads run without asking; every write ability opens a permission prompt
-  naming the ability and the connected login.
+  naming the ability and the connected login. The eight abilities that need
+  confirmation also show the plugin's form.
 - Claude Code loads project hooks only once the workspace is trusted; `/hooks`
   lists them.
 
-Read set, limits, and the audit log: [security.md](security.md#the-approval-gate).
+Details: [approval-gate.md](approval-gate.md).
 
 ## Headless use
 

@@ -12,7 +12,7 @@
 [![MariaDB 11.8.10](https://img.shields.io/badge/MariaDB-11.8.10-C3363F.svg)](https://mariadb.org/)
 [![Docker Compose v2](https://img.shields.io/badge/Docker_Compose-v2-2496ED.svg)](https://docs.docker.com/compose/)
 [![MCP Adapter 0.7.3](https://img.shields.io/badge/MCP_Adapter-0.7.3-555.svg)](https://github.com/WordPress/mcp-adapter)
-[![MS Abilities 1.16.0](https://img.shields.io/badge/MS_Abilities-1.16.0-555.svg)](https://github.com/miriamschwab/ms-wp-abilities)
+[![MS Abilities 1.17.1](https://img.shields.io/badge/MS_Abilities-1.17.1-555.svg)](https://github.com/miriamschwab/ms-wp-abilities)
 
 A local disposable WordPress site in Docker for Claude Code, Codex, and Cursor coding agents.
 
@@ -98,6 +98,7 @@ The [website](https://wpagent.marcopontili.com) has the setup output, the approv
 | ------------------------------------------ | ------------------------------------------------------- |
 | [Development](docs/development.md)         | Requirements, commands, versions, URLs, configuration   |
 | [Abilities](docs/abilities.md)             | Every ability, what it does, and whether it asks first  |
+| [Approval gate](docs/approval-gate.md)     | What asks before a write: the harness hook and the plugin's form |
 | [Architecture](docs/architecture.md)       | Stack, MCP meta-tools, project structure                |
 | [Claude Code](docs/claude-code.md)         | Claude MCP registration, scopes, skills                 |
 | [Codex and Cursor](docs/codex.md)          | MCP setup for Codex and Cursor                          |
