@@ -1,4 +1,4 @@
-# AI skills in this harness
+# Agent skills in this harness
 
 Agent instructions, site access, coding skills, and client configuration have
 separate roles:
@@ -7,19 +7,22 @@ separate roles:
 | --- | --- | --- |
 | `llms.txt`, `AGENTS.md`, `docs/AGENTS.md`, `CLAUDE.md`, `.cursor/AGENTS.md` | Any coding agent (Claude Code, Codex, Grok Build, Cursor, …) | How to work in this repository: MCP loop, drafts by default, infra vs site, commands |
 | `wordpress` MCP / `./bin/wp` | Site work | Drive the local WordPress install (discover → schema → execute, or WP-CLI abilities) |
-| `.claude/skills/` (linked from `.agents/skills/`) | WordPress coding | Curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills): blocks, themes, plugins, REST, Abilities API, WP-CLI |
+| `.claude/skills/` (linked from `.agents/skills/`) | Site workflow and WordPress coding | `wp-harness-mcp` for this harness; curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills) for code patterns |
 | `.codex/config.toml` | OpenAI Codex | Project MCP URL + `WORDPRESS_MCP_BASIC_AUTH` header ([codex.md](codex.md)) |
 
-Skills come with the clone. Use them for code patterns; use MCP or `./bin/wp`
-for site work. Agent rules start at [docs/AGENTS.md](AGENTS.md); task structure
-and risk tiers are in [agents/](agents/).
+Skills come with the clone. Use `wp-harness-mcp` for site work through MCP;
+use the coding skills for code patterns. Agent rules start at
+[docs/AGENTS.md](AGENTS.md); task structure and risk tiers are in [agents/](agents/).
 
 ## Per client
 
 Entry files, skills, MCP wiring, approval gate, and test layer for each client are in
 the [tool loading matrix](agents/README.md#tool-loading-matrix).
 
-## Coding skills
+## Site workflow and coding skills
+
+[`wp-harness-mcp`](../.claude/skills/wp-harness-mcp/SKILL.md) covers runtime
+discovery, schema inspection, write approvals, uploads, and read-back verification.
 
 The [skill reference](claude-code.md#wordpress-agent-skills) lists the curated
 pack and upstream refresh procedure. It uses this harness's Docker Compose

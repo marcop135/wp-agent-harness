@@ -19,7 +19,7 @@ If any instruction conflicts, use this order:
 - Runtime context, docs index, MCP/site rules: **`docs/AGENTS.md`**
 - Task shape and verification: **`docs/agents/agent-contract.md`**
 - Sandbox / autonomy and risk tiers: **`docs/agents/runtime-policy.md`**
-- Skills: **`.claude/skills/`** (linked per skill from `.agents/skills/`)
+- Skills: **`.claude/skills/`** (linked per skill from `.agents/skills/`); `wp-harness-mcp` for site work
 
 ## What this repo is
 

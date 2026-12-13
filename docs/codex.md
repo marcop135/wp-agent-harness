@@ -48,5 +48,5 @@ Moved to [cursor.md](cursor.md).
 
 For endpoint, authentication, and ability failures, use
 [Troubleshooting](troubleshooting.md#mcp-adapter). Agent files and skills are
-mapped in [AI skills](ai-skills.md); Claude Code has its own
+mapped in [Agent skills](agent-skills.md); Claude Code has its own
 [connection guide](claude-code.md).

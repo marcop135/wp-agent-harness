@@ -294,7 +294,8 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
          .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/1-bug.yml \
          .github/ISSUE_TEMPLATE/2-feature.yml .github/ISSUE_TEMPLATE/3-question.yml \
          .cursor/AGENTS.md .cursor/hooks.json .claude/settings.json .codex/config.toml \
-         docs/README.md docs/AGENTS.md docs/abilities.md docs/approval-gate.md docs/ai-skills.md docs/architecture.md docs/claude-code.md docs/codex.md docs/cursor.md docs/development.md docs/grok.md \
+         .claude/skills/wp-harness-mcp/SKILL.md \
+         docs/README.md docs/AGENTS.md docs/abilities.md docs/approval-gate.md docs/agent-skills.md docs/architecture.md docs/claude-code.md docs/codex.md docs/cursor.md docs/development.md docs/grok.md \
          docs/remote-site.md docs/security.md docs/troubleshooting.md \
          docs/agents/README.md docs/agents/agent-contract.md docs/agents/runtime-policy.md \
          .github/brand/README.md .github/brand/brand.config.json .github/brand/render.mjs \
@@ -323,6 +324,11 @@ for f in README.md CLAUDE.md AGENTS.md llms.txt CHANGELOG.md LICENSE NOTICE Make
         _record_fail "$f is tracked" "$(git check-ignore -v "$f" 2>/dev/null || echo 'not in the index')"
     fi
 done
+
+assert_ok 'wp-harness-mcp discovery link is tracked' \
+    git ls-files --error-unmatch .agents/skills/wp-harness-mcp
+assert_ok 'wp-harness-mcp discovery link resolves to the canonical skill' \
+    cmp .claude/skills/wp-harness-mcp/SKILL.md .agents/skills/wp-harness-mcp/SKILL.md
 
 shopt -s nullglob
 site_styles=(site/styles.*.css)

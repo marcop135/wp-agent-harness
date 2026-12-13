@@ -3,7 +3,7 @@ Copyright (c) 2026 Marco Pontili
 
 The MIT license in LICENSE applies to the harness itself: Docker Compose,
 `bin/`, `docker/`, `tests/`, docs, examples, and related project files
-authored here.
+authored here, including `.claude/skills/wp-harness-mcp/`.
 
 ## Third-party components
 

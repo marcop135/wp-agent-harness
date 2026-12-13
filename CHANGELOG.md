@@ -9,6 +9,7 @@
 
 ### Added
 
+- Add `wp-harness-mcp` for site work through MCP with schema discovery and write approvals ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
 - Add docs/README.md as the docs table of contents and one client capability matrix ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
 - Add [docs/approval-gate.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md), one home for the harness gate and the plugin's form ([#149](https://github.com/marcop135/wp-agent-harness/issues/149)).
 - Add `ABILITY_GATE=off` to turn the harness approval gate off for trusted local or live-site use ([#152](https://github.com/marcop135/wp-agent-harness/issues/152)).
@@ -16,6 +17,7 @@
 
 ### Changed
 
+- Rename the skills guide to docs/agent-skills.md ([#162](https://github.com/marcop135/wp-agent-harness/issues/162)).
 - Name Grok Build wherever the docs and llms.txt list clients and approval hooks ([#159](https://github.com/marcop135/wp-agent-harness/issues/159)).
 - Name Claude Code, Codex, and Grok Build as the supported agents on the site and README; Cursor still works ([#154](https://github.com/marcop135/wp-agent-harness/issues/154)).
 - Link the MS WP Abilities issue tracker directly instead of through `NOTICE` ([#151](https://github.com/marcop135/wp-agent-harness/pull/151)).
@@ -416,7 +418,7 @@
 
 ### Added
 
-- Agent docs: [`AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/AGENTS.md), [`docs/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/AGENTS.md), [`.cursor/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/.cursor/AGENTS.md), [`llms.txt`](https://github.com/marcop135/wp-agent-harness/blob/develop/llms.txt), [`docs/ai-skills.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/ai-skills.md), [`docs/agents/`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/agents/) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
+- Agent docs: [`AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/AGENTS.md), [`docs/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/AGENTS.md), [`.cursor/AGENTS.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/.cursor/AGENTS.md), [`llms.txt`](https://github.com/marcop135/wp-agent-harness/blob/develop/llms.txt), [`docs/ai-skills.md`](https://github.com/marcop135/wp-agent-harness/blob/995fcf7e75a66d716fb9be096db361fb872f98a6/docs/ai-skills.md), [`docs/agents/`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/agents/) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
 - Codex MCP: [`.codex/config.toml`](https://github.com/marcop135/wp-agent-harness/blob/develop/.codex/config.toml), [`docs/codex.md`](https://github.com/marcop135/wp-agent-harness/blob/develop/docs/codex.md); `./bin/connect --print` works without Claude and exports `WORDPRESS_MCP_BASIC_AUTH` ([#2](https://github.com/marcop135/wp-agent-harness/pull/2), [#54](https://github.com/marcop135/wp-agent-harness/issues/54)).
 - README hero/OG assets and static shields (WordPress, MariaDB, Docker Compose, MCP Adapter, MS Abilities) ([#2](https://github.com/marcop135/wp-agent-harness/pull/2)).
 

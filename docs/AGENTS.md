@@ -39,14 +39,14 @@ Ports|127.0.0.1 only (WP + DB)
 Paths are repo-relative from project root unless noted.
 
 |root:{README.md,CHANGELOG.md,AGENTS.md,CLAUDE.md,llms.txt,CONTRIBUTING.md,SECURITY.md,CODE_OF_CONDUCT.md,LICENSE,NOTICE,Makefile,docker-compose.yml,.env.example,netlify.toml,site/}
-|docs:{README.md,AGENTS.md,abilities.md,approval-gate.md,ai-skills.md,architecture.md,claude-code.md,codex.md,cursor.md,development.md,grok.md,remote-site.md,security.md,troubleshooting.md}
+|docs:{README.md,AGENTS.md,abilities.md,approval-gate.md,agent-skills.md,architecture.md,claude-code.md,codex.md,cursor.md,development.md,grok.md,remote-site.md,security.md,troubleshooting.md}
 |docs/agents:{README.md,agent-contract.md,runtime-policy.md}
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
 |bin:{setup,start,stop,status,reset,connect,wp,logs,test,ability-gate,audit,seed,lib.sh}
 |tests:{repo.sh,smoke.sh,integration.sh,agent.sh,claude-code.sh,lib.sh}
 |docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password,bin/wp-agent-role}
 |.claude:{settings.json (approval gate hook),skills/}
-|.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
+|.claude/skills:{wordpress-router,wp-harness-mcp,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
 |.cursor:{AGENTS.md,hooks.json (approval gate hook),skills/ (mirror of .claude/skills)}
 |.codex:{config.toml}
 |.github:{workflows/test.yml,workflows/links.yml,workflows/deploy.yml,dependabot.yml,CODEOWNERS,PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*}
@@ -83,7 +83,7 @@ Paths are repo-relative from project root unless noted.
 
 **Infrastructure vs site:** `docker-compose.yml`, `docker/`, `bin/`, and `.env` are the environment, not the site. Do not change them for a content or site-building task; say so first if a task needs an infra change. Volumes are disposable: `./bin/reset` destroys and rebuilds them. Never store non-reproducible data there.
 
-**Skills:** Curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills) under `.claude/skills/` (blocks, themes, plugins, REST, Abilities API, WP-CLI, router/triage). They do not replace this stack. Site work still goes through the `wordpress` MCP abilities or `./bin/wp`. Do not switch to `@wordpress/env`, WordPress Playground, or Blueprints for the local site.
+**Skills:** `wp-harness-mcp` covers site work through MCP, including discovery, schema inspection, write approvals, and verification. Curated [WordPress/agent-skills](https://github.com/WordPress/agent-skills) under `.claude/skills/` cover coding (blocks, themes, plugins, REST, Abilities API, WP-CLI, router/triage). Site work uses the `wordpress` MCP abilities or `./bin/wp`. Do not switch to `@wordpress/env`, WordPress Playground, or Blueprints for the local site.
 
 **Boundaries:** Never expose this harness's MCP endpoint or WordPress site beyond localhost. A separate live site is outside the harness: [remote-site.md](remote-site.md). Never put credentials in a tracked file (`.env` and `.secrets/` stay ignored). Test content must be uniquely named and cleaned up. `./bin/reset` is the only thing allowed to destroy unrelated development content.
 

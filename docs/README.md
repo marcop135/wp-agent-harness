@@ -13,7 +13,7 @@ Guides for running, connecting, securing, and extending the harness.
 | [Codex](codex.md)                                               | Codex MCP setup                                                             |
 | [Grok Build](grok.md)                                           | Grok Build MCP setup                                                        |
 | [Cursor](cursor.md)                                             | Cursor MCP setup                                                            |
-| [AI skills](ai-skills.md)                                       | Agent instructions, MCP, and skills: what lives where                       |
+| [Agent skills](agent-skills.md)                                | Agent instructions, MCP, and skills: what lives where                       |
 | [Live site](remote-site.md)                                     | Pointing an agent at a remote site, outside the harness                     |
 | [Security](security.md)                                         | Threat model, bindings, credentials                                         |
 | [Troubleshooting](troubleshooting.md)                           | Common failure modes                                                        |

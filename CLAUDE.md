@@ -90,7 +90,8 @@ the MCP layer, not in WordPress.
 A curated subset of [WordPress/agent-skills](https://github.com/WordPress/agent-skills)
 lives under `.claude/skills/`, linked per skill from `.agents/skills/` (blocks, themes, plugins,
 REST, Abilities API, WP-CLI, router/triage). Use them for WordPress coding
-patterns.
+patterns. Use `wp-harness-mcp` for site work through MCP: discover, inspect
+schemas, preserve write approvals, and verify the result.
 
 They do not replace this stack. Site work still goes through the `wordpress` MCP
 abilities or `./bin/wp`. Do not switch to `@wordpress/env`, WordPress Playground,
