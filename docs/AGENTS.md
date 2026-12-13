@@ -39,14 +39,15 @@ Ports|127.0.0.1 only (WP + DB)
 Paths are repo-relative from project root unless noted.
 
 |root:{README.md,CHANGELOG.md,AGENTS.md,CLAUDE.md,llms.txt,CONTRIBUTING.md,SECURITY.md,CODE_OF_CONDUCT.md,LICENSE,NOTICE,Makefile,docker-compose.yml,.env.example,netlify.toml,site/}
-|docs:{AGENTS.md,abilities.md,approval-gate.md,ai-skills.md,architecture.md,claude-code.md,codex.md,cursor.md,development.md,grok.md,remote-site.md,security.md,troubleshooting.md}
+|docs:{README.md,AGENTS.md,abilities.md,approval-gate.md,ai-skills.md,architecture.md,claude-code.md,codex.md,cursor.md,development.md,grok.md,remote-site.md,security.md,troubleshooting.md}
 |docs/agents:{README.md,agent-contract.md,runtime-policy.md}
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
-|bin:{setup,start,stop,status,reset,connect,wp,logs,test,lib.sh}
+|bin:{setup,start,stop,status,reset,connect,wp,logs,test,ability-gate,audit,seed,lib.sh}
 |tests:{repo.sh,smoke.sh,integration.sh,agent.sh,claude-code.sh,lib.sh}
 |docker/wordpress:{Dockerfile,wp-cli.yml,apache-wordpress.conf,ability-command-autoload.php,bin/wp,bin/wp-provision,bin/wp-app-password,bin/wp-agent-role}
+|.claude:{settings.json (approval gate hook),skills/}
 |.claude/skills:{wordpress-router,wp-abilities-api,wp-abilities-audit,wp-abilities-verify,wp-block-development,wp-block-themes,wp-patterns,wp-plugin-development,wp-project-triage,wp-rest-api,wp-wpcli-and-ops}
-|.cursor:{AGENTS.md,skills/ (mirror of .claude/skills)}
+|.cursor:{AGENTS.md,hooks.json (approval gate hook),skills/ (mirror of .claude/skills)}
 |.codex:{config.toml}
 |.github:{workflows/test.yml,workflows/links.yml,workflows/deploy.yml,dependabot.yml,CODEOWNERS,PULL_REQUEST_TEMPLATE.md,ISSUE_TEMPLATE/*}
 

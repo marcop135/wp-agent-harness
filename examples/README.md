@@ -26,8 +26,8 @@ For Cursor, add the printed URL and header in
 | [site-development.md](site-development.md) | A Services section on the existing architecture | Drafts, gate asks |
 
 Reads (`get-*`, `rest-get`, `preview-post-update`, `core/get-*`) run freely.
-Every other ability changes the site; in Claude Code and Cursor the approval
-gate asks before each call, naming the ability
+Every other ability changes the site; in Claude Code, Grok Build, and Cursor the
+approval gate asks before each call, naming the ability
 ([docs/security.md](../docs/security.md#the-approval-gate)).
 
 Each prompt takes several tool calls: a discovery or schema lookup, then the

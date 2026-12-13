@@ -16,14 +16,8 @@ and risk tiers are in [agents/](agents/).
 
 ## Per client
 
-| Client | MCP wiring | Approval gate |
-| --- | --- | --- |
-| Claude Code | `./bin/connect`, then `claude` ([claude-code.md](claude-code.md)) | `.claude/settings.json` hook |
-| Codex | trust the project, `eval "$(./bin/connect --print \| grep '^export ')"`, then `codex` ([codex.md](codex.md#codex)) | none; Codex's own approval policy |
-| Grok Build | `[mcp_servers.wordpress]` in `~/.grok/config.toml` from `./bin/connect --print` ([grok.md](grok.md)) | `.claude/settings.json` hook through Claude compatibility |
-| Cursor | HTTP MCP from `./bin/connect --print` in Cursor settings ([cursor.md](cursor.md)) | `.cursor/hooks.json` hook |
-
-Gate details: [approval-gate.md](approval-gate.md).
+Entry files, skills, MCP wiring, approval gate, and test layer for each client are in
+the [tool loading matrix](agents/README.md#tool-loading-matrix).
 
 ## Coding skills
 

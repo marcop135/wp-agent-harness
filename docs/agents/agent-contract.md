@@ -1,6 +1,6 @@
 # Agent contract: Agent Harness for WordPress
 
-Task, verification, and Git rules shared by Claude Code, Cursor, and Codex.
+Task, verification, and Git rules shared by Claude Code, Codex, Grok Build, and Cursor.
 Repository context: [`docs/AGENTS.md`](../AGENTS.md).
 
 ## Product context
@@ -15,7 +15,7 @@ Repository context: [`docs/AGENTS.md`](../AGENTS.md).
 2. **Risk tier:** Low | Medium | High; see [runtime-policy.md](runtime-policy.md).
 3. **Scope:** paths and files the task changes.
 4. **Constraints:** rules in [`docs/AGENTS.md`](../AGENTS.md); no drive-by refactors; no infra edits for a content task.
-5. **Done when:** e.g. `./bin/test --agent codex` for harness changes (or `claude-code`, `cursor`); ability discovery + execute for site tasks; changelog updated when behaviour agents rely on changes.
+5. **Done when:** e.g. `./bin/test --agent codex` for harness changes (or `claude-code`, `cursor`; Grok Build has no layer 4 test yet); ability discovery + execute for site tasks; changelog updated when behaviour agents rely on changes.
 6. **Changelog:** Keep a Changelog under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Git and PRs

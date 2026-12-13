@@ -7,7 +7,7 @@ Use the harness only for local development with disposable data.
 - The agent connects as a WordPress **administrator** unless you pick another
   [role](#agent-roles). That includes installing plugins and writing to any REST
   route, so treat the MCP endpoint like the admin password.
-- In Claude Code and Cursor, [every write asks you first](#the-approval-gate).
+- In Claude Code, Grok Build, and Cursor, [every write asks you first](#the-approval-gate).
   Codex has no such hook here.
 - The shell is outside all of this. `./bin/wp` and `curl` go through the
   client's own command approval. The gate approves issuing an upload link; that
@@ -20,7 +20,7 @@ Controls apply at each step of the request path:
 
 | Hop | Control | Enforced by |
 |-----|---------|-------------|
-| [Your Agent](#your-agent) | [Approval gate](#the-approval-gate): reads pass, writes ask | `bin/ability-gate`, Claude Code and Cursor only |
+| [Your Agent](#your-agent) | [Approval gate](#the-approval-gate): reads pass, writes ask | `bin/ability-gate`, Claude Code, Grok Build, and Cursor only |
 | [MCP Adapter](#mcp-adapter) | [Application Password](#application-passwords) login; [loopback-only](#localhost-binding) ports | WordPress core; Compose, `./bin/setup`, `./bin/status` |
 | [Abilities API](#abilities-api) | [Capability checks and the hard-block list](#capability-checks-and-the-hard-block-list); [agent roles](#agent-roles) | WordPress, MS WP Abilities |
 | [WordPress](#wordpress) | [Audit log](#the-audit-log); disposable state | MS WP Abilities; `./bin/reset` |
