@@ -94,25 +94,7 @@ flowchart TB
 
 The [website](https://wpagent.marcopontili.com) has the setup output, the approval prompt, and a FAQ.
 
-| Doc                                                                  | Covers                                                                      |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [Development](docs/development.md)                                   | Requirements, commands, versions, URLs, configuration                       |
-| [Abilities](docs/abilities.md)                                       | Every ability, what it does, and whether it asks first                      |
-| [Approval gate](docs/approval-gate.md)                               | What asks before a write: the harness hook and the plugin's form            |
-| [Turn the gate off](docs/approval-gate.md#turn-the-harness-gate-off) | ABILITY_GATE=off for trusted local or live-site use, and what still prompts |
-| [Architecture](docs/architecture.md)                                 | Stack, MCP meta-tools, project structure                                    |
-| [Claude Code](docs/claude-code.md)                                   | Claude MCP registration, scopes, skills                                     |
-| [Codex](docs/codex.md)                                               | Codex MCP setup                                                             |
-| [Grok Build](docs/grok.md)                                           | Grok Build MCP setup                                                        |
-| [Cursor](docs/cursor.md)                                             | Cursor MCP setup                                                            |
-| [AI skills](docs/ai-skills.md)                                       | Agent instructions, MCP, and skills: what lives where                       |
-| [Live site](docs/remote-site.md)                                     | Pointing an agent at a remote site, outside the harness                     |
-| [Security](docs/security.md)                                         | Threat model, bindings, credentials                                         |
-| [Troubleshooting](docs/troubleshooting.md)                           | Common failure modes                                                        |
-| [Agents](docs/AGENTS.md)                                             | Agent index and domain rules                                                |
-| [Examples](examples/README.md)                                       | Worked prompts                                                              |
-
-Full index: [docs/README.md](docs/README.md).
+The documentation table of contents is [docs/README.md](docs/README.md).
 
 ## Contributing
 
