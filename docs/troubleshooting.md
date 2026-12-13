@@ -223,7 +223,7 @@ Registration and verification: [claude-code.md](claude-code.md#verify-the-connec
 | `claude mcp get wordpress` finds nothing | Registration is `local` scope, keyed to the project path | Run from the repository root; if already there, `./bin/connect` |
 | Connected, but no WordPress tools | MCP config is read at session start | Restart the session |
 | Tools listed, every call fails | Rotated Application Password: `./bin/reset` issued a new one, `~/.claude.json` holds the old | Confirm with `./bin/status` and `./bin/test integration`, then `./bin/setup && ./bin/connect` and restart Claude Code |
-| Only four tools listed | Correct: the 32 abilities (29 from MS WP Abilities, 3 `core/*`) sit behind the adapter's three meta-tools; the fourth, `execute-ability-with-confirmation`, runs the eight that need confirmation | [architecture.md](architecture.md#why-three-tools-and-not-thirty) |
+| Only four tools listed | Correct: 35 distinct abilities (29 plugin, 6 core) sit behind the adapter's three meta-tools; the fourth, `execute-ability-with-confirmation`, runs the eight that need confirmation | [architecture.md](architecture.md#why-three-tools-and-not-thirty) |
 | Port changed, calls stopped | Registered URL points at the old port | `./bin/connect`, then restart Claude Code |
 | `./bin/connect`: `claude is not on PATH` | Claude Code not installed or not on this shell's `PATH` | Use `./bin/connect --print` and select Cursor or Codex for layer 4; Claude Code is not required |
 
@@ -232,7 +232,7 @@ Codex, Grok Build, and Cursor: [codex.md](codex.md), [grok.md](grok.md), [cursor
 ### Approval prompts
 
 Claude Code, Grok Build, or Cursor asks before every write ability. That is the approval
-gate (`bin/ability-gate`): reads pass, writes and unknown abilities ask, naming
+gate (`bin/ability-gate`): listed reads pass, other calls ask, naming
 the action and the WordPress user it runs as. Codex uses its own approval policy. `./bin/audit` lists recorded
 writes. Details: [approval-gate.md](approval-gate.md).
 
@@ -254,7 +254,7 @@ writes. Details: [approval-gate.md](approval-gate.md).
 survives, so the rebuilt site has the same configuration. Flags:
 [development.md](development.md#commands). Reconnect using the new Application
 Password: register [Claude Code](claude-code.md#quick-start) again, re-export
-[Codex](codex.md#codex) auth, or replace [Cursor](cursor.md)'s header.
+[Codex](codex.md#codex) auth, or update the header for [Grok Build](grok.md) or [Cursor](cursor.md).
 
 ### Reclaiming disk space
 

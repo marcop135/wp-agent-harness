@@ -17,7 +17,7 @@ A fuller version:
 |---------|----------|------|
 | `get-site-settings`, `get-post-types`, `get-pages`, `get-themes` | what exists and which conventions the site follows | read |
 | `create-post` | one draft per page, markdown converted to blocks | write, gate asks |
-| `rest-write` | `post_parent` on `/wp/v2/pages/<id>`; hierarchy is not a `create-post` parameter | write, gate asks |
+| `rest-write` | `parent` on `/wp/v2/pages/<id>`; hierarchy is not a `create-post` parameter | write, gate asks |
 | `rest-get` | anything another plugin registers | read |
 
 ## What you should see
@@ -77,8 +77,8 @@ Needs `show_on_front` and `page_on_front` in `/wp/v2/settings`, which
 the WP-CLI commands:
 
 ```bash
-./bin/wp option update show_on_front page
-./bin/wp option update page_on_front <ID>
+./bin/wp option update page_on_front "${PAGE_ID:?Set PAGE_ID to the front page ID}" &&
+  ./bin/wp option update show_on_front page
 ```
 
 ## Keeping the work
