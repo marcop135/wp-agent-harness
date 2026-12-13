@@ -7,6 +7,7 @@ Root [`AGENTS.md`](../AGENTS.md) mirrors the key rules for tools that load only 
 **Which file each agent loads:**
 
 - [Claude Code](https://code.claude.com/docs): [`CLAUDE.md`](../CLAUDE.md) at session start.
+- [Grok Build](https://docs.grok.com/build): root [`AGENTS.md`](../AGENTS.md), and [`CLAUDE.md`](../CLAUDE.md) through its Claude compatibility.
 - [Cursor agent](https://docs.cursor.com/agent): root [`AGENTS.md`](../AGENTS.md) and [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) (precedence there).
 - [Cursor CLI](https://cursor.com/docs/cli/using): root [`AGENTS.md`](../AGENTS.md) and [`CLAUDE.md`](../CLAUDE.md); not `.cursor/AGENTS.md`.
 - Project skills: [`.claude/skills/`](../.claude/skills/), linked per skill from [`.agents/skills/`](../.agents/skills/).
@@ -57,7 +58,7 @@ Paths are repo-relative from project root unless noted.
 | --- | --- |
 | First-time / idempotent provision | `./bin/setup` |
 | Register MCP with Claude Code | `./bin/connect` |
-| Print MCP URL + auth export (Codex / Cursor) | `./bin/connect --print` |
+| Print MCP URL + auth export (Codex / Grok / Cursor) | `./bin/connect --print` |
 | Connect as a lower-privileged login ([roles](security.md#agent-roles)) | `./bin/connect --role publisher` |
 | Container / WP / ability / MCP health | `./bin/status` |
 | WP-CLI inside the container | `./bin/wp <args>` |

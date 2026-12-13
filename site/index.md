@@ -1,13 +1,13 @@
 ---
 title: "Agent Harness for WordPress: local WordPress for AI agents"
 canonical: https://wpagent.marcopontili.com/
-description: Run WordPress locally for Claude Code, Cursor, and Codex over MCP. Free and open source, with logged changes and a reset command.
+description: Run WordPress locally for Claude Code, Codex, and Grok Build over MCP. Free and open source, with logged changes and a reset command.
 dateModified: 2026-12-11
 ---
 
 # Agent Harness for WordPress
 
-**Agent Harness for WordPress** runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/).
+**Agent Harness for WordPress** runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Grok Build. Agents work through the official WordPress [MCP Adapter](https://github.com/WordPress/mcp-adapter) and [Abilities API](https://developer.wordpress.org/apis/abilities-api/).
 
 ## What you get
 
@@ -20,7 +20,7 @@ A local WordPress site you can reset. This repo sets up the upstream MCP server 
 | 32 abilities | 29 MS WordPress Abilities and 3 core ones, including image uploads and a bridge to any REST route |
 | Five test layers | Five layers, from repo checks to a headless Claude Code session. WP-CLI checks each step of that session against the database |
 | Agent skills | Curated WordPress skills for blocks, block themes, plugins, REST, the Abilities API, and WP-CLI |
-| Approval gate | Claude Code and Cursor ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings |
+| Approval gate | Claude Code and Grok Build ask before writes; reads run without approval. Write attempts are logged. Codex uses its own approval settings |
 
 ## Quick start
 
@@ -33,7 +33,7 @@ cd wp-agent-harness
 ./bin/connect
 ```
 
-Cursor or Codex: [docs/codex.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md).
+Codex or Grok Build: [docs/codex.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md).
 
 ## What to ask your agent
 
@@ -48,10 +48,10 @@ Each example includes the abilities it uses and the expected result.
 
 ## How a request travels
 
-Describe the change to your agent instead of clicking Save in wp-admin. Follow the four steps below from request to result. Claude Code and Cursor ask before writes; Codex uses its own approval settings.
+Describe the change to your agent instead of clicking Save in wp-admin. Follow the four steps below from request to result. Claude Code and Grok Build ask before writes; Codex uses its own approval settings.
 
-1. **Your agent:** describe the change to Claude Code, Cursor, or Codex. The agent sends an MCP request with a revocable Application Password, acting as the WordPress user who owns it.
-2. **Approval gate:** reads run without approval. Claude Code and Cursor show each write for approval before it runs. Codex uses its own approval settings.
+1. **Your agent:** describe the change to Claude Code, Codex, or Grok Build. The agent sends an MCP request with a revocable Application Password, acting as the WordPress user who owns it.
+2. **Approval gate:** reads run without approval. Claude Code and Grok Build show each write for approval before it runs. Codex uses its own approval settings.
 3. **MCP Adapter:** three meta-tools on `127.0.0.1:8080` find the right ability and run it through the Abilities API, with the same permission checks as wp-admin.
 4. **WordPress:** WordPress runs Twenty Twenty-Five with MariaDB in disposable Docker volumes. It saves the change, logs it, and returns the result to your agent.
 
@@ -69,15 +69,15 @@ Describe the change to your agent instead of clicking Save in wp-admin. Follow t
 
 ### What is Agent Harness for WordPress?
 
-Agent Harness for WordPress runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Cursor. Agents work through the official WordPress MCP Adapter and Abilities API.
+Agent Harness for WordPress runs a free, open-source WordPress site in Docker on your computer for Claude Code, Codex, and Grok Build. Agents work through the official WordPress MCP Adapter and Abilities API.
 
 ### Which AI coding agents work with it?
 
-Claude Code, Cursor, and Codex.
+Claude Code, Codex, and Grok Build. Cursor still works through the same MCP setup.
 
 ### How is it different from wp-env or WordPress Playground?
 
-[wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) and [WordPress Playground](https://wordpress.org/playground/) provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Cursor.
+[wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/) and [WordPress Playground](https://wordpress.org/playground/) provide WordPress. This harness also sets up MCP access, abilities, write logging, and approval gates for Claude Code and Grok Build.
 
 ### Is the WordPress site public?
 
@@ -89,7 +89,7 @@ After `./bin/setup`, open `http://localhost:8080/wp-admin`. Log in as `admin` wi
 
 ### Will the agent publish or delete things on its own?
 
-Claude Code and Cursor ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, `ABILITY_GATE=off` turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code.
+Claude Code and Grok Build ask before writes and default to drafts. Write attempts are logged. Codex uses its own approval settings. On a machine you trust, `ABILITY_GATE=off` turns the harness prompts off. MS WordPress Abilities still asks before eight hard-to-undo actions in clients that show its form, such as Claude Code.
 
 ### How do you reset the local site?
 
@@ -105,7 +105,7 @@ No. Both plugins come from upstream, pinned to tested releases. This repo provid
 
 ## Try it with your agent
 
-Free and open source, with setup in about ten minutes. Everything runs on your computer. Claude Code and Cursor ask before changes. To start over, `./bin/reset` rebuilds a clean WordPress site. [Get it on GitHub](https://github.com/marcop135/wp-agent-harness).
+Free and open source, with setup in about ten minutes. Everything runs on your computer. Claude Code and Grok Build ask before changes. To start over, `./bin/reset` rebuilds a clean WordPress site. [Get it on GitHub](https://github.com/marcop135/wp-agent-harness).
 
 ## License
 

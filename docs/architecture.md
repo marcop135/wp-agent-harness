@@ -9,8 +9,8 @@ WordPress. The agent runs on the host; WordPress and MariaDB run in Docker on
 ```mermaid
 flowchart TB
   subgraph Host["Host machine"]
-    Agent["Your agent<br/>Claude Code · Codex · Cursor"]
-    Gate{"Approval gate<br/>Claude Code, Cursor"}
+    Agent["Your agent<br/>Claude Code · Codex · Grok Build · Cursor"]
+    Gate{"Approval gate<br/>Claude Code, Grok Build, Cursor"}
     CLI["./bin/wp<br/>WP-CLI"]
   end
   subgraph WPC["wordpress container: Apache 2.4 + mod_php 8.3"]

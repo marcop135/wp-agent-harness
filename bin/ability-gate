@@ -2,13 +2,14 @@
 #
 # ability-gate: approval gate for WordPress writes over MCP.
 #
-# A pre-tool hook for Claude Code and Cursor. It reads the hook
+# A pre-tool hook for Claude Code, Grok Build and Cursor. It reads the hook
 # payload on stdin. On mcp-adapter-execute-ability it classifies the ability:
 # reads pass, everything else makes the client ask you first. Every call to
 # execute-ability-with-confirmation asks. Unknown abilities and unreadable
 # payloads count as writes.
 #
 #   .claude/settings.json   PreToolUse         -> ./bin/ability-gate claude
+#                           (Grok Build loads it through its Claude compatibility)
 #   .cursor/hooks.json      beforeMCPExecution -> ./bin/ability-gate cursor
 #
 #   ./bin/ability-gate classify <namespace>/trash-post    prints read | write
@@ -99,14 +100,15 @@ case "$mode" in
         ;;
 
     claude)
+        # Claude Code sends snake_case keys; Grok Build sends camelCase.
         payload="$(cat)"
-        tool="$(hook_field '.tool_name')"
+        tool="$(hook_field '(.tool_name // .toolName)')"
         kind="$(gated_tool "$tool")"
         if [[ -n "$tool" && -z "$kind" ]]; then
             exit 0
         fi
         ability=''
-        [[ -z "$tool" ]] || ability="$(hook_field '.tool_input.ability_name')"
+        [[ -z "$tool" ]] || ability="$(hook_field '(.tool_input // .toolInput) | .ability_name?')"
         [[ "$kind" == 'execute' && "$(classify "$ability")" == 'read' ]] && exit 0
         jq -n --arg reason "$(reason "$ability")" '{
             hookSpecificOutput: {

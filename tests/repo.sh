@@ -182,6 +182,23 @@ assert_eq 'ABILITY_GATE=off still blocks with exit 2 when jq is missing' '2' \
     "$(execute "$ABILITY_NS/create-post" | ABILITY_GATE=off PATH="$REPO_ROOT/.no-such-dir" "$BASH" bin/ability-gate claude \
         >/dev/null 2>&1; echo $?)"
 
+# Grok Build runs the same hook through its Claude compatibility: camelCase
+# keys and server__tool names.
+grok_payload() {
+    jq -nc --arg t "$1" --arg a "$2" \
+        '{hookEventName:"pre_tool_use",hook_event_name:"PreToolUse",toolName:$t,toolInput:{ability_name:$a,parameters:{}}}'
+}
+assert_eq 'gate lets a read through (Grok Build)' '' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-execute-ability "$ABILITY_NS/get-posts")")"
+assert_eq 'gate asks before a write (Grok Build)' 'ask' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-execute-ability "$ABILITY_NS/create-post")" \
+        | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq 'gate asks before the confirmation tool (Grok Build)' 'ask' \
+    "$(gate claude "$(grok_payload wordpress__execute-ability-with-confirmation "$ABILITY_NS/trash-post")" \
+        | jq -r '.hookSpecificOutput.permissionDecision')"
+assert_eq 'gate ignores the discovery meta-tools (Grok Build)' '' \
+    "$(gate claude "$(grok_payload wordpress__mcp-adapter-discover-abilities '')")"
+
 for payload in '' '{invalid' '{}' 'null' '[]' '{"tool_name":42}' \
                '{"tool_name":""}' '{"tool_name":"discovery"} {}'; do
     assert_eq 'gate asks on a malformed hook payload (Claude Code)' 'ask' \

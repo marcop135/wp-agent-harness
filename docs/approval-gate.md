@@ -12,6 +12,7 @@ Two layers can stop a WordPress write and ask you first. Reads never ask.
 | Client | Wiring |
 |--------|--------|
 | Claude Code | `PreToolUse` hook in `.claude/settings.json` |
+| Grok Build | the same `.claude/settings.json` hook through Grok's Claude compatibility, or a user-level hook ([codex.md](codex.md#grok-build)) |
 | Cursor | `beforeMCPExecution` hook in `.cursor/hooks.json`, fail-closed |
 | Codex | none; Codex's own approval policy applies |
 
@@ -52,7 +53,7 @@ With the harness gate on, Claude Code asks twice for these eight: the hook
 prompt, then the form.
 
 A client that does not declare form elicitation runs the eight abilities
-without a form. The harness gate still asks in Claude Code and Cursor; in other
+without a form. The harness gate still asks in Claude Code, Grok Build and Cursor; in other
 clients nothing does. The audit log records each outcome, and `./bin/audit`
 prints it:
 
