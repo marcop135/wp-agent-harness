@@ -92,10 +92,11 @@ suite 'Layer 3 — tool discovery'
 mcp_tools_list
 assert_eq 'tools/list returns HTTP 200' '200' "$MCP_LAST_STATUS"
 
-# The default server deliberately exposes three meta-tools rather than one tool
-# per ability. See docs/architecture.md.
-assert_eq 'tools/list exposes exactly the three MCP Adapter meta-tools' \
-    'mcp-adapter-discover-abilities mcp-adapter-execute-ability mcp-adapter-get-ability-info ' \
+# The default server exposes the adapter's three meta-tools plus the direct
+# confirmation tool MS WP Abilities 1.17 adds. bin/ability-gate gates the two
+# execution tools by name: review the gate before this list grows.
+assert_eq 'tools/list exposes the three meta-tools and the confirmation tool' \
+    'execute-ability-with-confirmation mcp-adapter-discover-abilities mcp-adapter-execute-ability mcp-adapter-get-ability-info ' \
     "$(jq -r '.result.tools[].name' <<<"$MCP_LAST_BODY" 2>/dev/null | sort | tr '\n' ' ')"
 
 mcp_tool_call 'mcp-adapter-discover-abilities' '{}'
@@ -211,12 +212,23 @@ mcp_execute_ability "$ABILITY_NS/patch-post-content" "$(jq -cn --argjson id "$TE
 assert_eq 'patch-post-content fails when the find string is absent' 'true' "$(mcp_is_error)"
 assert_contains 'the failure explains why' "$MCP_LAST_BODY" 'find string was not found'
 
-# Trash it.
+# Trash it. execute-ability refuses trash-post with confirmation_required; the
+# confirmation tool runs it. This client declares no form elicitation, so the
+# plugin runs it without a form and logs it as unconfirmed.
 mcp_execute_ability "$ABILITY_NS/trash-post" "$(jq -cn --argjson id "$TEST_POST_ID" '{post_id:$id}')"
+assert_eq 'execute-ability refuses trash-post' 'true' \
+    "$(jq -r '(.result.isError // false) or (.error != null)' <<<"$MCP_LAST_BODY" 2>/dev/null)"
+assert_contains 'the refusal names the confirmation tool' "$MCP_LAST_BODY" 'execute-ability-with-confirmation'
+assert_eq 'the refused call left the page a draft' 'draft' \
+    "$(wp_cli post get "$TEST_POST_ID" --field=post_status 2>/dev/null | tr -d '\r' || true)"
+
+mcp_tool_call 'execute-ability-with-confirmation' "$(jq -cn --arg n "$ABILITY_NS/trash-post" \
+    --argjson id "$TEST_POST_ID" '{ability_name:$n,parameters:{post_id:$id}}')"
 trashed="$(mcp_payload)"
-assert_eq 'trash-post reports success' 'true' "$(jq -r '.success // false' <<<"$trashed")"
+assert_eq 'the confirmation tool runs trash-post' 'false' \
+    "$(jq -r '(.result.isError // false) or (.error != null)' <<<"$MCP_LAST_BODY" 2>/dev/null)"
 assert_eq 'trash-post reports the page as trashed' 'trashed' \
-    "$(jq -r '.data.status // empty' <<<"$trashed")"
+    "$(jq -r '(.data // .).status // empty' <<<"$trashed")"
 
 assert_eq 'the database confirms the page is in the trash' 'trash' \
     "$(wp_cli post get "$TEST_POST_ID" --field=post_status 2>/dev/null | tr -d '\r' || true)"
@@ -253,6 +265,10 @@ for ability in patch-post-content trash-post; do
         "$(jq -r --arg a "$ABILITY_NS/$ability" --arg id "$TEST_POST_ID" \
             '[.[] | select(.ability == $a and (.values.post_id // "") == $id)][0].ability // empty' <<<"$write_log")"
 done
+assert_eq 'the audit log marks the trash as unconfirmed' 'unconfirmed' \
+    "$(jq -r --arg a "$ABILITY_NS/trash-post" --arg id "$TEST_POST_ID" \
+        '[.[] | select(.ability == $a and (.values.post_id // "") == $id and .confirmation == "unconfirmed")][0].confirmation // empty' \
+        <<<"$write_log")"
 
 # ===========================================================================
 suite 'Layer 3: image upload round trip'
@@ -350,8 +366,10 @@ author_id="$(wp_cli post get "${PUBLISHER_POST_ID:-0}" --field=post_author 2>/de
 assert_eq 'the page is credited to the publisher login' "$publisher_login" \
     "$(wp_cli user get "${author_id:-0}" --field=user_login 2>/dev/null | tr -d '\r' || true)"
 
-mcp_execute_ability "$ABILITY_NS/trash-post" "$(jq -cn --argjson id "${PUBLISHER_POST_ID:-0}" '{post_id:$id}')"
-assert_eq 'the publisher is refused trash-post over MCP' 'true' "$(mcp_is_error)"
+mcp_tool_call 'execute-ability-with-confirmation' "$(jq -cn --arg n "$ABILITY_NS/trash-post" \
+    --argjson id "${PUBLISHER_POST_ID:-0}" '{ability_name:$n,parameters:{post_id:$id}}')"
+assert_eq 'the publisher is refused trash-post over MCP' 'true' \
+    "$(jq -r '(.result.isError // false) or (.error != null)' <<<"$MCP_LAST_BODY" 2>/dev/null)"
 mcp_terminate
 
 # rest-write reaches any REST route, so check the publisher cannot trash the

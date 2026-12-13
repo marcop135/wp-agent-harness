@@ -24,7 +24,7 @@ not, the fault is in the MCP or authentication layer, not in WordPress.
 | Plugin will not install or activate | [Plugins](#plugins) |
 | `wp ability` missing, empty list, ability not over MCP, execution fails | [Abilities API](#abilities-api) |
 | MCP 404 or 401, session errors, `GET` 405 | [MCP Adapter](#mcp-adapter) |
-| No tools, only three tools, every call fails, port changed | [Claude Code](#claude-code) |
+| No tools, only four tools, every call fails, port changed | [Claude Code](#claude-code) |
 | Claude Code or Cursor asks before every write | [Approval prompts](#approval-prompts) |
 | `.env` change ignored, full reset, disk space, rotating credentials | [Reset and credentials](#reset-and-credentials) |
 
@@ -223,7 +223,7 @@ Registration and verification: [claude-code.md](claude-code.md#verify-the-connec
 | `claude mcp get wordpress` finds nothing | Registration is `local` scope, keyed to the project path | Run from the repository root; if already there, `./bin/connect` |
 | Connected, but no WordPress tools | MCP config is read at session start | Restart the session |
 | Tools listed, every call fails | Rotated Application Password: `./bin/reset` issued a new one, `~/.claude.json` holds the old | Confirm with `./bin/status` and `./bin/test integration`, then `./bin/setup && ./bin/connect` and restart Claude Code |
-| Only three tools listed | Correct: the 32 abilities (29 from MS WP Abilities, 3 `core/*`) sit behind the three meta-tools | [architecture.md](architecture.md#why-three-tools-and-not-thirty) |
+| Only four tools listed | Correct: the 32 abilities (29 from MS WP Abilities, 3 `core/*`) sit behind the adapter's three meta-tools; the fourth, `execute-ability-with-confirmation`, runs the eight that need confirmation | [architecture.md](architecture.md#why-three-tools-and-not-thirty) |
 | Port changed, calls stopped | Registered URL points at the old port | `./bin/connect`, then restart Claude Code |
 | `./bin/connect`: `claude is not on PATH` | Claude Code not installed or not on this shell's `PATH` | Use `./bin/connect --print` and select Cursor or Codex for layer 4; Claude Code is not required |
 
@@ -234,7 +234,7 @@ Codex and Cursor: [codex.md](codex.md).
 Claude Code or Cursor asks before every write ability. That is the approval
 gate (`bin/ability-gate`): reads pass, writes and unknown abilities ask, naming
 the action and the WordPress user it runs as. Codex uses its own approval policy. `./bin/audit` lists recorded
-writes. Details: [security.md](security.md#the-approval-gate).
+writes. Details: [approval-gate.md](approval-gate.md).
 
 ---
 

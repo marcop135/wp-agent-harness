@@ -40,7 +40,7 @@ Re-run `./bin/setup` to apply `.env` changes without deleting content.
 | `./bin/wp` | WP-CLI inside the container, e.g. `./bin/wp ability list`. |
 | `./bin/seed` | Add demo content for the example prompts: pages, posts, a draft to restructure, and images with missing alt text. `--remove` deletes exactly what it added. |
 | `./bin/audit` | Write abilities agents have called, newest first, from MS WP Abilities' audit log. A count shows more entries; `--json` prints the raw log. |
-| `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([security.md](security.md#the-approval-gate)). `classify <ability>` prints `read` or `write`. |
+| `./bin/ability-gate` | The write approval gate, run by the Claude Code and Cursor hooks ([approval-gate.md](approval-gate.md)). `classify <ability>` prints `read` or `write`. |
 
 After reset, re-register [Claude Code](claude-code.md#quick-start), re-export
 the header for [Codex](codex.md#codex), or replace it in [Cursor](codex.md#cursor).
@@ -106,7 +106,7 @@ Agent tests use only the local WordPress MCP server and uniquely named draft pag
 CLI configuration and auth files are temporary and restricted to the test process.
 Codex disables shell execution and pre-approves only the local adapter execution tool.
 Claude Code omits the interactive project hook; Cursor uses a temporary MCP workspace.
-WP-CLI verifies the draft, read-back, edit, and trash, then deletes the test page.
+WP-CLI verifies the draft, read-back, and edit, then deletes the test page.
 No client-specific run is required in CI; the selected-client result is recorded in the PR.
 
 ## WP-CLI, without MCP
@@ -166,7 +166,7 @@ curl -sS -X POST "$ENDPOINT" --user "$CREDS" \
   -H 'Content-Type: application/json' -H "Mcp-Session-Id: $SESSION" \
   -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 
-# 3. list the three meta-tools
+# 3. list the tools
 curl -sS -X POST "$ENDPOINT" --user "$CREDS" \
   -H 'Content-Type: application/json' -H "Mcp-Session-Id: $SESSION" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | jq
@@ -242,7 +242,7 @@ in the same debug log.
 | WP-CLI | 2.12.0 | GitHub release phar, SHA-512 verified |
 | `wp-cli/ability-command` | 1.0.4 | GitHub release tarball, SHA-256 verified (`WP_CLI_ABILITY_COMMAND_SHA256`) |
 | MCP Adapter | 0.7.3 | GitHub release ZIP, SHA-256 verified (`MCP_ADAPTER_SHA256`) |
-| MS WordPress Abilities | 1.16.0 | GitHub release ZIP, SHA-256 verified (`MS_WP_ABILITIES_SHA256`) |
+| MS WordPress Abilities | 1.17.1 | GitHub release ZIP, SHA-256 verified (`MS_WP_ABILITIES_SHA256`) |
 | Twenty Twenty-Five | 1.5 | wordpress.org |
 | MCP protocol | 2025-11-25 | negotiated default; the adapter also serves 2026-07-28, and 2025-06-18 / 2024-11-05 clients still connect via the 2025-11-25 schema |
 

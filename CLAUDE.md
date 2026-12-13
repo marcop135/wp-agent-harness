@@ -20,6 +20,10 @@ capability:
 - `mcp-adapter-get-ability-info`: fetch one ability's input schema
 - `mcp-adapter-execute-ability`: run an ability with parameters
 
+MS WP Abilities adds a fourth tool, `execute-ability-with-confirmation`. Eight
+hard-to-undo abilities run only through it; `execute-ability` refuses them with
+`confirmation_required`. See [docs/approval-gate.md](docs/approval-gate.md).
+
 Discover abilities, inspect the schema, then execute. Never invent ability
 names or parameters; check `get-ability-info` when unsure.
 The abilities themselves come from the MS WP Abilities plugin

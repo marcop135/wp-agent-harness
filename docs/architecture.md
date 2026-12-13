@@ -16,7 +16,7 @@ flowchart TB
   subgraph WPC["wordpress container: Apache 2.4 + mod_php 8.3"]
     MCP["MCP Adapter 0.7.3<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
     API["WordPress Abilities API<br/>core since 6.9"]
-    MS["MS WP Abilities 1.16.0<br/>29 abilities"]
+    MS["MS WP Abilities 1.17.1<br/>29 abilities"]
     Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info"]
     WP["WordPress 7.2.0 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
   end
@@ -51,8 +51,8 @@ Runs on the host, never in Docker.
   [codex.md](codex.md).
 - **Approval gate**: `bin/ability-gate`, wired by `.claude/settings.json`
   (`PreToolUse`) and `.cursor/hooks.json` (`beforeMCPExecution`). Reads pass;
-  every write ability asks you first. See
-  [security.md](security.md#the-approval-gate).
+  every write ability and every confirmation-tool call asks you first. See
+  [approval-gate.md](approval-gate.md).
 
 ### MCP Adapter
 
@@ -177,13 +177,14 @@ yet, which a request/response client does not need.
 
 ### Why three tools and not thirty
 
-`tools/list` returns exactly three:
+`tools/list` returns the adapter's three meta-tools, plus one direct tool from MS WP Abilities:
 
 | Tool | Does |
 |------|------|
 | `mcp-adapter-discover-abilities` | list the abilities this site exposes |
 | `mcp-adapter-get-ability-info` | fetch one ability's full schema |
 | `mcp-adapter-execute-ability` | run an ability with parameters |
+| `execute-ability-with-confirmation` | MS WP Abilities 1.17+: run one of eight hard-to-undo abilities after the user confirms ([approval-gate.md](approval-gate.md)) |
 
 The three-tool design has these trade-offs:
 
@@ -294,7 +295,7 @@ wp-agent-harness/
 ├── docs/
 │   ├── AGENTS.md                canonical agent index
 │   ├── agents/                  contract · runtime policy
-│   ├── architecture · claude-code · codex · development
+│   ├── approval-gate · architecture · claude-code · codex · development
 │   └── ai-skills · remote-site · security · troubleshooting
 ├── examples/                    prompts that work against this site
 ├── site/                        public marketing landing (not the WP harness)

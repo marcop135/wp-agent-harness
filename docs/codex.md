@@ -45,12 +45,12 @@ directory is **trusted**.
    [`.cursor/AGENTS.md`](../.cursor/AGENTS.md) and the skills under
    `.claude/skills/` and `.agents/skills/` (one pack, shared with Claude Code).
 4. Verify: ask the agent to discover WordPress abilities; it should see the
-   three `mcp-adapter-*` tools. Selected-client test: `./bin/test agent --agent cursor`.
+   the `mcp-adapter-*` tools and `execute-ability-with-confirmation`. Selected-client test: `./bin/test agent --agent cursor`.
 
 **Approval gate.** `.cursor/hooks.json` runs `bin/ability-gate cursor` as a
 `beforeMCPExecution` hook before every MCP call, fail-closed. Reads pass; every
-write ability asks you first, naming the ability. Project hooks run only in a
-trusted workspace. Details: [security.md](security.md#the-approval-gate).
+write ability and every confirmation-tool call asks you first, naming the ability. Project hooks run only in a
+trusted workspace. Details: [approval-gate.md](approval-gate.md).
 
 `./bin/connect --print` writes a live Basic auth header to stdout: do not paste
 it into tickets or logs ([security.md](security.md#application-passwords)).

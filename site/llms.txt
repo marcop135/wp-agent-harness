@@ -17,11 +17,12 @@ This site (https://wpagent.marcopontili.com) is the public project page; source 
 - [README](https://github.com/marcop135/wp-agent-harness#readme): Clone and connect
 - [Agent docs](https://github.com/marcop135/wp-agent-harness/blob/main/docs/AGENTS.md): MCP loop and harness rules
 - [Architecture](https://github.com/marcop135/wp-agent-harness/blob/main/docs/architecture.md): Stack diagram
+- [Approval gate](https://github.com/marcop135/wp-agent-harness/blob/main/docs/approval-gate.md): What asks before a write
 - [Repo llms.txt](https://github.com/marcop135/wp-agent-harness/blob/main/llms.txt): Hard rules for agents driving the local site
 
 ## Facts agents should not invent
 
 - This repo does not ship an MCP server, abilities framework, or WordPress plugin.
 - WordPress and MariaDB bind to 127.0.0.1 only.
-- MCP meta-tools: discover-abilities, get-ability-info, execute-ability.
+- MCP meta-tools: discover-abilities, get-ability-info, execute-ability; execute-ability-with-confirmation runs eight hard-to-undo abilities.
 - Reset volumes with `./bin/reset`; `./bin/setup` is idempotent and does not wipe content.

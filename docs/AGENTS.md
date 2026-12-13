@@ -25,9 +25,9 @@ Read the repository and discover runtime schemas before using abilities, MCP too
 WordPress|7.2.0 (image wordpress:7.2.0-php8.3-apache) | PHP 8.3 | Apache 2.4
 MariaDB|11.8.10
 MCP Adapter|0.7.3 (GitHub release ZIP)
-MS WordPress Abilities|1.16.0 (GitHub release ZIP)
+MS WordPress Abilities|1.17.1 (GitHub release ZIP)
 WP-CLI|2.12.0 + ability-command 1.0.4
-MCP|meta-tools: discover / get-ability-info / execute-ability
+MCP|meta-tools: discover / get-ability-info / execute-ability; execute-ability-with-confirmation (8 abilities)
 Ports|127.0.0.1 only (WP + DB)
 ```
 
@@ -38,7 +38,7 @@ Ports|127.0.0.1 only (WP + DB)
 Paths are repo-relative from project root unless noted.
 
 |root:{README.md,CHANGELOG.md,AGENTS.md,CLAUDE.md,llms.txt,CONTRIBUTING.md,SECURITY.md,CODE_OF_CONDUCT.md,LICENSE,NOTICE,Makefile,docker-compose.yml,.env.example,netlify.toml,site/}
-|docs:{AGENTS.md,abilities.md,ai-skills.md,architecture.md,claude-code.md,codex.md,development.md,remote-site.md,security.md,troubleshooting.md}
+|docs:{AGENTS.md,abilities.md,approval-gate.md,ai-skills.md,architecture.md,claude-code.md,codex.md,development.md,remote-site.md,security.md,troubleshooting.md}
 |docs/agents:{README.md,agent-contract.md,runtime-policy.md}
 |examples:{README.md,inspect-site.md,create-content.md,modify-content.md,media.md,theme.md,plugins.md,site-development.md}
 |bin:{setup,start,stop,status,reset,connect,wp,logs,test,lib.sh}
@@ -75,7 +75,7 @@ Paths are repo-relative from project root unless noted.
 
 ## Condensed domain knowledge (read full files when editing)
 
-**MCP loop:** The adapter's default server exposes three meta-tools, not one tool per capability: `mcp-adapter-discover-abilities`, `mcp-adapter-get-ability-info`, `mcp-adapter-execute-ability`. Discover, inspect the schema, execute. Call `get-ability-info` when unsure. Abilities come from MS WP Abilities and WordPress core (`core/*`). Its `rest-get` and `rest-write` abilities bridge to any registered REST route.
+**MCP loop:** The adapter's default server exposes three meta-tools, not one tool per capability: `mcp-adapter-discover-abilities`, `mcp-adapter-get-ability-info`, `mcp-adapter-execute-ability`. MS WP Abilities adds `execute-ability-with-confirmation` for eight hard-to-undo abilities, which `execute-ability` refuses with `confirmation_required`. Discover, inspect the schema, execute. Call `get-ability-info` when unsure. Abilities come from MS WP Abilities and WordPress core (`core/*`). Its `rest-get` and `rest-write` abilities bridge to any registered REST route.
 
 **Site work:** Inspect before change. Prefer WordPress-native APIs and conventions. Write Gutenberg-compatible block markup; `create-post` accepts markdown and converts server-side. Default to drafts. Do not publish, delete, or bulk-change unless asked. Content edits: `patch-post-content` (surgical) or `preview-post-update` then `apply-post-update` (staged; state the change and wait for a real answer before applying). The approval gate (`bin/ability-gate`, wired in `.claude/settings.json` and `.cursor/hooks.json`) makes the client ask before every write ability; do not route a write around it through `./bin/wp` or `rest-write`. An upload goes through `request-media-upload` first; send the file only with the returned command, after approval. Destructive ops (trash, deactivate plugins, change site settings) need an explicit instruction first.
 
