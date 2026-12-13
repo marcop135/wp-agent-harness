@@ -67,7 +67,7 @@ CI checks the full stack, including a reset and rebuild, on Ubuntu.
   moving branch. Moving a pin:
   [docs/development.md](docs/development.md#updating-dependencies).
 - Documentation grows by replacing, not appending. Each topic has one home:
-  AGENTS (and `docs/agents/`), ai-skills, architecture, claude-code, codex,
+  AGENTS (and `docs/agents/`), agent-skills, architecture, claude-code, codex,
   development, security, troubleshooting. Agent entry surfaces stay in parity:
   `docs/AGENTS.md`, root `AGENTS.md`, `CLAUDE.md`, `.cursor/AGENTS.md`, and
   `llms.txt`.

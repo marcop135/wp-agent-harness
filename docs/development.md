@@ -328,6 +328,7 @@ npx skills add WordPress/agent-skills \
 ```
 
 Commit `.claude/skills/`; a new skill also gets its `.agents/skills/<name>` link.
+Keep the harness-maintained `wp-harness-mcp` skill when refreshing the upstream pack.
 
 ## Reuse as a template
 

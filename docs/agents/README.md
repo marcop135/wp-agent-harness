@@ -7,7 +7,7 @@ Shared workflow for Claude Code, Codex, Grok Build, and Cursor. Start with
 | --- | --- |
 | [agent-contract.md](agent-contract.md) | Task template, git/changelog expectations, verification, cross-tool parity |
 | [runtime-policy.md](runtime-policy.md) | Risk tiers; when to auto-run vs confirm |
-| [AI skills map](../ai-skills.md) | Entry docs vs MCP vs coding skills |
+| [Agent skills map](../agent-skills.md) | Entry docs vs MCP vs coding skills |
 | [Codex](../codex.md) | Codex trust + `.codex/config.toml` + env auth |
 | [Grok Build](../grok.md) | Grok Build MCP setup |
 | [Cursor](../cursor.md) | Cursor MCP setup |
@@ -32,4 +32,4 @@ One capability table for every client; other pages link here. A cell reading
 | Cursor IDE | root `AGENTS.md`, `.cursor/AGENTS.md` | `.claude/skills/`, `.agents/skills/` | HTTP MCP from `./bin/connect --print` in Cursor settings ([cursor.md](../cursor.md)) | `.cursor/hooks.json` hook | see [cursor.md](../cursor.md) |
 | Cursor CLI | root `AGENTS.md`, `CLAUDE.md` | `.claude/skills/`, `.agents/skills/` | see [cursor.md](../cursor.md) | see [approval-gate.md](../approval-gate.md) | `./bin/test --agent cursor` |
 
-Gate details: [approval-gate.md](../approval-gate.md). Skills and instruction files: [ai-skills.md](../ai-skills.md).
+Gate details: [approval-gate.md](../approval-gate.md). Skills and instruction files: [agent-skills.md](../agent-skills.md).

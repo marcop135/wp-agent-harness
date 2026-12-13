@@ -15,7 +15,7 @@ Register the local WordPress MCP endpoint, then verify it from Claude Code.
    the session.
 
 Other clients: [Codex](codex.md), [Grok Build](grok.md), [Cursor](cursor.md). How the pieces fit:
-[ai-skills.md](ai-skills.md).
+[agent-skills.md](agent-skills.md).
 
 ## The registration
 
@@ -138,13 +138,14 @@ the adapter, and omits the interactive project hook. Its implementation is
 
 ## WordPress agent skills
 
-A curated subset of
+The harness-maintained `wp-harness-mcp` skill (MIT) and a curated subset of
 [WordPress/agent-skills](https://github.com/WordPress/agent-skills)
-(GPL-2.0-or-later) is vendored into `.claude/skills/`, with per-skill links in `.agents/skills/`, so
-Claude Code, Cursor, and Codex share one pack:
+(GPL-2.0-or-later) live in `.claude/skills/`, with per-skill links in `.agents/skills/`, so
+Claude Code, Codex, Grok Build, and Cursor share one pack:
 
 | Skill | Role |
 |-------|------|
+| `wp-harness-mcp` | Harness MCP site workflow, approvals, and verification (maintained here) |
 | `wordpress-router` | Classify the task and route to a domain skill |
 | `wp-project-triage` | Detect project type, tooling, versions |
 | `wp-block-development` | Gutenberg blocks |
