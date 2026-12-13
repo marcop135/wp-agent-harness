@@ -33,7 +33,7 @@ cd wp-agent-harness
 ./bin/connect
 ```
 
-Codex or Grok Build: [docs/codex.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md).
+Codex: [docs/codex.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/codex.md). Grok Build: [docs/grok.md](https://github.com/marcop135/wp-agent-harness/blob/main/docs/grok.md).
 
 ## What to ask your agent
 
