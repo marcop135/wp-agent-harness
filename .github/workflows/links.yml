@@ -26,8 +26,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Pushes and pull requests check internal and external links. Absolute
-      # links to the production host are mapped to site/, so a page added in
-      # this change resolves before it is deployed.
+      # links to the production host are mapped to site/, and absolute links
+      # to repo files on main are mapped to the checkout, so a page or doc
+      # added in this change resolves before it is deployed or merged.
       - name: internal and external links
         if: github.event_name != 'schedule'
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -36,6 +37,7 @@ jobs:
             --no-progress
             --root-dir ${{ github.workspace }}/site
             --remap 'https://wpagent\.marcopontili\.com/(.*) file://${{ github.workspace }}/site/$1'
+            --remap 'https://github\.com/marcop135/wp-agent-harness/blob/main/(.*) file://${{ github.workspace }}/$1'
             site/*.html site/*.md site/llms.txt
           jobSummary: true
 
