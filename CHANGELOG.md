@@ -10,6 +10,7 @@
 ### Fixed
 
 - Stop Application Password deletion and rotation when listing existing passwords fails ([#171](https://github.com/marcop135/wp-agent-harness/issues/171)).
+- Simplify the architecture diagram and clarify approvals.
 
 ## [0.19.0] - 2026-12-13
 
