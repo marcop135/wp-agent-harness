@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Show connect and seed help before checking environment files or Docker availability ([#170](https://github.com/marcop135/wp-agent-harness/issues/170)).
+
 ## [0.19.0] - 2026-12-13
 
 ### Added

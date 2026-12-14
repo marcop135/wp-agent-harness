@@ -488,6 +488,26 @@ for var in MCP_ADAPTER_VERSION MS_WP_ABILITIES_VERSION WP_CLI_VERSION \
 done
 
 # ===========================================================================
+suite 'Repository: CLI help without runtime prerequisites'
+help_dir="$(mktemp -d)"
+mkdir "$help_dir/bin" "$help_dir/mock"
+cp bin/connect bin/seed bin/lib.sh "$help_dir/bin/"
+printf '#!/usr/bin/env bash\nexit 97\n' > "$help_dir/mock/docker"
+chmod +x "$help_dir/mock/docker"
+for command in connect seed; do
+    for flag in --help -h; do
+        assert_ok "$command $flag works without .env or Docker" \
+            env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" "$flag"
+    done
+    assert_contains "$command help prints usage" \
+        "$(env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" --help)" "./bin/$command"
+    assert_contains "$command reports invalid options before runtime checks" \
+        "$(env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" --unknown 2>&1 || true)" \
+        'Unknown option: --unknown'
+done
+rm -f "$help_dir/bin/connect" "$help_dir/bin/seed" "$help_dir/bin/lib.sh" "$help_dir/mock/docker"
+rmdir "$help_dir/bin" "$help_dir/mock" "$help_dir"
+
 suite 'Repository: startup failure handling'
 command_dir="$(mktemp -d)"
 mkdir "$command_dir/bin"
