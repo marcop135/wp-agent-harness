@@ -268,15 +268,22 @@ check_loopback_bindings() {
         fi
     fi
 
-    have docker || return 0
-    docker info >/dev/null 2>&1 || return 0
-    [[ -f "$ENV_FILE" ]] || return 0
+    have docker || { printf 'docker is required to validate Compose bindings.\n' >&2; return 1; }
+    [[ -f "$ENV_FILE" ]] || { printf '.env is required to validate Compose bindings.\n' >&2; return 1; }
 
     local cfg bad host_modes
-    cfg="$(dc config --format json 2>/dev/null)" || return 0
+    cfg="$(dc config --format json)" || {
+        printf 'Could not resolve Compose configuration; port bindings were not validated.\n' >&2
+        return 1
+    }
 
     if ! have jq; then
         printf 'jq is not installed, so the Compose port bindings cannot be checked (docs/development.md)\n' >&2
+        return 1
+    fi
+
+    if ! printf '%s' "$cfg" | jq -e 'type == "object" and (.services | type == "object" and length > 0)' >/dev/null 2>&1; then
+        printf 'Compose returned invalid configuration; port bindings were not validated.\n' >&2
         return 1
     fi
 
@@ -285,7 +292,10 @@ check_loopback_bindings() {
         | to_entries[]
         | select((.value.network_mode // "") == "host")
         | .key
-    ' 2>/dev/null || true)"
+    ' 2>/dev/null)" || {
+        printf 'Could not validate Compose network modes.\n' >&2
+        return 1
+    }
     if [[ -n "$host_modes" ]]; then
         printf 'Compose network_mode: host on %s; that exposes the site beyond loopback (docs/security.md)\n' \
             "$(tr '\n' ' ' <<<"$host_modes")" >&2
@@ -299,7 +309,10 @@ check_loopback_bindings() {
         | (.value.ports // [])[]
         | select((.host_ip // "") != "127.0.0.1")
         | "\($svc) host_ip=\(.host_ip // "<empty>")"
-    ' 2>/dev/null || true)"
+    ' 2>/dev/null)" || {
+        printf 'Could not validate Compose port bindings.\n' >&2
+        return 1
+    }
     if [[ -n "$bad" ]]; then
         printf 'Compose port not bound to 127.0.0.1: %s (docs/security.md)\n' "$(tr '\n' '; ' <<<"$bad")" >&2
         return 1
