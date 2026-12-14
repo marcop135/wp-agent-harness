@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Report failed debug-log reads instead of treating container errors as a missing log ([#172](https://github.com/marcop135/wp-agent-harness/issues/172)).
+
 ## [0.19.0] - 2026-12-13
 
 ### Added
