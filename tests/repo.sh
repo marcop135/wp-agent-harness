@@ -720,6 +720,67 @@ check_agent_events() (
 )
 assert_ok 'agent evidence requires successful matched MCP completion and rejects other tools' check_agent_events
 
+suite 'Repository: Application Password command failures'
+
+check_password_failures() (
+    local fixture action output expected
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/trace" "$fixture/stderr"; rmdir "$fixture"' EXIT
+    export MOCK_PASSWORD_TRACE="$fixture/trace"
+    wp() {
+        case "$3" in
+            list)
+                printf '%s' "${MOCK_PASSWORD_IDS:-}"
+                if [[ "${MOCK_LIST_STATUS:-0}" != 0 ]]; then
+                    printf 'Password list failed.\n' >&2
+                    return "$MOCK_LIST_STATUS"
+                fi
+                ;;
+            delete)
+                printf 'delete:%s\n' "$5" >> "$MOCK_PASSWORD_TRACE"
+                return "${MOCK_DELETE_STATUS:-0}"
+                ;;
+            create)
+                printf 'create\n' >> "$MOCK_PASSWORD_TRACE"
+                printf 'new-password\n'
+                ;;
+            *) return 64 ;;
+        esac
+    }
+    export -f wp
+    export MOCK_LIST_STATUS=0 MOCK_DELETE_STATUS=0 MOCK_PASSWORD_IDS=''
+    for action in exists delete create; do
+        : > "$MOCK_PASSWORD_TRACE"
+        if MOCK_PASSWORD_IDS=partial-id MOCK_LIST_STATUS=42 \
+            bash docker/wordpress/bin/wp-app-password "$action" > /dev/null 2> "$fixture/stderr"; then
+            die "$action hid a password-list failure."
+        fi
+        [[ ! -s "$MOCK_PASSWORD_TRACE" ]] || die "$action changed passwords after a list failure."
+        grep -qF 'Password list failed.' "$fixture/stderr" || die "$action hid the underlying diagnostic."
+    done
+    if bash docker/wordpress/bin/wp-app-password exists >/dev/null; then
+        die 'An empty password list counted as an existing password.'
+    fi
+    bash docker/wordpress/bin/wp-app-password delete || die 'Deleting an empty list failed.'
+    output="$(bash docker/wordpress/bin/wp-app-password create)"
+    [[ "$output" == new-password ]] || die 'Create did not print only the new password.'
+    export MOCK_PASSWORD_IDS=$'first-id\nsecond-id'
+    bash docker/wordpress/bin/wp-app-password exists || die 'Existing passwords were not found.'
+    for action in delete create; do
+        : > "$MOCK_PASSWORD_TRACE"
+        bash docker/wordpress/bin/wp-app-password "$action" >/dev/null
+        expected=$'delete:first-id\ndelete:second-id'
+        [[ "$action" != create ]] || expected+=$'\ncreate'
+        [[ "$(cat "$MOCK_PASSWORD_TRACE")" == "$expected" ]] || die "$action did not process every existing password."
+        : > "$MOCK_PASSWORD_TRACE"
+        if MOCK_DELETE_STATUS=43 bash docker/wordpress/bin/wp-app-password "$action" >/dev/null 2>&1; then
+            die "$action hid a password-deletion failure."
+        fi
+        [[ "$(cat "$MOCK_PASSWORD_TRACE")" == delete:first-id ]] || die "$action continued after a deletion failure."
+    done
+)
+assert_ok 'password commands preserve failures and stop before further mutations' check_password_failures
+
 suite 'Repository: loopback validation failures'
 
 check_loopback_failures() (

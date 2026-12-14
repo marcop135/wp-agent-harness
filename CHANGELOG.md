@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Stop Application Password deletion and rotation when listing existing passwords fails ([#171](https://github.com/marcop135/wp-agent-harness/issues/171)).
 - Reject loopback validation when Compose configuration cannot be resolved or parsed.
 - Simplify the architecture diagram and clarify approvals.
 
