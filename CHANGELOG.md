@@ -10,6 +10,7 @@
 ### Fixed
 
 - Reject loopback validation when Compose configuration cannot be resolved or parsed.
+- Simplify the architecture diagram and clarify approvals.
 
 ## [0.19.0] - 2026-12-13
 
