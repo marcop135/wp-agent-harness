@@ -720,4 +720,49 @@ check_agent_events() (
 )
 assert_ok 'agent evidence requires successful matched MCP completion and rejects other tools' check_agent_events
 
+suite 'Repository: loopback validation failures'
+
+check_loopback_failures() (
+    local fixture safe cfg
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/bin/lib.sh" "$fixture/.env" "$fixture/check.sh"; rmdir "$fixture/bin" "$fixture"' EXIT
+    mkdir "$fixture/bin"
+    cp bin/lib.sh "$fixture/bin/lib.sh"
+    : > "$fixture/.env"
+    cat > "$fixture/check.sh" <<'SH'
+source "$1"
+have() { [[ "$1" != "${MOCK_MISSING:-}" ]]; }
+docker() { return 42; }
+dc() {
+    [[ "${MOCK_CONFIG_STATUS:-0}" == 0 ]] || return "$MOCK_CONFIG_STATUS"
+    printf '%s' "$MOCK_CONFIG"
+}
+check_loopback_bindings
+SH
+    safe='{"services":{"wordpress":{"ports":[{"host_ip":"127.0.0.1"}]}}}'
+    export MOCK_CONFIG="$safe" MOCK_CONFIG_STATUS=0 MOCK_MISSING=''
+    bash "$fixture/check.sh" "$fixture/bin/lib.sh" || die 'Safe configuration failed without a Docker daemon.'
+    for cfg in invalid-json null '{}' '{"services":{}}' \
+        '{"services":{"wordpress":{"ports":"invalid"}}}' \
+        '{"services":{"wordpress":{"ports":[{"host_ip":"0.0.0.0"}]}}}' \
+        '{"services":{"wordpress":{"network_mode":"host"}}}'; do
+        if MOCK_CONFIG="$cfg" bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+            die "Invalid or unsafe configuration passed: $cfg"
+        fi
+    done
+    if MOCK_CONFIG_STATUS=73 bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+        die 'A failed Compose command passed validation.'
+    fi
+    for tool in docker jq; do
+        if MOCK_MISSING="$tool" bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+            die "Validation passed without $tool."
+        fi
+    done
+    rm -f "$fixture/.env"
+    if bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+        die 'Validation passed without .env.'
+    fi
+)
+assert_ok 'loopback validation rejects command, parsing and prerequisite failures' check_loopback_failures
+
 test_summary

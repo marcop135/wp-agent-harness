@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject loopback validation when Compose configuration cannot be resolved or parsed.
+
 ## [0.19.0] - 2026-12-13
 
 ### Added
