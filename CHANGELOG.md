@@ -9,11 +9,11 @@
 
 ### Fixed
 
-- Show connect and seed help before checking environment files or Docker availability ([#170](https://github.com/marcop135/wp-agent-harness/issues/170)).
-- Report failed debug-log reads instead of treating container errors as a missing log ([#172](https://github.com/marcop135/wp-agent-harness/issues/172)).
-- Stop Application Password deletion and rotation when listing existing passwords fails ([#171](https://github.com/marcop135/wp-agent-harness/issues/171)).
-- Reject loopback validation when Compose configuration cannot be resolved or parsed.
-- Simplify the architecture diagram and clarify approvals.
+- Show connect and seed help before checking environment files or Docker availability ([#178](https://github.com/marcop135/wp-agent-harness/pull/178), [#170](https://github.com/marcop135/wp-agent-harness/issues/170)).
+- Report failed debug-log reads instead of treating container errors as a missing log ([#177](https://github.com/marcop135/wp-agent-harness/pull/177), [#172](https://github.com/marcop135/wp-agent-harness/issues/172)).
+- Stop Application Password deletion and rotation when listing existing passwords fails ([#176](https://github.com/marcop135/wp-agent-harness/pull/176), [#171](https://github.com/marcop135/wp-agent-harness/issues/171)).
+- Reject loopback validation when Compose configuration cannot be resolved or parsed ([#175](https://github.com/marcop135/wp-agent-harness/pull/175), [#174](https://github.com/marcop135/wp-agent-harness/issues/174)).
+- Simplify the architecture diagram and clarify approvals ([#173](https://github.com/marcop135/wp-agent-harness/pull/173)).
 
 ## [0.19.0] - 2026-12-13
 
