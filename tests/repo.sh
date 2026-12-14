@@ -720,6 +720,46 @@ check_agent_events() (
 )
 assert_ok 'agent evidence requires successful matched MCP completion and rejects other tools' check_agent_events
 
+suite 'Repository: debug-log read failures'
+
+check_debug_log_failures() (
+    local fixture output
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/bin/logs" "$fixture/bin/lib.sh" "$fixture/debug.log" "$fixture/output"; rmdir "$fixture/bin" "$fixture"' EXIT
+    mkdir "$fixture/bin"
+    cp bin/logs "$fixture/bin/logs"
+    cat > "$fixture/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+step() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+wpx() {
+    [[ "${MOCK_EXEC_STATUS:-0}" == 0 ]] || return "$MOCK_EXEC_STATUS"
+    [[ "$1" == sh && "$2" == -c && "$5" == /var/www/html/wp-content/debug.log ]] || return 64
+    sh -c "$3" "$4" "$MOCK_DEBUG_FILE" "$6"
+}
+SH
+    export MOCK_DEBUG_FILE="$fixture/debug.log" MOCK_EXEC_STATUS=0
+    if MOCK_EXEC_STATUS=42 bash "$fixture/bin/logs" --debug > "$fixture/output" 2>&1; then
+        die 'A failed container command passed.'
+    fi
+    ! grep -qF 'No debug.log yet.' "$fixture/output" || die 'A failed container command claimed the log was missing.'
+    grep -qF 'Could not read wp-content/debug.log.' "$fixture/output" || die 'A failed read had no diagnostic.'
+    output="$(bash "$fixture/bin/logs" --debug)"
+    [[ "$output" == 'No debug.log yet.' ]] || die 'A missing debug log was not reported accurately.'
+    printf 'first\nsecond\nthird\n' > "$MOCK_DEBUG_FILE"
+    output="$(bash "$fixture/bin/logs" --debug)"
+    [[ "$output" == $'first\nsecond\nthird' ]] || die 'Default debug-log output changed.'
+    output="$(bash "$fixture/bin/logs" --debug 2)"
+    [[ "$output" == $'second\nthird' ]] || die 'The requested tail count was ignored.'
+    if bash "$fixture/bin/logs" --debug invalid > "$fixture/output" 2>&1; then
+        die 'A tail failure passed.'
+    fi
+)
+assert_ok 'debug logs distinguish absent files from container and tail failures' check_debug_log_failures
+
 suite 'Repository: Application Password command failures'
 
 check_password_failures() (
