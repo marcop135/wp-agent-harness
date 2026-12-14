@@ -12,9 +12,6 @@
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
-require_docker
-require_env
-
 mode='add'
 case "${1:-}" in
     '')        ;;
@@ -22,6 +19,9 @@ case "${1:-}" in
     -h|--help) sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)         die "Unknown option: $1" ;;
 esac
+
+require_docker
+require_env
 
 container_running wordpress || die 'The wordpress container is not running. Run ./bin/start.'
 
