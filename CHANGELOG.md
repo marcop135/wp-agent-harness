@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Simplify the architecture diagram and clarify approvals.
+
 ## [0.19.0] - 2026-12-13
 
 ### Added
