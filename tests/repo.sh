@@ -488,6 +488,26 @@ for var in MCP_ADAPTER_VERSION MS_WP_ABILITIES_VERSION WP_CLI_VERSION \
 done
 
 # ===========================================================================
+suite 'Repository: CLI help without runtime prerequisites'
+help_dir="$(mktemp -d)"
+mkdir "$help_dir/bin" "$help_dir/mock"
+cp bin/connect bin/seed bin/lib.sh "$help_dir/bin/"
+printf '#!/usr/bin/env bash\nexit 97\n' > "$help_dir/mock/docker"
+chmod +x "$help_dir/mock/docker"
+for command in connect seed; do
+    for flag in --help -h; do
+        assert_ok "$command $flag works without .env or Docker" \
+            env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" "$flag"
+    done
+    assert_contains "$command help prints usage" \
+        "$(env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" --help)" "./bin/$command"
+    assert_contains "$command reports invalid options before runtime checks" \
+        "$(env PATH="$help_dir/mock:$PATH" bash "$help_dir/bin/$command" --unknown 2>&1 || true)" \
+        'Unknown option: --unknown'
+done
+rm -f "$help_dir/bin/connect" "$help_dir/bin/seed" "$help_dir/bin/lib.sh" "$help_dir/mock/docker"
+rmdir "$help_dir/bin" "$help_dir/mock" "$help_dir"
+
 suite 'Repository: startup failure handling'
 command_dir="$(mktemp -d)"
 mkdir "$command_dir/bin"
@@ -719,5 +739,151 @@ check_agent_events() (
     ! agent_events_reply cursor "$fixture" >/dev/null || return 1
 )
 assert_ok 'agent evidence requires successful matched MCP completion and rejects other tools' check_agent_events
+
+suite 'Repository: debug-log read failures'
+
+check_debug_log_failures() (
+    local fixture output
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/bin/logs" "$fixture/bin/lib.sh" "$fixture/debug.log" "$fixture/output"; rmdir "$fixture/bin" "$fixture"' EXIT
+    mkdir "$fixture/bin"
+    cp bin/logs "$fixture/bin/logs"
+    cat > "$fixture/bin/lib.sh" <<'SH'
+set -euo pipefail
+require_docker() { :; }
+require_env() { :; }
+step() { :; }
+info() { printf '%s\n' "$*"; }
+die() { printf '%s\n' "$*" >&2; exit 1; }
+wpx() {
+    [[ "${MOCK_EXEC_STATUS:-0}" == 0 ]] || return "$MOCK_EXEC_STATUS"
+    [[ "$1" == sh && "$2" == -c && "$5" == /var/www/html/wp-content/debug.log ]] || return 64
+    sh -c "$3" "$4" "$MOCK_DEBUG_FILE" "$6"
+}
+SH
+    export MOCK_DEBUG_FILE="$fixture/debug.log" MOCK_EXEC_STATUS=0
+    if MOCK_EXEC_STATUS=42 bash "$fixture/bin/logs" --debug > "$fixture/output" 2>&1; then
+        die 'A failed container command passed.'
+    fi
+    ! grep -qF 'No debug.log yet.' "$fixture/output" || die 'A failed container command claimed the log was missing.'
+    grep -qF 'Could not read wp-content/debug.log.' "$fixture/output" || die 'A failed read had no diagnostic.'
+    output="$(bash "$fixture/bin/logs" --debug)"
+    [[ "$output" == 'No debug.log yet.' ]] || die 'A missing debug log was not reported accurately.'
+    printf 'first\nsecond\nthird\n' > "$MOCK_DEBUG_FILE"
+    output="$(bash "$fixture/bin/logs" --debug)"
+    [[ "$output" == $'first\nsecond\nthird' ]] || die 'Default debug-log output changed.'
+    output="$(bash "$fixture/bin/logs" --debug 2)"
+    [[ "$output" == $'second\nthird' ]] || die 'The requested tail count was ignored.'
+    if bash "$fixture/bin/logs" --debug invalid > "$fixture/output" 2>&1; then
+        die 'A tail failure passed.'
+    fi
+)
+assert_ok 'debug logs distinguish absent files from container and tail failures' check_debug_log_failures
+
+suite 'Repository: Application Password command failures'
+
+check_password_failures() (
+    local fixture action output expected
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/trace" "$fixture/stderr"; rmdir "$fixture"' EXIT
+    export MOCK_PASSWORD_TRACE="$fixture/trace"
+    wp() {
+        case "$3" in
+            list)
+                printf '%s' "${MOCK_PASSWORD_IDS:-}"
+                if [[ "${MOCK_LIST_STATUS:-0}" != 0 ]]; then
+                    printf 'Password list failed.\n' >&2
+                    return "$MOCK_LIST_STATUS"
+                fi
+                ;;
+            delete)
+                printf 'delete:%s\n' "$5" >> "$MOCK_PASSWORD_TRACE"
+                return "${MOCK_DELETE_STATUS:-0}"
+                ;;
+            create)
+                printf 'create\n' >> "$MOCK_PASSWORD_TRACE"
+                printf 'new-password\n'
+                ;;
+            *) return 64 ;;
+        esac
+    }
+    export -f wp
+    export MOCK_LIST_STATUS=0 MOCK_DELETE_STATUS=0 MOCK_PASSWORD_IDS=''
+    for action in exists delete create; do
+        : > "$MOCK_PASSWORD_TRACE"
+        if MOCK_PASSWORD_IDS=partial-id MOCK_LIST_STATUS=42 \
+            bash docker/wordpress/bin/wp-app-password "$action" > /dev/null 2> "$fixture/stderr"; then
+            die "$action hid a password-list failure."
+        fi
+        [[ ! -s "$MOCK_PASSWORD_TRACE" ]] || die "$action changed passwords after a list failure."
+        grep -qF 'Password list failed.' "$fixture/stderr" || die "$action hid the underlying diagnostic."
+    done
+    if bash docker/wordpress/bin/wp-app-password exists >/dev/null; then
+        die 'An empty password list counted as an existing password.'
+    fi
+    bash docker/wordpress/bin/wp-app-password delete || die 'Deleting an empty list failed.'
+    output="$(bash docker/wordpress/bin/wp-app-password create)"
+    [[ "$output" == new-password ]] || die 'Create did not print only the new password.'
+    export MOCK_PASSWORD_IDS=$'first-id\nsecond-id'
+    bash docker/wordpress/bin/wp-app-password exists || die 'Existing passwords were not found.'
+    for action in delete create; do
+        : > "$MOCK_PASSWORD_TRACE"
+        bash docker/wordpress/bin/wp-app-password "$action" >/dev/null
+        expected=$'delete:first-id\ndelete:second-id'
+        [[ "$action" != create ]] || expected+=$'\ncreate'
+        [[ "$(cat "$MOCK_PASSWORD_TRACE")" == "$expected" ]] || die "$action did not process every existing password."
+        : > "$MOCK_PASSWORD_TRACE"
+        if MOCK_DELETE_STATUS=43 bash docker/wordpress/bin/wp-app-password "$action" >/dev/null 2>&1; then
+            die "$action hid a password-deletion failure."
+        fi
+        [[ "$(cat "$MOCK_PASSWORD_TRACE")" == delete:first-id ]] || die "$action continued after a deletion failure."
+    done
+)
+assert_ok 'password commands preserve failures and stop before further mutations' check_password_failures
+
+suite 'Repository: loopback validation failures'
+
+check_loopback_failures() (
+    local fixture safe cfg
+    fixture="$(mktemp -d)"
+    trap 'rm -f "$fixture/bin/lib.sh" "$fixture/.env" "$fixture/check.sh"; rmdir "$fixture/bin" "$fixture"' EXIT
+    mkdir "$fixture/bin"
+    cp bin/lib.sh "$fixture/bin/lib.sh"
+    : > "$fixture/.env"
+    cat > "$fixture/check.sh" <<'SH'
+source "$1"
+have() { [[ "$1" != "${MOCK_MISSING:-}" ]]; }
+docker() { return 42; }
+dc() {
+    [[ "${MOCK_CONFIG_STATUS:-0}" == 0 ]] || return "$MOCK_CONFIG_STATUS"
+    printf '%s' "$MOCK_CONFIG"
+}
+check_loopback_bindings
+SH
+    safe='{"services":{"wordpress":{"ports":[{"host_ip":"127.0.0.1"}]}}}'
+    export MOCK_CONFIG="$safe" MOCK_CONFIG_STATUS=0 MOCK_MISSING=''
+    bash "$fixture/check.sh" "$fixture/bin/lib.sh" || die 'Safe configuration failed without a Docker daemon.'
+    for cfg in invalid-json null '{}' '{"services":{}}' \
+        '{"services":{"wordpress":{"ports":"invalid"}}}' \
+        '{"services":{"wordpress":{"ports":[{"host_ip":"0.0.0.0"}]}}}' \
+        '{"services":{"wordpress":{"network_mode":"host"}}}'; do
+        if MOCK_CONFIG="$cfg" bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+            die "Invalid or unsafe configuration passed: $cfg"
+        fi
+    done
+    if MOCK_CONFIG_STATUS=73 bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+        die 'A failed Compose command passed validation.'
+    fi
+    for tool in docker jq; do
+        if MOCK_MISSING="$tool" bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+            die "Validation passed without $tool."
+        fi
+    done
+    rm -f "$fixture/.env"
+    if bash "$fixture/check.sh" "$fixture/bin/lib.sh" >/dev/null 2>&1; then
+        die 'Validation passed without .env.'
+    fi
+)
+assert_ok 'loopback validation rejects command, parsing and prerequisite failures' check_loopback_failures
 
 test_summary

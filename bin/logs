@@ -14,11 +14,14 @@ require_env
 
 if [[ "${1:-}" == '--debug' ]]; then
     step 'wp-content/debug.log'
-    if wpx test -f /var/www/html/wp-content/debug.log; then
-        wpx tail -n "${2:-200}" /var/www/html/wp-content/debug.log
-    else
-        info 'No debug.log yet — WordPress has logged no PHP notices or errors.'
-    fi
+    wpx sh -c '
+        if [ -e "$1" ]; then
+            exec tail -n "$2" "$1"
+        else
+            printf "%s\n" "No debug.log yet."
+        fi
+    ' sh /var/www/html/wp-content/debug.log "${2:-200}" \
+        || die 'Could not read wp-content/debug.log. Run ./bin/status.'
     exit 0
 fi
 

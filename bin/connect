@@ -15,8 +15,6 @@
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
-require_env
-
 action='add'
 role='admin'
 while [[ $# -gt 0 ]]; do
@@ -32,6 +30,8 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 is_mcp_role "$role" || die "Unknown role '$role'. Use admin or publisher."
+
+require_env
 
 server_name="$(env_get MCP_SERVER_NAME wordpress)"
 endpoint="$(mcp_endpoint)"

@@ -1,41 +1,45 @@
 # Architecture
 
 Requests travel from your agent through the MCP Adapter and Abilities API to
-WordPress. The agent runs on the host; WordPress and MariaDB run in Docker on
-`127.0.0.1`.
+WordPress. The agent runs on the host; WordPress and MariaDB run in Docker
+with published ports bound to `127.0.0.1`.
 
 ## The whole picture
 
 ```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 20
+---
 flowchart TB
   subgraph Host["Host machine"]
-    Agent["Your agent<br/>Claude Code · Codex · Grok Build · Cursor"]
-    Gate{"Approval gate<br/>Claude Code, Grok Build, Cursor"}
-    CLI["./bin/wp<br/>WP-CLI"]
+    Agent["Your agent<br/>Claude Code · Codex<br/>Grok Build · Cursor"]
+    Policy["Client approval<br/>Harness hook or Codex policy"]
+    Agent --> Policy
   end
-  subgraph WPC["wordpress container: Apache 2.4 + mod_php 8.3"]
-    MCP["MCP Adapter 0.7.3<br/>HttpTransport · three meta-tools<br/>sessions in user meta"]
-    API["WordPress Abilities API<br/>core since 6.9"]
-    MS["MS WP Abilities 1.17.1<br/>29 abilities"]
-    Core["core/* abilities<br/>get-site-info · get-user-info · get-environment-info<br/>settings-get · users-query · content-query"]
-    WP["WordPress 7.2.0 core + REST API<br/>Twenty Twenty-Five · content · media<br/>plugins · themes · site configuration"]
+  subgraph WPC["wordpress container"]
+    MCP["MCP endpoint<br/>Adapter: 3 meta-tools<br/>Plugin: confirmation tool"]
+    API["Abilities API<br/>29 plugin + 6 core abilities"]
+    WP["WordPress 7.2.0<br/>Content · media · REST API"]
+    MCP --> API --> WP
   end
-  DB[("db container<br/>MariaDB 11.8.10<br/>volume &lt;project&gt;_db_data")]
+  DB[("db container<br/>MariaDB 11.8.10")]
 
-  Agent --> Gate
-  Gate -->|"POST /wp-json/mcp/mcp-adapter-default-server<br/>127.0.0.1:8080, Basic auth, Mcp-Session-Id"| MCP
-  MCP --> API
-  API --> MS
-  API --> Core
-  MS --> WP
-  Core --> WP
+  Policy -->|"HTTP + Basic auth"| MCP
   WP --> DB
-  CLI -.->|"docker compose exec, bypasses MCP"| API
 ```
 
-Codex has no gate hook; its own approval policy applies. `./bin/wp ability list` reaches
-the Abilities API without MCP, which makes it the diagnostic path
-([development.md](development.md#speaking-mcp-by-hand)).
+The [client approval hook](approval-gate.md#the-harness-gate) runs in Claude Code,
+Grok Build and Cursor; Codex uses its own policy. The plugin's confirmation
+tool adds a separate form for eight abilities when the client supports MCP
+elicitation ([confirmation flow](approval-gate.md#the-plugins-confirmation-form)).
+
+The endpoint is `/wp-json/mcp/mcp-adapter-default-server` at `127.0.0.1:8080`
+by default. `./bin/wp ability list` reaches the Abilities API without MCP for
+[diagnostics](development.md#speaking-mcp-by-hand); it is not an approval bypass.
 
 ## Components
 
