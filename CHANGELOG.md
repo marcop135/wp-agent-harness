@@ -5,6 +5,12 @@
 - **Length:** Keep each bullet on one line, max 120 characters (link URLs do not count toward the cap, only the visible text does).
 - **Links:** Add inline markdown links for related PRs, docs, and external references when they help the reader.
 
+## [Unreleased]
+
+### Changed
+
+- Pin [MS WP Abilities 1.17.2](https://github.com/miriamschwab/ms-wp-abilities/releases/tag/v1.17.2) with raw-content reading guidance before edits.
+
 ## [0.19.1] - 2026-12-14
 
 ### Fixed

@@ -1,7 +1,7 @@
 # Abilities
 
 The local site exposes 35 distinct abilities over MCP: 29 from
-[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.17.1
+[MS WordPress Abilities](https://github.com/miriamschwab/ms-wp-abilities) 1.17.2
 under `ms-wp-abilities/`, plus 6 from WordPress core under `core/`.
 Legacy `miriamschwab/` aliases remain callable through 1.x; they are not counted twice.
 
