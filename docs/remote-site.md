@@ -90,7 +90,7 @@ env_http_headers = { Authorization = "WORDPRESS_LIVE_MCP_BASIC_AUTH" }
    without auth; send the auth header for this check.
 2. MCP `initialize` without auth returns 401, so the endpoint is protected.
 3. `initialize` with auth returns an `Mcp-Session-Id` header. Send it and the
-   negotiated `MCP-Protocol-Version` on later requests. Adapter 0.7.3 also
+   negotiated `MCP-Protocol-Version` on later requests. Adapter 0.7.4 also
    accepts clients that omit the version header. Handshake: [architecture.md](architecture.md#mcp-transport);
    curl sequence: [development.md](development.md).
 4. `tools/list` returns the adapter's three meta-tools and, with MS WP Abilities 1.17+, `execute-ability-with-confirmation`.
