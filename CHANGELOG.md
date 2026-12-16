@@ -5,6 +5,12 @@
 - **Length:** Keep each bullet on one line, max 120 characters (link URLs do not count toward the cap, only the visible text does).
 - **Links:** Add inline markdown links for related PRs, docs, and external references when they help the reader.
 
+## [0.19.3] - 2026-12-16
+
+### Changed
+
+- Pin [MCP Adapter 0.7.4](https://github.com/WordPress/mcp-adapter/releases/tag/v0.7.4) for safer callback errors and clearer validation.
+
 ## [0.19.2] - 2026-12-15
 
 ### Changed
